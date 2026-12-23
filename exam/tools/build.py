@@ -19,7 +19,7 @@ def look(cid):
     return dict(m=m,k=k[1],g=[g[1],g[2]])
 # в объединённом курсе номер вопроса: коллоквиум.номер
 PRE={'k1':'1.','k2':'2.'}
-FIG=set(re.findall(r'^    (\w+): (?:\{|cards|wheel|line)',''.join((R/f'js/figures{i}.js').read_text() for i in ('','2','3','4')),re.M))
+FIG=set(re.findall(r'^    (\w+): (?:\{|cards|wheel|line)',''.join((R/f'js/figures{i}.js').read_text() for i in ('','2','3','4','5')),re.M))
 PIC=set(re.findall(r'^    (\w+):',(R/'js/pictos.js').read_text(),re.M))
 S=json.loads((R/'content/sources.json').read_text())
 PH=json.loads((R/'content/photos.json').read_text());used=set()
@@ -95,7 +95,7 @@ for cid,title,short,files,need in C:
         if any(x['k']=='N' and 'r' not in x for x in q['x']): err.append(f'{cid} {q["n"]} расчётное задание без разбора')
         if len(q['x'])>12: err.append(f'{cid} {q["n"]} заданий больше 12')
         if len({(x['q'],str(x.get('c')),str(x.get('o'))) for x in q['x']})!=len(q['x']): err.append(f'{cid} {q["n"]} повтор задания')
-        if not (q['g'] or q.get('p')): err.append(f'{cid} {q["n"]} нет иллюстрации')
+        if not q['g']: err.append(f'{cid} {q["n"]} нет схемы')
         if not q['s']: err.append(f'{cid} {q["n"]} нет источника')
     if len(qs)!=need or len({q['n'] for q in qs})!=need: err.append(f'{cid}: {len(qs)} вместо {need}')
     out.append(dict(id=cid,t=title,s=short,**look(cid),u=units,q=qs))

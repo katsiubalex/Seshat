@@ -40,7 +40,7 @@
       l: a.map((v, i) => [v[0], P[i][0] + (P[i][0] < 169 ? -22 : 22), P[i][1] - 14]) };
   };
   const ax = (xl, yl) => A('M34 184V14') + A('M34 184H330') + tx(328, 202, xl, 'end') + tx(42, 18, yl);
-  Object.assign(root.Figures.h, { tx, c, b, rep, C1, C2, Z, dash, ic, cards, wheel, ax });
+  Object.assign(root.Figures.h, { tx, c, b, rep, C1, C2, Z, dash, ic, cards, wheel, ax, I });
   Object.assign(root.Figures.F, {
     e1: { t: 'Место ВКХ среди отраслей', s: b(14, 28, 80, 62, 6) + ic('mine', 54, 60, 1.9) + b(130, 28, 80, 62, 6) + ic('factory', 170, 59, 1.9) + b(246, 28, 80, 62, 6) + ic('house', 286, 59, 1.9) + A('M97 59H127') + A('M213 59H243') +
       b(14, 134, 312, 26, 4, 'fw') + L('M14 134H326M14 160H326') + ic('drop', 170, 147, .9) + A('M54 132V94') + A('M170 132V94') + A('M286 132V94') + ic('crane', 54, 184, 1.4) + A('M72 184H108V164'),

@@ -7,11 +7,11 @@ const vm = require('node:vm');
 
 const dir = path.join(__dirname, '..', 'exam');
 const box = { window: {} };
-for (const f of ['data', 'sims', 'pictos', 'figures', 'figures2', 'figures3', 'figures4', 'figures5']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
+for (const f of ['data', 'sims', 'pictos', 'figures', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
 const { SESHAT_EXAM: D, Sims, Pictos, Figures } = box.window;
 
-test('в курсах 227 вопросов, у каждого есть план ответа, задания и известный источник', () => {
-  assert.equal(D.courses.map(c => c.q.length).join(), '46,50,48,36,47');
+test('в курсах 295 вопросов, у каждого есть план ответа, задания и известный источник', () => {
+  assert.equal(D.courses.map(c => c.q.length).join(), '46,50,48,36,47,68');
   for (const c of D.courses) for (const q of c.q) {
     assert.ok(q.th.length && q.x.length && q.s.length, c.id + ' ' + q.n);
     for (const [k] of q.s) assert.ok(D.src[k], k);
@@ -41,6 +41,12 @@ test('контрольные расчёты моделей (вручную)', ()
   near('eco_disc', [25, 2], 64);      // 100/1,5625
   near('eco_am', [110, 10, 20], 5);   // 100/20
   near('eco_be', [240, 40, 10], 8);   // 240/30
+  near('osp_met', [5, 5, 2], 25 / 9);  // 50 и 18 дней
+  near('osp_rit', [3, 6, 4], 27);     // 3·9
+  near('osp_mkr', [5, 7, 3], 10);     // 7 + 3
+  near('osp_kran', [20, 6, 10], 27);  // 20 + 3 + 4
+  near('osp_skl', [600, 30, 5], 66);  // 132/2
+  near('osp_brig', [120, 6, 2], 10);  // 120/12
   near('eco_pump', [400, 40, 0.8], 436); // 54,5 кВт·8000 ч
 });
 
@@ -90,7 +96,7 @@ test('у каждого курса и раздела есть свой знач�
 
 test('пиктограммы и цвета курсов совпадают с модулями платформы', () => {
   const { MODULES, KIND, KIND_VAR, glyph } = require('../js/modules.js');
-  assert.equal(D.courses.filter(c => c.m).map(c => c.id + ':' + c.m).join(), 'opv:anahita,osv:tlazolteotl,eco:economics');
+  assert.equal(D.courses.filter(c => c.m).map(c => c.id + ':' + c.m).join(), 'opv:anahita,osv:tlazolteotl,eco:economics,osp:construction');
   for (const c of D.courses) {
     assert.ok(KIND[c.k], c.id);
     if (!c.m) continue;
@@ -143,5 +149,5 @@ test('у каждой расчётной задачи есть разбор, в�
     }
     assert.ok(Math.abs(last - x.a) > 1e-9, id + ': ответ примера совпал с ответом задачи');
   }
-  assert.equal(n, 72);
+  assert.equal(n, 96);
 });

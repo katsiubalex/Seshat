@@ -6,7 +6,7 @@
   const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const fmt = (v, n = 1) => v.toLocaleString('ru-RU', { maximumFractionDigits: n, minimumFractionDigits: 0 });
   const plural = (n, a, b, c) => { const d = n % 10, h = n % 100; return d === 1 && h !== 11 ? a : d > 1 && d < 5 && (h < 12 || h > 14) ? b : c; };
-  const full = n => n.includes('.') ? `Коллоквиум ${n[0]}, вопрос ${n.slice(2)}` : `Вопрос ${label(n)}`;
+  const full = n => n.includes('.') ? `Коллоквиум ${n[0]}, вопрос ${n.slice(2)}` : n[0] === 'П' ? `Практический вопрос ${n.slice(1)}` : `Вопрос ${label(n)}`;
   const label = n => n.replace(/[a-zа-я]$/i, '');
   const I = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const IC = {
@@ -62,7 +62,7 @@
     const c = cur(), dn = doneN(c), next = c.u.flatMap(u => u.q).find(n => !(Store.rec(c.id, n) || [0])[0]), day = Store.day(), f = filter.trim().toLowerCase();
     let body = '';
     c.u.forEach(u => {
-      const qs = u.q.map(n => Q(c, n)).filter(q => !f || q.t.toLowerCase().includes(f) || label(q.n) === f || label(q.n).endsWith('.' + f)); if (!qs.length) return;
+      const qs = u.q.map(n => Q(c, n)).filter(q => !f || q.t.toLowerCase().includes(f) || label(q.n).toLowerCase() === f || label(q.n).endsWith('.' + f)); if (!qs.length) return;
       const k = u.q.filter(n => (Store.rec(c.id, n) || [0])[0]).length;
       body += `<section><div class="unit"><span class="ic">${icon(u.i)}</span><div class="g"><h2>${esc(u.t)}</h2><span class="sm mut"><span class="num">${k}</span> из <span class="num">${u.q.length}</span></span></div></div><div class="nodes">` +
         qs.map(q => { const r = Store.rec(c.id, q.n), on = r && r[0], weak = on && r[2] <= day; return `<button class="node ${on ? 'on' : ''} ${weak ? 'weak' : ''} ${q.n === next && !f ? 'next' : ''}" data-a="q" data-v="${q.n}"><span class="dot num">${label(q.n)}</span><span class="tx">${esc(q.t)}</span></button>`; }).join('') + '</div></section>';
@@ -97,7 +97,7 @@
       <h1>${esc(q.t)}</h1>${r && r[0] ? `<p class="sm mut">${r[2] <= Store.day() ? 'Пора повторить' : `Повторение через ${r[2] - Store.day()} ${plural(r[2] - Store.day(), 'день', 'дня', 'дней')}`}</p>` : ''}
       ${(q.p || []).map(p => photo(p, 1)).join('')}
       <section class="card stack"><h3>План ответа</h3>${thes(q.th)}</section>
-      ${q.f.length ? `<section class="card stack"><h3>${cur().id === 'eco' ? 'Порядок' : 'Технологическая схема'}</h3>${q.f.map(flow).join('')}</section>` : ''}
+      ${q.f.length ? `<section class="card stack"><h3>${['eco', 'osp'].includes(cur().id) ? 'Порядок' : 'Технологическая схема'}</h3>${q.f.map(flow).join('')}</section>` : ''}
       ${q.g.map(g => `<section class="card stack"><h3>${Figures.F[g].t}</h3>${figure(g)}</section>`).join('')}
       ${q.z.map((z, i) => `<section class="card stack sim" data-sim="${z}"></section>`).join('')}
       <section class="card stack" style="gap:8px"><h3>Источники</h3><ul class="src sm">${srcs(q)}</ul></section></div>`,

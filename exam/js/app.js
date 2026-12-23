@@ -17,6 +17,9 @@
     dose: '<svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="24" r="13" fill="currentColor" fill-opacity=".13"/><path d="M25 16l16 8-16 8zM4 24h15M45 24h15"/></svg>',
     sludge: '<svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12h30l14 8v8l-14 8H10z" fill="currentColor" fill-opacity=".13"/><path d="M4 24h56M16 14l4 20M25 14l4 20M34 14l4 20M43 17l2 14M50 30v12M14 36v8"/></svg>'
   };
+  /* значок шага технологической цепочки: первое совпадение по названию */
+  const STEP = [[/вторичн/i, 'sec'], [/тонкослой/i, 'lamella'], [/отстойник|отстаивание|септик/i, 'primary'], [/барабанн|микрофильтр/i, 'drum'], [/реш[её]т|сетк|сита|механическая установка/i, 'screens'], [/песколов|гидроциклон/i, 'sand'], [/нефте/i, 'grease'], [/аэротенк|^аэробная|станция аэрации|биологическ/i, 'at'], [/аноксид|денитриф/i, 'mle'], [/анаэроб/i, 'a2o'], [/мембран/i, 'mbr'], [/биоротор/i, 'mbbr'], [/окислители$/i, 'tf'], [/сорбц/i, 'gac'], [/фильтр |фильтр$|осветлитель$|префильтр|доочистка/i, 'filter'], [/взвешенным/i, 'reag'], [/ультрафиолет|ламп/i, 'uv'], [/озон/i, 'ozone'], [/гипохлорит|электролиз/i, 'hypo'], [/хлор|обеззараж/i, 'hypo'], [/камера хлопь|смеситель|реагенты|растворный|расходный бак|известкового/i, 'coag'], [/дозатор|наладка доз|насос/i, 'dose'], [/декантер|обезвоживание|кек|кондиционир|уплотн|осадок|избыточный ил/i, 'sludge'], [/метантенк|стабилизация/i, 'uasb'], [/усреднит|регулирующая|рчв|резервуар/i, 'equal']];
+  const stepIcon = (t, f) => { if (/грязевик|электрофильтр|хлоратор/i.test(t) || t === 'Фильтр' && f.some(x => /испаритель|компрессор/i.test(x))) return ''; const m = STEP.find(([r]) => r.test(t)); return m && (EXTRA[m[1]] || SeshatIcons.icon(m[1], 40)) || ''; };
   const icon = id => EXTRA[id] || SeshatIcons.icon(id, 46);
   const hap = t => { try { if (Store.inTg) t === 'sel' ? tg.HapticFeedback.selectionChanged() : tg.HapticFeedback.notificationOccurred(t); } catch (e) { } };
   const ts = () => Store.s.meta;
@@ -70,21 +73,27 @@
       <input class="inp" id="find" type="search" placeholder="Номер или слово из вопроса" aria-label="Поиск вопроса" value="${esc(filter)}"></div>
       <div id="line">${body || '<p class="mut" style="padding:24px 0">Такого вопроса нет в этом курсе.</p>'}</div>`, tabs(), !!f);
   }
+  const CI = { opv: 'filter', osv: 'at', k1: 'dose', k2: 'coag', rvv: 'equal' };
   function dlgCourses() {
     const d = document.createElement('dialog'); d.className = 'dlg';
-    d.innerHTML = `<h2>Курсы</h2><div class="list" style="margin-top:8px">${C.map(c => { const n = doneN(c); return `<button class="li" data-c="${c.id}"><span class="g" style="flex:1"><b>${esc(c.t)}</b><span class="bar" style="display:block;margin-top:8px"><i style="width:${100 * n / c.q.length}%"></i></span></span><span class="sm mut num" style="width:auto">${n}/${c.q.length}</span></button>`; }).join('')}</div>`;
+    d.innerHTML = `<h2>Курсы</h2><div class="list" style="margin-top:8px">${C.map(c => { const n = doneN(c); return `<button class="li" data-c="${c.id}"><span class="cic">${icon(CI[c.id])}</span><span class="g" style="flex:1"><b>${esc(c.t)}</b><span class="bar" style="display:block;margin-top:8px"><i style="width:${100 * n / c.q.length}%"></i></span></span><span class="sm mut num" style="width:auto">${n}/${c.q.length}</span></button>`; }).join('')}</div>`;
     d.onclick = e => { const b = e.target.closest('[data-c]'); if (b) { ts().c = b.dataset.c; Store.saveMeta(); filter = ''; d.close(); render(); } else if (e.target === d) d.close(); };
     d.onclose = () => d.remove(); document.body.append(d); d.showModal();
   }
 
   /* страница вопроса */
-  const flow = f => `<ol class="flow">${f.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
+  const flow = f => `<ol class="flow">${f.map(x => `<li><span>${esc(x)}</span>${stepIcon(x, f)}</li>`).join('')}</ol>`;
+  const link = (u, t) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t);
+  const photo = (id, big) => { const p = D.ph[id]; return `<figure class="ph"><img src="./img/${id}.webp" width="${p.w}" height="${p.h}" alt="${esc(p.t)}" ${big ? 'loading="lazy"' : ''} decoding="async"><figcaption>${esc(p.t)}<span class="mut">${link(p.p, p.a)}, ${link(p.lu, p.l)}</span></figcaption></figure>`; };
+  const hero = (id, sm) => `<div class="hero" aria-hidden="true"${sm ? ' style="height:112px"' : ''}>${icon(id)}</div>`;
+  const uIcon = (c, n) => c.u.find(u => u.q.includes(n)).i;
   const thes = (a, k = 0) => `<ol class="th">${a.map((x, i) => `<li><span>${i + 1 + k}</span><span>${esc(x)}</span></li>`).join('')}</ol>`;
   const figure = id => `<div class="figbox">${Figures.svg(id)}<div class="leg">${Figures.F[id].l.map((x, i) => `<button data-a="pin" data-v="${i}"><span class="n">${i + 1}</span><span>${x[0]}</span></button>`).join('')}</div></div>`;
   function vQ() {
     const c = cur(), q = Q(c, view.n), r = Store.rec(c.id, q.n);
     show(`<div class="stack"><div class="lt"><button class="ib" data-a="back" aria-label="Назад">${IC.back}</button><span class="mut">Вопрос <span class="num">${label(q.n)}</span></span></div>
       <h1>${esc(q.t)}</h1>${r && r[0] ? `<p class="sm mut">${r[2] <= Store.day() ? 'Пора повторить' : `Повторение через ${r[2] - Store.day()} ${plural(r[2] - Store.day(), 'день', 'дня', 'дней')}`}</p>` : ''}
+      ${(q.p || []).map(p => photo(p, 1)).join('')}
       <section class="card stack"><h3>План ответа</h3>${thes(q.th)}</section>
       ${q.f.length ? `<section class="card stack"><h3>Технологическая схема</h3>${q.f.map(flow).join('')}</section>` : ''}
       ${q.g.map(g => `<section class="card stack"><h3>${Figures.F[g].t}</h3>${figure(g)}</section>`).join('')}
@@ -145,7 +154,7 @@
     const s = L.steps[L.i]; if (!s) return finish();
     const bar = `<div class="lt"><button class="ib" data-a="quit" aria-label="Закрыть">${IC.x}</button><div class="bar"><i style="width:${100 * L.i / L.steps.length}%"></i></div></div>`;
     const go = t => `<div class="foot"><div><button class="btn" data-a="next">${t || 'Дальше'}</button></div></div>`;
-    if (s.th) return show(`<div class="stack les">${bar}${L.i === 0 ? `<h1>${esc(L.q.t)}</h1>` : ''}${thes(s.th, s.k)}</div>`, go());
+    if (s.th) return show(`<div class="stack les">${bar}${L.i === 0 ? `<h1>${esc(L.q.t)}</h1>${(L.q.p || []).slice(0, 1).map(p => photo(p)).join('')}` : ''}${thes(s.th, s.k)}</div>`, go());
     if (s.f) return show(`<div class="stack les">${bar}<h1>Порядок в схеме</h1><div class="card">${flow(s.f)}</div></div>`, go());
     if (s.g) return show(`<div class="stack les">${bar}<h1>${Figures.F[s.g].t}</h1><p class="mut">Нажимайте на номера и запоминайте элементы.</p><div class="card">${figure(s.g)}</div></div>`, go('Запомнил'));
     if (s.z) { show(`<div class="stack les">${bar}<section class="card stack sim"></section></div>`, go('Пропустить')); return sim(app.querySelector('.sim'), s.z, () => { const b = bot.querySelector('.btn'); if (b) b.textContent = 'Дальше'; }); }
@@ -193,11 +202,11 @@
     const l = L, c = l.c; L = null;
     if (l.mode === 'lesson') {
       const w = l.bad[l.q.n] || 0; Store.done(c.id, l.q.n, w); const next = c.u.flatMap(u => u.q).find(n => !(Store.rec(c.id, n) || [0])[0]); view = { t: 'end', n: l.q.n }; hap('success');
-      return show(`<div class="stack" style="padding-top:14vh"><span class="unit" style="padding:0"><span class="ic">${icon(c.u.find(u => u.q.includes(l.q.n)).i)}</span></span><h1>${w ? 'Вопрос пройден, есть ошибки' : 'Вопрос пройден'}</h1><p>${w ? 'Он уже в повторении: там будут задания, где вы ошиблись.' : 'Повторение завтра.'}</p><p class="mut">Пройдено ${doneN(c)} из ${c.q.length}. Сегодня: ${ts().today}.</p><button class="btn sec" data-a="tell">Пересказать ответ вслух</button></div>`,
+      return show(`<div class="stack" style="padding-top:6vh">${hero(uIcon(c, l.q.n))}<h1>${w ? 'Вопрос пройден, есть ошибки' : 'Вопрос пройден'}</h1><p>${w ? 'Он уже в повторении: там будут задания, где вы ошиблись.' : 'Повторение завтра.'}</p><p class="mut">Пройдено ${doneN(c)} из ${c.q.length}. Сегодня: ${ts().today}.</p><button class="btn sec" data-a="tell">Пересказать ответ вслух</button></div>`,
         `<div class="foot"><div>${next ? `<button class="btn" data-a="nextq" data-v="${next}">Следующий вопрос</button>` : ''}<button class="btn sec" data-a="home">К курсу</button></div></div>`);
     }
     view = { t: 'end' };
-    if (l.mode === 'review') { l.qs.forEach(q => Store.result(c.id, q.n, !l.bad[q.n], l.bad[q.n] || 0)); Store.tick(); const b = l.qs.filter(q => l.bad[q.n]).length; return show(`<div class="stack" style="padding-top:14vh"><h1>Повторение закончено</h1><p>Закреплено: ${l.qs.length - b}. ${b ? `Осталось повторить: ${b}.` : 'Ошибок нет.'}</p></div>`, '<div class="foot"><div><button class="btn" data-a="home">Готово</button></div></div>'); }
+    if (l.mode === 'review') { l.qs.forEach(q => Store.result(c.id, q.n, !l.bad[q.n], l.bad[q.n] || 0)); Store.tick(); const b = l.qs.filter(q => l.bad[q.n]).length; return show(`<div class="stack" style="padding-top:6vh">${hero(uIcon(c, l.qs[0].n))}<h1>Повторение закончено</h1><p>Закреплено: ${l.qs.length - b}. ${b ? `Осталось повторить: ${b}.` : 'Ошибок нет.'}</p></div>`, '<div class="foot"><div><button class="btn" data-a="home">Готово</button></div></div>'); }
     l.log.forEach(([n, ok]) => { if (!ok) Store.result(c.id, n, false, l.bad[n]); });
     const badq = l.log.filter(x => !x[1]);
     show(`<div class="stack"><p class="mut" style="padding-top:16px">Результат теста</p><p class="big">${l.right}/${l.n}</p>${badq.length ? `<p>Вопросы с ошибками добавлены в повторение.</p><div class="card list">${badq.map(([n]) => `<button class="li" data-a="q" data-v="${n}"><span class="num">${label(n)}</span><span>${esc(Q(c, n).t)}</span></button>`).join('')}</div>` : '<p>Ошибок нет.</p>'}</div>`, '<div class="foot"><div><button class="btn" data-a="home">Готово</button></div></div>');
@@ -207,7 +216,7 @@
   function vRev() {
     const c = cur(), d = Store.due(c.id), later = Object.entries(Store.s.p[c.id].q).filter(([, r]) => r[2] > Store.day()).sort((a, b) => a[1][2] - b[1][2]);
     const li = n => { const q = Q(c, n); return q ? `<button class="li" data-a="q" data-v="${n}"><span class="num">${label(n)}</span><span>${esc(q.t)}</span></button>` : ''; };
-    show(`<div class="stack"><h1>Повторение</h1><p class="mut">${esc(c.t)}</p>${d.length ? `<div class="card stack"><p><span class="big">${d.length}</span></p><p>${plural(d.length, 'вопрос ждёт', 'вопроса ждут', 'вопросов ждут')} повторения. За подход до 8 вопросов.</p><button class="btn" data-a="review">Повторить</button></div><div class="card list">${d.map(li).join('')}</div>` : `<div class="card"><p>${later.length ? `На сегодня всё. Следующее повторение через ${later[0][1][2] - Store.day()} ${plural(later[0][1][2] - Store.day(), 'день', 'дня', 'дней')}.` : 'Здесь появятся пройденные вопросы. Начните с первого урока в курсе.'}</p></div>`}</div>`, tabs());
+    show(`<div class="stack"><h1>Повторение</h1><p class="mut">${esc(c.t)}</p>${d.length ? `<div class="card stack"><p><span class="big">${d.length}</span></p><p>${plural(d.length, 'вопрос ждёт', 'вопроса ждут', 'вопросов ждут')} повторения. За подход до 8 вопросов.</p><button class="btn" data-a="review">Повторить</button></div><div class="card list">${d.map(li).join('')}</div>` : `${hero(CI[c.id])}<div class="card"><p>${later.length ? `На сегодня всё. Следующее повторение через ${later[0][1][2] - Store.day()} ${plural(later[0][1][2] - Store.day(), 'день', 'дня', 'дней')}.` : 'Здесь появятся пройденные вопросы. Начните с первого урока в курсе.'}</p></div>`}</div>`, tabs());
   }
 
   /* экзамен */
@@ -216,14 +225,14 @@
     if (c.id === 'rvv') pick = `<h3>Билет</h3><p class="sm mut">16 билетов с листа кафедры. В них нет вопросов 12 и 32, их проверит тест.</p><div class="chips">${TICKETS.map((t, i) => `<button class="chip num" data-a="ticket" data-v="${t.join()}" data-t="Билет ${i + 1}">${i + 1}</button>`).join('')}</div><button class="btn" data-a="rnd">Случайный билет</button>`;
     else if (c.id === 'k1') pick = `<h3>Вариант по шифру</h3><p class="sm mut">Последняя цифра шифра даёт три вопроса.</p><div class="chips">${[...Array(10)].map((_, i) => `<button class="chip num" data-a="ticket" data-v="${[i + 1, i + 11, i + 21].join()}" data-t="Вариант ${i}">${i}</button>`).join('')}</div>`;
     else pick = `<h3>Случайные вопросы</h3><p class="sm mut">Билетов для этого курса в папке нет, поэтому набор случайный.</p><div class="chips">${[1, 2, 3].map(n => `<button class="chip" data-a="rndn" data-v="${n}"><span class="num">${n}</span>&nbsp;${plural(n, 'вопрос', 'вопроса', '')}</button>`).join('')}</div>`;
-    show(`<div class="stack"><h1>Экзамен</h1><p class="mut">${esc(c.t)}</p><section class="card stack">${pick}</section><section class="card stack"><h3>Тест</h3><p class="sm mut">15 заданий из разных вопросов.</p><button class="btn sec" data-a="test">Начать тест</button></section></div>`, tabs());
+    show(`<div class="stack"><h1>Экзамен</h1><p class="mut">${esc(c.t)}</p>${hero(CI[c.id], 1)}<section class="card stack">${pick}</section><section class="card stack"><h3>Тест</h3><p class="sm mut">15 заданий из разных вопросов.</p><button class="btn sec" data-a="test">Начать тест</button></section></div>`, tabs());
   }
   function startTicket(ns, t) { E = { t, ns: ns.map(String), t0: Date.now(), open: false, chk: {} }; view = { t: 'E' }; vE(); }
   function vE() {
     const c = cur(); clearInterval(timer);
     const clock = () => { const s = (Date.now() - E.t0) / 1000 | 0; return `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; };
     if (!E.open) {
-      show(`<div class="stack">${head(E.t)}<p class="mut">Ответьте вслух или на бумаге, затем сверьтесь с планом.</p>${E.ns.map(n => `<div class="card"><p class="sm mut">Вопрос <span class="num">${label(n)}</span></p><h2 style="margin-top:6px">${esc(Q(c, n).t)}</h2></div>`).join('')}<p class="big" id="clk" role="timer">${clock()}</p></div>`, '<div class="foot"><div><button class="btn" data-a="open">Сверить с планом</button></div></div>');
+      show(`<div class="stack">${head(E.t)}<p class="mut">Ответьте вслух или на бумаге, затем сверьтесь с планом.</p>${E.ns.map(n => `<div class="card"><p class="sm mut tk"><span>Вопрос <span class="num">${label(n)}</span></span>${icon(uIcon(c, n))}</p><h2 style="margin-top:6px">${esc(Q(c, n).t)}</h2></div>`).join('')}<p class="big" id="clk" role="timer">${clock()}</p></div>`, '<div class="foot"><div><button class="btn" data-a="open">Сверить с планом</button></div></div>');
       timer = setInterval(() => { const e = document.getElementById('clk'); e ? e.textContent = clock() : clearInterval(timer); }, 1000); return;
     }
     show(`<div class="stack">${head(E.t)}<p class="mut">Отметьте то, что вы назвали.</p>${E.ns.map(n => { const q = Q(c, n); return `<section class="card"><h3 style="margin-bottom:12px">${esc(q.t)}</h3>${q.th.map((x, i) => `<button class="chk" data-a="chk" data-v="${n}:${i}" aria-pressed="false"><i>${IC.ok}</i><span>${esc(x)}</span></button>`).join('')}</section>`; }).join('')}</div>`, '<div class="foot"><div><button class="btn" data-a="grade">Подвести итог</button></div></div>');
@@ -244,7 +253,7 @@
   }
   function vSrc() {
     const used = [...new Set(C.flatMap(c => c.q.flatMap(q => q.s.map(s => s[0]))))].map(k => D.src[k]);
-    show(`<div class="stack">${head('Источники')}<section class="card stack"><p>Статус: черновик. Преподаватель и эксперт материалы ещё не проверяли.</p><p>Планы ответов составлены по нормам, учебникам и открытым материалам Водоканала. Конспект лекций важнее, если он расходится с приложением.</p><p>Учебники указаны по главам, не по страницам. Нумерацию пунктов раздела 9 СП 31 сверьте с официальным изданием.</p><p>В курсах «Очистка сточных вод», «Эксплуатация, коллоквиум 1» и «Эксплуатация, коллоквиум 2» часть чисел дана из общих инженерных знаний, без постраничной сверки. Для проектных расчётов их не берите. Аэрозольная дезинфекция описана так же.</p><p>Мощности станций Петербурга даны за 2019 год, состояние сетей по схеме 2021 года. Сведения об ультрафиолете на Центральной станции в источниках расходятся.</p></section><section class="card"><ul class="src">${used.map(s => `<li>${s[1] ? `<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>` : esc(s[0])}</li>`).join('')}</ul></section></div>`);
+    show(`<div class="stack">${head('Источники')}<section class="card stack"><p>Статус: черновик. Преподаватель и эксперт материалы ещё не проверяли.</p><p>Планы ответов составлены по нормам, учебникам и открытым материалам Водоканала. Конспект лекций важнее, если он расходится с приложением.</p><p>Учебники указаны по главам, не по страницам. Нумерацию пунктов раздела 9 СП 31 сверьте с официальным изданием.</p><p>В курсах «Очистка сточных вод», «Эксплуатация, коллоквиум 1» и «Эксплуатация, коллоквиум 2» часть чисел дана из общих инженерных знаний, без постраничной сверки. Для проектных расчётов их не берите. Аэрозольная дезинфекция описана так же.</p><p>Мощности станций Петербурга даны за 2019 год, состояние сетей по схеме 2021 года. Сведения об ультрафиолете на Центральной станции в источниках расходятся.</p></section><section class="card"><ul class="src">${used.map(s => `<li>${s[1] ? `<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>` : esc(s[0])}</li>`).join('')}</ul></section><section class="card stack"><h3>Фотографии</h3><p>Снимки взяты с Викисклада, размер уменьшен. Подпись говорит, что и где снято. Схемы нарисованы для приложения, без масштаба.</p><ul class="src">${Object.values(D.ph).map(p => `<li>${esc(p.t)}. ${link(p.p, p.a)}, ${link(p.lu, p.l)}</li>`).join('')}</ul></section></div>`);
   }
 
   function render() {

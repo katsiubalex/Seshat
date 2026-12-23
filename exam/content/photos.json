@@ -1,0 +1,272 @@
+{
+ "chlortest": {
+  "t": "Проверка свободного хлора: в пробах с реактивом вода порозовела",
+  "w": 800,
+  "h": 533,
+  "a": "JonnyTwoDogs",
+  "l": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Testing_for_free_chlorine.jpg"
+ },
+ "alum": {
+  "t": "Сульфат алюминия, самый распространённый коагулянт",
+  "w": 776,
+  "h": 585,
+  "a": "Chemicalinterest",
+  "l": "Public domain",
+  "lu": "https://commons.wikimedia.org/wiki/File:Aluminium_sulfate_crystals.JPG",
+  "p": "https://commons.wikimedia.org/wiki/File:Aluminium_sulfate_crystals.JPG"
+ },
+ "jartest": {
+  "t": "Пробное коагулирование на станции обсерватории Китт-Пик, США",
+  "w": 800,
+  "h": 600,
+  "a": "NOIRLab/NSF/AURA",
+  "l": "CC BY 4.0",
+  "lu": "https://creativecommons.org/licenses/by/4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Flocculation_Test_(IMG-9150-CC).jpg"
+ },
+ "carbon": {
+  "t": "Активный уголь в левом бокале поглотил краситель, справа раствор без угля",
+  "w": 800,
+  "h": 532,
+  "a": "Pixelmaniac pictures",
+  "l": "CC0",
+  "lu": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "p": "https://commons.wikimedia.org/wiki/File:Activated_carbon.JPG"
+ },
+ "kmno4": {
+  "t": "Раствор перманганата калия, окислителя марганца",
+  "w": 480,
+  "h": 345,
+  "a": "AnastasGatt",
+  "l": "CC BY 4.0 (кадрировано)",
+  "lu": "https://creativecommons.org/licenses/by/4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:GattKGMU19.jpg"
+ },
+ "bod": {
+  "t": "Склянки для определения БПК на станции в Сирии",
+  "w": 800,
+  "h": 600,
+  "a": "SuSanA Secretariat",
+  "l": "CC BY 2.0",
+  "lu": "https://creativecommons.org/licenses/by/2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:BOD_test_bottles_(biological_oxygen_demand)_(3231600029).jpg"
+ },
+ "inflow": {
+  "t": "Неочищенный сток в стакане: серый цвет и низкая прозрачность. Сирия",
+  "w": 800,
+  "h": 600,
+  "a": "SuSanA Secretariat",
+  "l": "CC BY 2.0",
+  "lu": "https://creativecommons.org/licenses/by/2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Influent_raw_wastewater_(note_grey_colour_in_glass_jar)_(3232393634).jpg"
+ },
+ "plant": {
+  "t": "Станция очистки сточных вод в Сантьяго, Чили",
+  "w": 800,
+  "h": 450,
+  "a": "Periodista2252",
+  "l": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Biofactoria_Gran_Santiago_mirador.jpg"
+ },
+ "biofilter": {
+  "t": "Биофильтр: ороситель разбрызгивает сток по загрузке. Бенфлит, Англия",
+  "w": 640,
+  "h": 410,
+  "a": "John Rostron",
+  "l": "CC BY-SA 2.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Benfleet_Sewage_Treatment_Plant,_Filter_Bed_-_geograph.org.uk_-_1450096.jpg"
+ },
+ "vorticella": {
+  "t": "Колония инфузорий сувоек, увеличение 500×. Такие простейшие живут в активном иле",
+  "w": 800,
+  "h": 600,
+  "a": "Andrei Savitsky",
+  "l": "CC BY 4.0",
+  "lu": "https://creativecommons.org/licenses/by/4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:%D0%9A%D0%BE%D0%BB%D0%BE%D0%BD%D0%B8%D1%8F_%D0%B8%D0%BD%D1%84%D1%83%D0%B7%D0%BE%D1%80%D0%B8%D0%B9_Vorticella_microstoma.jpg"
+ },
+ "aerator": {
+  "t": "Механический аэратор насыщает смесь кислородом. Амрея, Египет",
+  "w": 800,
+  "h": 533,
+  "a": "Florin Talasman",
+  "l": "CC BY 4.0",
+  "lu": "https://creativecommons.org/licenses/by/4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Amreya,_Egipt_Turbin%C4%83_BSK.jpg"
+ },
+ "mlss": {
+  "t": "Активный ил заливают в мембранный биореактор",
+  "w": 800,
+  "h": 600,
+  "a": "SuSanA Secretariat",
+  "l": "CC BY 2.0",
+  "lu": "https://creativecommons.org/licenses/by/2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Activated_sludge_(5984272405).jpg"
+ },
+ "drysludge": {
+  "t": "Высохший осадок сточных вод растрескался",
+  "w": 800,
+  "h": 600,
+  "a": "Hannes Grobe",
+  "l": "CC BY-SA 2.5",
+  "lu": "https://creativecommons.org/licenses/by-sa/2.5",
+  "p": "https://commons.wikimedia.org/wiki/File:Desiccation-cracks_hg.jpg"
+ },
+ "digester": {
+  "t": "Метантенки станции Дир-Айленд, Бостон, США",
+  "w": 800,
+  "h": 600,
+  "a": "Frank Hebbert",
+  "l": "CC BY 2.0",
+  "lu": "https://creativecommons.org/licenses/by/2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Deerislandeggs.jpg"
+ },
+ "frazil": {
+  "t": "Шуга в ручье Йосемити, США. Такой лёд забивает решётки водозабора",
+  "w": 800,
+  "h": 450,
+  "a": "National Park Service",
+  "l": "Public domain",
+  "lu": "https://commons.wikimedia.org/wiki/File:Frazil_ice_in_Yosemite_Creek.png",
+  "p": "https://commons.wikimedia.org/wiki/File:Frazil_ice_in_Yosemite_Creek.png"
+ },
+ "repair": {
+  "t": "Ремонт повреждённого водовода, Грейт-Лейкс, США",
+  "w": 800,
+  "h": 533,
+  "a": "William Couch",
+  "l": "Public domain",
+  "lu": "https://commons.wikimedia.org/wiki/File:Repairing_a_broken_water_main_090116-N-HA320-011.jpg",
+  "p": "https://commons.wikimedia.org/wiki/File:Repairing_a_broken_water_main_090116-N-HA320-011.jpg"
+ },
+ "burst": {
+  "t": "Явная утечка: прорыв водопровода в Берлине, 2024 год",
+  "w": 800,
+  "h": 600,
+  "a": "Roy Zuo",
+  "l": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:(20241231)_Berlin_Wedding_water_pipe_broke_01.jpg"
+ },
+ "hall": {
+  "t": "Зал Северной водопроводной станции, Москва, 1964 год",
+  "w": 800,
+  "h": 518,
+  "a": "Главархив Москвы",
+  "l": "CC BY 4.0",
+  "lu": "https://creativecommons.org/licenses/by/4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Northern_Pumping_Station_in_1964.jpg"
+ },
+ "eastern": {
+  "t": "Зал очистки воды Восточной водопроводной станции, Москва, 1975 год",
+  "w": 800,
+  "h": 527,
+  "a": "Главархив Москвы",
+  "l": "CC BY 4.0",
+  "lu": "https://creativecommons.org/licenses/by/4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:History_of_water_stations_in_Moscow_05.jpg"
+ },
+ "operator": {
+  "t": "Оператор водопроводной станции проводит пробное коагулирование, США",
+  "w": 800,
+  "h": 522,
+  "a": "US EPA",
+  "l": "Public domain",
+  "lu": "https://commons.wikimedia.org/wiki/File:A_water_operator_conducting_jar-testing._(14868618997).jpg",
+  "p": "https://commons.wikimedia.org/wiki/File:A_water_operator_conducting_jar-testing._(14868618997).jpg"
+ },
+ "freechlor": {
+  "t": "Анализ на свободный хлор: чем розовее проба, тем его больше",
+  "w": 800,
+  "h": 533,
+  "a": "JonnyTwoDogs",
+  "l": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Free_chlorine_testing.jpg"
+ },
+ "chlorroom": {
+  "t": "Хлораторная водопровода Мадрида, 1929 год",
+  "w": 800,
+  "h": 467,
+  "a": "S. Bello Poëyusan (ред.)",
+  "l": "Public domain",
+  "lu": "https://commons.wikimedia.org/wiki/File:CYII_(1929)_124.jpg",
+  "p": "https://commons.wikimedia.org/wiki/File:CYII_(1929)_124.jpg"
+ },
+ "obvodny": {
+  "t": "Обводный канал и Варшавский вокзал, открытка до 1917 года",
+  "w": 800,
+  "h": 520,
+  "a": "автор неизвестен",
+  "l": "Public domain",
+  "lu": "https://commons.wikimedia.org/wiki/File:%D0%92%D0%B0%D1%80%D1%88%D0%B0%D0%B2%D0%BA%D0%B0.jpg",
+  "p": "https://commons.wikimedia.org/wiki/File:%D0%92%D0%B0%D1%80%D1%88%D0%B0%D0%B2%D0%BA%D0%B0.jpg"
+ },
+ "southwest": {
+  "t": "Юго-Западные очистные сооружения, Санкт-Петербург",
+  "w": 547,
+  "h": 640,
+  "a": "WildStranger",
+  "l": "CC BY 4.0",
+  "lu": "https://creativecommons.org/licenses/by/4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:SPb_South-West_Wastewater_treatment_plant.jpg"
+ },
+ "kronstadt": {
+  "t": "Кронштадт с воздуха зимой",
+  "w": 800,
+  "h": 449,
+  "a": "Nikolai Bulykin",
+  "l": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:%D0%9A%D1%80%D0%BE%D0%BD%D1%88%D1%82%D0%B0%D0%B4%D1%82_%D1%81%D0%B2%D0%B5%D1%80%D1%85%D1%83_%D0%B7%D0%B8%D0%BC%D0%BE%D0%B9.jpg"
+ },
+ "trickling": {
+  "t": "Современный биофильтр в Англии. Биологические окислители Царского Села работали по тому же принципу",
+  "w": 640,
+  "h": 480,
+  "a": "Hugh Venables",
+  "l": "CC BY-SA 2.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Trickling_Filter_Bed_-_geograph.org.uk_-_222047.jpg"
+ },
+ "snow": {
+  "t": "Гора загрязнённого снега на снегоплавильном пункте, Мебельная улица, Санкт-Петербург, 2025 год",
+  "w": 800,
+  "h": 402,
+  "a": "Germash19",
+  "l": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%BD%D0%B5%D0%B3%D0%BE%D0%BF%D0%BB%D0%B0%D0%B2%D0%B8%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9_%D0%BF%D1%83%D0%BD%D0%BA%D1%82_%D0%BD%D0%B0_%D0%9C%D0%B5%D0%B1%D0%B5%D0%BB%D1%8C%D0%BD%D0%BE%D0%B9_%D1%83%D0%BB%D0%B8%D1%86%D0%B5_%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3%D0%B0._2025.jpg"
+ },
+ "raingauge": {
+  "t": "Простой осадкомер: по нему узнают слой дождя",
+  "w": 800,
+  "h": 584,
+  "a": "Michael32710",
+  "l": "CC BY-SA 4.0 (кадрировано)",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:2022-10-19_RainGauge.jpg"
+ },
+ "karpovka": {
+  "t": "Карповка, одна из малых рек Санкт-Петербурга",
+  "w": 800,
+  "h": 530,
+  "a": "Florstein",
+  "l": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Karpovka_River_Embankment_01.jpg"
+ },
+ "central": {
+  "t": "Центральная станция аэрации на острове Белый, вид с Канонерского острова",
+  "w": 800,
+  "h": 533,
+  "a": "Alexey Komarov",
+  "l": "CC BY 3.0",
+  "lu": "https://creativecommons.org/licenses/by/3.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Central_Aeration_Stationon_on_Bely_Island_-_panoramio.jpg"
+ }
+}

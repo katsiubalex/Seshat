@@ -70,5 +70,5 @@
     }).join('');
     return `<svg class="fig" viewBox="0 0 340 212" role="img" aria-label="${f.t}"><defs><marker id="ar" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" class="fah"/></marker></defs>${f.s}${pins}</svg>`;
   }
-  root.Figures = { F, svg };
+  root.Figures = { F, svg, h: { W, L, T, S, G, D, A, dots, grid } };
 })(window);

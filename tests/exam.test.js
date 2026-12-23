@@ -7,8 +7,8 @@ const vm = require('node:vm');
 
 const dir = path.join(__dirname, '..', 'exam');
 const box = { window: {} };
-for (const f of ['data', 'sims', 'pictos']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
-const { SESHAT_EXAM: D, Sims, Pictos } = box.window;
+for (const f of ['data', 'sims', 'pictos', 'figures', 'figures2', 'figures3', 'figures4']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
+const { SESHAT_EXAM: D, Sims, Pictos, Figures } = box.window;
 
 test('в курсах 227 вопросов, у каждого есть план ответа, задания и известный источник', () => {
   assert.equal(D.courses.map(c => c.q.length).join(), '46,50,48,36,47');
@@ -42,6 +42,19 @@ test('контрольные расчёты моделей (вручную)', ()
   near('eco_am', [110, 10, 20], 5);   // 100/20
   near('eco_be', [240, 40, 10], 8);   // 240/30
   near('eco_pump', [400, 40, 0.8], 436); // 54,5 кВт·8000 ч
+});
+
+test('у каждого вопроса есть иллюстрация, у схемы не меньше четырёх разных подписей', () => {
+  for (const c of D.courses) for (const q of c.q) {
+    assert.ok(q.g.length || (q.p || []).length, c.id + ' ' + q.n);
+    for (const g of q.g) assert.ok(Figures.F[g], g);
+  }
+  for (const [id, f] of Object.entries(Figures.F)) {
+    assert.ok(f.t && f.l.length >= 4 && new Set(f.l.map(x => x[0])).size === f.l.length, id);
+    for (const [n, x, y] of f.l) assert.ok(n && x >= 10 && x <= 330 && y >= 10 && y <= 202, `${id}: номер «${n}» за краем`);
+    assert.ok(!/NaN|undefined/.test(Figures.svg(id)), id);
+  }
+  assert.ok(D.courses.find(c => c.id === 'eco').q.every(q => q.g.length), 'в экономике схема в каждом вопросе');
 });
 
 test('у каждой фотографии есть файл, подпись, автор, лицензия и страница на Викискладе', () => {

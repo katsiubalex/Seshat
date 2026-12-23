@@ -12,7 +12,7 @@ const ORDER = ['tlaloc', 'hapi', 'yu', 'enki', 'anahita', 'juturna', 'interior',
 function card(id) {
   const m = MOD[id], pos = CELL[id] ? `grid-column:${CELL[id][0]};grid-row:${CELL[id][1]}` : '';
   return `<a class="mod-card kind-${m.kind}${m.ready ? ' ready' : ''}" data-id="${id}" href="${modHref(m)}" style="${pos}">
-    ${glyph(id, 30)}<b>${esc(m.n)}</b><span>${esc(m.d)}</span><em>${m.ready ? 'открыть модуль' : m.note ? esc(m.note) : m.stub ? (m.wip ? 'заготовка · название в работе' : 'заготовка') : 'в разработке'}</em></a>`;
+    ${glyph(id, 44)}<b>${esc(m.n)}</b><span>${esc(m.d)}</span><em>${m.ready ? 'открыть модуль' : m.note ? esc(m.note) : m.stub ? (m.wip ? 'заготовка · название в работе' : 'заготовка') : 'в разработке'}</em></a>`;
 }
 const groupSection = (g, lead) => `<section class="mod-group" aria-labelledby="grp-${g}"><div class="cluster-head"><h2 id="grp-${g}">${esc(GROUPS[g])}</h2><p>${lead}</p></div>
   <div class="mod-row">${MODULES.filter(m => m.group === g).map(m => card(m.id)).join('')}</div></section>`;

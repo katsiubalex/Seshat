@@ -83,7 +83,7 @@ test('пиктограммы и цвета курсов совпадают с м
     assert.ok(KIND[c.k], c.id);
     if (!c.m) continue;
     assert.equal(c.k, MODULES.find(m => m.id === c.m).kind, c.id);
-    assert.ok(c.g && glyph(c.m).includes('>' + c.g + '</svg>'), c.id + ': запустите exam/tools/build.py');
+    assert.ok(c.g && c.g.every(x => x && glyph(c.m, 48).includes(x)), c.id + ': запустите exam/tools/build.py');
   }
   const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), site = read('css/style.css'), app = read('exam/css/app.css');
   const val = (s, sel, v) => { const i = s.indexOf(sel); return s.slice(i, s.indexOf('}', i)).match(new RegExp('--' + v + ':(#\\w+)'))[1].toUpperCase(); };
@@ -91,6 +91,14 @@ test('пиктограммы и цвета курсов совпадают с м
     const v = app.match(new RegExp('\\.kind-' + k + '\\{--k:var\\(--(\\w+)\\)'))[1];
     assert.equal(val(app, ':root{', v), val(site, ':root{', KIND_VAR[k]), k);
     assert.equal(val(app, '[data-theme=dark]{', v), val(site, ':root[data-theme="dark"]{', KIND_VAR[k]), k + ' тёмная');
+  }
+});
+
+test('пиктограмма платформы есть у каждого модуля и совпадает с меню его страницы', () => {
+  const { MODULES, glyph } = require('../js/modules.js');
+  for (const m of MODULES) {
+    assert.match(glyph(m.id, 48), /<path.*<g stroke-width="1\.3">.*<(path|circle)/, m.id);
+    assert.ok(fs.readFileSync(path.join(__dirname, '..', m.path, 'index.html'), 'utf8').includes(glyph(m.id, 20)), m.id + ': меню');
   }
 });
 

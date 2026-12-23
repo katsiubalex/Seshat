@@ -60,11 +60,11 @@
     ecocost: w('M32 24V7a17 17 0 0 1 17 17z') + '<circle cx="32" cy="24" r="17"/>' + l('M32 24V7M32 24h17M32 24L20 36') + tx(23, 24, 11, '₽') + t('M52 8h8M52 13h6M52 38h8M52 43h6'),
     ecotar: w('M14 26a10 10 0 0 0 20 0z') + l('M24 5C17 13 14 18 14 25a10 10 0 0 0 20 0c0-7-3-12-10-20z') + l('M40 18h16v24H40zM40 25h16') + tx(48, 38, 11, '₽') + t('M44 21.500h8') + t('M4 42c4-4 6-4 10 0t10 0 10 0')
   };
-  /* курсы без своего модуля на платформе: та же сетка 24 × 24 и линия 1,6, что в js/modules.js */
+  /* курсы без своего модуля на платформе: поле 48 × 48 и [основа, детали], как в js/modules.js */
   const G = {
-    evv: '<path d="M7 4h10M12 4v7"/><circle cx="12" cy="15" r="4"/><path d="M3 12.5h5.9M3 17.5h5.9M15.1 12.5H21M15.1 17.5H21"/>',
-    rvv: '<path d="M4 17V9h4v8M16 17V9h4v8"/><path d="M8 11l3-7M16 11l-3-7"/><path d="M3 20.5c1.5-1 3-1 4.5 0s3 1 4.5 0 3-1 4.5 0 3 1 4.5 0"/>'
+    evv: ['<path d="M4 28h11v12H4zM33 28h11v12H33zM15 24h18v20H15z" fill="currentColor" fill-opacity=".13" stroke="none"/><path d="M4 28h11M33 28h11M4 40h11M33 40h11M15 24h18v20H15zM24 24V14"/><ellipse cx="24" cy="9" rx="14" ry="5"/>', '<path d="M10 9h28M24 4v10M20 18h8M20 21h8M19 29h10M19 39h10"/><circle cx="24" cy="34" r="3"/><path d="M4 25v18M44 25v18M8 34h4M36 34h4"/>'],
+    rvv: ['<path d="M4 40q4-3 8 0t8 0 8 0 8 0 8 0v4H4z" fill="currentColor" fill-opacity=".13" stroke="none"/><path d="M4 37V25h9v12M35 37V25h9v12M13 29L22 8M35 29L26 8"/><path d="M4 40q4-3 8 0t8 0t8 0t8 0t8 0"/>', '<path d="M4 25h9v12H4zM35 25h9v12h-9z" fill="currentColor" fill-opacity=".13" stroke="none"/><path d="M8.5 25v-6M39.5 25v-6M7 19h3M38 19h3M10 25L19.5 9M38 25L28.5 9M12 21.5l4 .5M14.5 17.5l3.5.5M36 21.5l-4 .5M33.5 17.5l-3.5.5M7 30h3M38 30h3"/><path d="M8 44.5q4-3 8 0t8 0t8 0t8 0"/>']
   };
-  const glyph = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const glyph = g => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${g[0]}<g stroke-width="1.3">${g[1]}</g></svg>`;
   root.Pictos = { P, G, glyph, svg: id => P[id] ? `<svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[id]}</svg>` : '' };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -19,6 +19,7 @@ def look(cid):
     return dict(m=m,k=k[1],g=[g[1],g[2]])
 # в объединённом курсе номер вопроса: коллоквиум.номер
 PRE={'k1':'1.','k2':'2.'}
+FIG=set(re.findall(r'^    (\w+): (?:\{|cards|wheel|line)',''.join((R/f'js/figures{i}.js').read_text() for i in ('','2','3','4')),re.M))
 PIC=set(re.findall(r'^    (\w+):',(R/'js/pictos.js').read_text(),re.M))
 S=json.loads((R/'content/sources.json').read_text())
 PH=json.loads((R/'content/photos.json').read_text());used=set()
@@ -49,7 +50,9 @@ for cid,title,short,files,need in C:
                 if len(r)!=4 or not all(r) or not cur['x'] or cur['x'][-1]['k']!='N': err.append(f'{w} разбор: формула | обозначения | условие | решение, сразу после N');continue
                 cur['x'][-1]['r']=[r[0],[y.strip() for y in r[1].split(';')],r[2],[y.strip() for y in r[3].split(';')]]
             elif k=='F': cur['f'].append([x.strip() for x in b.split('>')])
-            elif k=='G': cur['g'].append(b);figs.add(b)
+            elif k=='G': 
+                cur['g'].append(b);figs.add(b)
+                if b not in FIG: err.append(f'{w} нет схемы {b}')
             elif k=='Z': cur['z'].append(b);sims.add(b)
             elif k=='I':
                 cur.setdefault('p',[]).append(b);used.add(b)
@@ -92,13 +95,14 @@ for cid,title,short,files,need in C:
         if any(x['k']=='N' and 'r' not in x for x in q['x']): err.append(f'{cid} {q["n"]} расчётное задание без разбора')
         if len(q['x'])>12: err.append(f'{cid} {q["n"]} заданий больше 12')
         if len({(x['q'],str(x.get('c')),str(x.get('o'))) for x in q['x']})!=len(q['x']): err.append(f'{cid} {q["n"]} повтор задания')
+        if not (q['g'] or q.get('p')): err.append(f'{cid} {q["n"]} нет иллюстрации')
         if not q['s']: err.append(f'{cid} {q["n"]} нет источника')
     if len(qs)!=need or len({q['n'] for q in qs})!=need: err.append(f'{cid}: {len(qs)} вместо {need}')
     out.append(dict(id=cid,t=title,s=short,**look(cid),u=units,q=qs))
+for k in FIG-figs: err.append(f'схема {k} не используется')
 for k,p in PH.items():
     if k not in used: err.append(f'фото {k} не используется')
     if not all(p.get(x) for x in ('t','a','l','p','w','h')): err.append(f'фото {k}: нет подписи, автора или лицензии')
-print('без изображения',[c['id']+' '+q['n'] for c in out for q in c['q'] if not (q['g'] or q.get('p'))])
 print('вопросов',sum(len(c['q']) for c in out),'заданий',nex,'рисунки',sorted(figs),'симуляции',sorted(sims))
 for e in err: print('!',e)
 (R/'js/data.js').write_text('/* Создано tools/build.py, не править вручную */\nwindow.SESHAT_EXAM='+json.dumps(dict(courses=out,src=S,ph=PH),ensure_ascii=False,separators=(',',':'))+';\n')

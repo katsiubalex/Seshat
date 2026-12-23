@@ -74,7 +74,7 @@
       <input class="inp" id="find" type="search" placeholder="Номер или слово из вопроса" aria-label="Поиск вопроса" value="${esc(filter)}"></div>
       <div id="line">${body || '<p class="mut" style="padding:24px 0">Такого вопроса нет в этом курсе.</p>'}</div>`, tabs(), !!f);
   }
-  const CI = { opv: 'c_opv', osv: 'c_osv', evv: 'c_evv', rvv: 'c_rvv' };
+  const CI = { opv: 'c_opv', osv: 'c_osv', evv: 'c_evv', rvv: 'c_rvv', eco: 'c_eco' };
   function dlgCourses() {
     const d = document.createElement('dialog'); d.className = 'dlg';
     d.innerHTML = `<h2>Курсы</h2><div class="list" style="margin-top:8px">${C.map(c => { const n = doneN(c); return `<button class="li" data-c="${c.id}"><span class="cic">${icon(CI[c.id])}</span><span class="g" style="flex:1"><b>${esc(c.t)}</b><span class="bar" style="display:block;margin-top:8px"><i style="width:${100 * n / c.q.length}%"></i></span></span><span class="sm mut num" style="width:auto">${n}/${c.q.length}</span></button>`; }).join('')}</div>`;
@@ -96,7 +96,7 @@
       <h1>${esc(q.t)}</h1>${r && r[0] ? `<p class="sm mut">${r[2] <= Store.day() ? 'Пора повторить' : `Повторение через ${r[2] - Store.day()} ${plural(r[2] - Store.day(), 'день', 'дня', 'дней')}`}</p>` : ''}
       ${(q.p || []).map(p => photo(p, 1)).join('')}
       <section class="card stack"><h3>План ответа</h3>${thes(q.th)}</section>
-      ${q.f.length ? `<section class="card stack"><h3>Технологическая схема</h3>${q.f.map(flow).join('')}</section>` : ''}
+      ${q.f.length ? `<section class="card stack"><h3>${cur().id === 'eco' ? 'Порядок' : 'Технологическая схема'}</h3>${q.f.map(flow).join('')}</section>` : ''}
       ${q.g.map(g => `<section class="card stack"><h3>${Figures.F[g].t}</h3>${figure(g)}</section>`).join('')}
       ${q.z.map((z, i) => `<section class="card stack sim" data-sim="${z}"></section>`).join('')}
       <section class="card stack" style="gap:8px"><h3>Источники</h3><ul class="src sm">${srcs(q)}</ul></section></div>`,
@@ -269,7 +269,7 @@
   }
   function vSrc() {
     const used = [...new Set(C.flatMap(c => c.q.flatMap(q => q.s.map(s => s[0]))))].map(k => D.src[k]);
-    show(`<div class="stack">${head('Источники')}<section class="card stack"><p>Статус: черновик. Преподаватель и эксперт материалы ещё не проверяли.</p><p>Планы ответов составлены по нормам, учебникам и открытым материалам Водоканала. Конспект лекций важнее, если он расходится с приложением.</p><p>Учебники указаны по главам, не по страницам. Нумерацию пунктов раздела 9 СП 31 сверьте с официальным изданием.</p><p>В курсах «Очистка сточных вод» и «Эксплуатация систем ВиВ» часть чисел дана из общих инженерных знаний, без постраничной сверки. Для проектных расчётов их не берите. Аэрозольная дезинфекция описана так же.</p><p>Мощности станций Петербурга даны за 2019 год, состояние сетей по схеме 2021 года. Сведения об ультрафиолете на Центральной станции в источниках расходятся.</p></section><section class="card"><ul class="src">${used.map(s => `<li>${s[1] ? `<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>` : esc(s[0])}</li>`).join('')}</ul></section><section class="card stack"><h3>Фотографии</h3><p>Снимки взяты с Викисклада, размер уменьшен. Подпись говорит, что и где снято. Схемы нарисованы для приложения, без масштаба.</p><ul class="src">${Object.values(D.ph).map(p => `<li>${esc(p.t)}. ${link(p.p, p.a)}, ${link(p.lu, p.l)}</li>`).join('')}</ul></section></div>`);
+    show(`<div class="stack">${head('Источники')}<section class="card stack"><p>Статус: черновик. Преподаватель и эксперт материалы ещё не проверяли.</p><p>Планы ответов составлены по нормам, учебникам и открытым материалам Водоканала. Конспект лекций важнее, если он расходится с приложением.</p><p>Учебники указаны по главам, не по страницам. Нумерацию пунктов раздела 9 СП 31 сверьте с официальным изданием.</p><p>В курсах «Очистка сточных вод» и «Эксплуатация систем ВиВ» часть чисел дана из общих инженерных знаний, без постраничной сверки. Для проектных расчётов их не берите. Аэрозольная дезинфекция описана так же.</p><p>Мощности станций Петербурга даны за 2019 год, состояние сетей по схеме 2021 года. Сведения об ультрафиолете на Центральной станции в источниках расходятся.</p><p>В курсе «Экономика отрасли» билетов от кафедры нет: вопросы составлены для приложения по лекциям и нормам. Ставки налогов, взносов и МРОТ даны на 2026 год. Где в тексте сказано «условно», ставка придумана для примера.</p></section><section class="card"><ul class="src">${used.map(s => `<li>${s[1] ? `<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>` : esc(s[0])}</li>`).join('')}</ul></section><section class="card stack"><h3>Фотографии</h3><p>Снимки взяты с Викисклада, размер уменьшен. Подпись говорит, что и где снято. Схемы нарисованы для приложения, без масштаба.</p><ul class="src">${Object.values(D.ph).map(p => `<li>${esc(p.t)}. ${link(p.p, p.a)}, ${link(p.lu, p.l)}</li>`).join('')}</ul></section></div>`);
   }
 
   function render() {

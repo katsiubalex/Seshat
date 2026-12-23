@@ -10,8 +10,8 @@ const box = { window: {} };
 for (const f of ['data', 'sims', 'pictos']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
 const { SESHAT_EXAM: D, Sims, Pictos } = box.window;
 
-test('в курсах 180 вопросов, у каждого есть план ответа, задания и известный источник', () => {
-  assert.equal(D.courses.map(c => c.q.length).join(), '46,50,48,36');
+test('в курсах 227 вопросов, у каждого есть план ответа, задания и известный источник', () => {
+  assert.equal(D.courses.map(c => c.q.length).join(), '46,50,48,36,47');
   for (const c of D.courses) for (const q of c.q) {
     assert.ok(q.th.length && q.x.length && q.s.length, c.id + ' ' + q.n);
     for (const [k] of q.s) assert.ok(D.src[k], k);
@@ -37,6 +37,11 @@ test('контрольные расчёты моделей (вручную)', ()
   near('svi', [300, 3], 100);         // 300/3
   near('ham', [1000, 1.5], 1.5);      // 1000·1000·1,5 Па
   near('rain', [20, 0.5, 2], 200);    // 10·20·0,5·2
+  near('eco_pp', [1800, 60, 10], 3);  // 1800/600
+  near('eco_disc', [25, 2], 64);      // 100/1,5625
+  near('eco_am', [110, 10, 20], 5);   // 100/20
+  near('eco_be', [240, 40, 10], 8);   // 240/30
+  near('eco_pump', [400, 40, 0.8], 436); // 54,5 кВт·8000 ч
 });
 
 test('у каждой фотографии есть файл, подпись, автор, лицензия и страница на Викискладе', () => {
@@ -98,5 +103,5 @@ test('у каждой расчётной задачи есть разбор, в�
     }
     assert.ok(Math.abs(last - x.a) > 1e-9, id + ': ответ примера совпал с ответом задачи');
   }
-  assert.equal(n, 23);
+  assert.equal(n, 72);
 });

@@ -3,7 +3,7 @@
 Документ для онбординга технических специалистов и агентов. Читать первым, до любой правки кода.
 Правила работы — в [AGENTS.md](AGENTS.md), этапы развития — в [ROADMAP.md](ROADMAP.md), принятые решения — в [docs/decisions/](docs/decisions/).
 
-Актуален для версии **0.55.0** (23.11.2026). Тест `tests/architecture.test.js` проверяет, что каждый файл `js/*.js` описан здесь.
+Актуален для версии **0.56.0** (23.12.2026). Тест `tests/architecture.test.js` проверяет, что каждый файл `js/*.js` описан здесь.
 
 ## 1. Что это
 
@@ -130,6 +130,8 @@ flowchart LR
 | Качество данных | `tools/check-links.js`, `tests/ncs.test.js` (1623 значения сверены со сборниками), `tests/content.test.js` |
 | Метрики | `node tools/metrics.js` — числа для месячного отчёта |
 | Источники | закрытый репозиторий [`katsiubalex/Seshat-sources`](https://github.com/katsiubalex/Seshat-sources): полные тексты норм с паспортами, учебники по главам, оригиналы PDF. Порядок чтения: `нормативка/INDEX.md` → `INDEX.md` модуля → паспорт файла → текст. На сайт из него идёт только то, что разрешает `legal_status` документа (ADR-007) |
+
+**Приложение для экзаменов `exam/`** (Telegram Mini App, ADR-015) — отдельная страница, с кодом платформы не связана. Содержание — `exam/content/`, сборка — `python3 exam/tools/build.py` в `exam/js/data.js`; экраны — `exam/js/app.js`, прогресс — `exam/js/store.js`, модели — `exam/js/sims.js`, схемы — `exam/js/figures.js`.
 
 ## 4. Модули и их состояние
 

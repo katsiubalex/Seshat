@@ -6,6 +6,7 @@
   const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const fmt = (v, n = 1) => v.toLocaleString('ru-RU', { maximumFractionDigits: n, minimumFractionDigits: 0 });
   const plural = (n, a, b, c) => { const d = n % 10, h = n % 100; return d === 1 && h !== 11 ? a : d > 1 && d < 5 && (h < 12 || h > 14) ? b : c; };
+  const full = n => n.includes('.') ? `Коллоквиум ${n[0]}, вопрос ${n.slice(2)}` : `Вопрос ${label(n)}`;
   const label = n => n.replace(/[a-zа-я]$/i, '');
   const I = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const IC = {
@@ -20,7 +21,7 @@
   /* значок шага технологической цепочки: первое совпадение по названию */
   const STEP = [[/вторичн/i, 'sec'], [/тонкослой/i, 'lamella'], [/отстойник|отстаивание|септик/i, 'primary'], [/барабанн|микрофильтр/i, 'drum'], [/реш[её]т|сетк|сита|механическая установка/i, 'screens'], [/песколов|гидроциклон/i, 'sand'], [/нефте/i, 'grease'], [/аэротенк|^аэробная|станция аэрации|биологическ/i, 'at'], [/аноксид|денитриф/i, 'mle'], [/анаэроб/i, 'a2o'], [/мембран/i, 'mbr'], [/биоротор/i, 'mbbr'], [/окислители$/i, 'tf'], [/сорбц/i, 'gac'], [/фильтр |фильтр$|осветлитель$|префильтр|доочистка/i, 'filter'], [/взвешенным/i, 'reag'], [/ультрафиолет|ламп/i, 'uv'], [/озон/i, 'ozone'], [/гипохлорит|электролиз/i, 'hypo'], [/хлор|обеззараж/i, 'hypo'], [/камера хлопь|смеситель|реагенты|растворный|расходный бак|известкового/i, 'coag'], [/дозатор|наладка доз|насос/i, 'dose'], [/декантер|обезвоживание|кек|кондиционир|уплотн|осадок|избыточный ил/i, 'sludge'], [/метантенк|стабилизация/i, 'uasb'], [/усреднит|регулирующая|рчв|резервуар/i, 'equal']];
   const stepIcon = (t, f) => { if (/грязевик|электрофильтр|хлоратор/i.test(t) || t === 'Фильтр' && f.some(x => /испаритель|компрессор/i.test(x))) return ''; const m = STEP.find(([r]) => r.test(t)); return m && (EXTRA[m[1]] || SeshatIcons.icon(m[1], 40)) || ''; };
-  const icon = id => EXTRA[id] || SeshatIcons.icon(id, 46);
+  const icon = id => Pictos.svg(id) || EXTRA[id] || SeshatIcons.icon(id, 46);
   const hap = t => { try { if (Store.inTg) t === 'sel' ? tg.HapticFeedback.selectionChanged() : tg.HapticFeedback.notificationOccurred(t); } catch (e) { } };
   const ts = () => Store.s.meta;
   const cur = () => C.find(c => c.id === ts().c) || C[0];
@@ -61,7 +62,7 @@
     const c = cur(), dn = doneN(c), next = c.u.flatMap(u => u.q).find(n => !(Store.rec(c.id, n) || [0])[0]), day = Store.day(), f = filter.trim().toLowerCase();
     let body = '';
     c.u.forEach(u => {
-      const qs = u.q.map(n => Q(c, n)).filter(q => !f || q.t.toLowerCase().includes(f) || label(q.n) === f); if (!qs.length) return;
+      const qs = u.q.map(n => Q(c, n)).filter(q => !f || q.t.toLowerCase().includes(f) || label(q.n) === f || label(q.n).endsWith('.' + f)); if (!qs.length) return;
       const k = u.q.filter(n => (Store.rec(c.id, n) || [0])[0]).length;
       body += `<section><div class="unit"><span class="ic">${icon(u.i)}</span><div class="g"><h2>${esc(u.t)}</h2><span class="sm mut"><span class="num">${k}</span> из <span class="num">${u.q.length}</span></span></div></div><div class="nodes">` +
         qs.map(q => { const r = Store.rec(c.id, q.n), on = r && r[0], weak = on && r[2] <= day; return `<button class="node ${on ? 'on' : ''} ${weak ? 'weak' : ''} ${q.n === next && !f ? 'next' : ''}" data-a="q" data-v="${q.n}"><span class="dot num">${label(q.n)}</span><span class="tx">${esc(q.t)}</span></button>`; }).join('') + '</div></section>';
@@ -73,7 +74,7 @@
       <input class="inp" id="find" type="search" placeholder="Номер или слово из вопроса" aria-label="Поиск вопроса" value="${esc(filter)}"></div>
       <div id="line">${body || '<p class="mut" style="padding:24px 0">Такого вопроса нет в этом курсе.</p>'}</div>`, tabs(), !!f);
   }
-  const CI = { opv: 'filter', osv: 'at', k1: 'dose', k2: 'coag', rvv: 'equal' };
+  const CI = { opv: 'c_opv', osv: 'c_osv', evv: 'c_evv', rvv: 'c_rvv' };
   function dlgCourses() {
     const d = document.createElement('dialog'); d.className = 'dlg';
     d.innerHTML = `<h2>Курсы</h2><div class="list" style="margin-top:8px">${C.map(c => { const n = doneN(c); return `<button class="li" data-c="${c.id}"><span class="cic">${icon(CI[c.id])}</span><span class="g" style="flex:1"><b>${esc(c.t)}</b><span class="bar" style="display:block;margin-top:8px"><i style="width:${100 * n / c.q.length}%"></i></span></span><span class="sm mut num" style="width:auto">${n}/${c.q.length}</span></button>`; }).join('')}</div>`;
@@ -91,7 +92,7 @@
   const figure = id => `<div class="figbox">${Figures.svg(id)}<div class="leg">${Figures.F[id].l.map((x, i) => `<button data-a="pin" data-v="${i}"><span class="n">${i + 1}</span><span>${x[0]}</span></button>`).join('')}</div></div>`;
   function vQ() {
     const c = cur(), q = Q(c, view.n), r = Store.rec(c.id, q.n);
-    show(`<div class="stack"><div class="lt"><button class="ib" data-a="back" aria-label="Назад">${IC.back}</button><span class="mut">Вопрос <span class="num">${label(q.n)}</span></span></div>
+    show(`<div class="stack"><div class="lt"><button class="ib" data-a="back" aria-label="Назад">${IC.back}</button><span class="mut">${full(q.n)}</span></div>
       <h1>${esc(q.t)}</h1>${r && r[0] ? `<p class="sm mut">${r[2] <= Store.day() ? 'Пора повторить' : `Повторение через ${r[2] - Store.day()} ${plural(r[2] - Store.day(), 'день', 'дня', 'дней')}`}</p>` : ''}
       ${(q.p || []).map(p => photo(p, 1)).join('')}
       <section class="card stack"><h3>План ответа</h3>${thes(q.th)}</section>
@@ -132,14 +133,17 @@
   const pack = (c, q, x, bit) => ({ c, q, x, bit });
   const tasks = (c, q) => [...q.x.map((x, i) => pack(c, q, x, 1 << i)), ...q.g.map((g, i) => pack(c, q, figTask(g), 1 << (12 + i))), ...q.z.map((z, i) => pack(c, q, drill(z), 1 << (16 + i)))];
   function startLesson(q) {
-    const c = cur(), ex = q.x.map((x, i) => pack(c, q, x, 1 << i)), steps = [], half = q.th.length > 4 ? Math.ceil(q.th.length / 2) : q.th.length;
-    steps.push({ th: q.th.slice(0, Math.min(3, half)), k: 0 }); for (let i = 3; i < half; i += 3) steps.push({ th: q.th.slice(i, Math.min(i + 3, half)), k: i });
-    if (ex.length > 1) steps.push(ex.shift());
-    for (let i = half; i < q.th.length; i += 3) steps.push({ th: q.th.slice(i, i + 3), k: i });
-    q.f.forEach(f => steps.push({ f })); q.g.forEach((g, i) => { steps.push({ g }); steps.push(pack(c, q, figTask(g), 1 << (12 + i))); });
-    if (ex.length) steps.push(ex.shift());
+    /* порция из 2–3 пунктов плана, сразу за ней задания именно по этим пунктам */
+    const c = cur(), ex = q.x.map((x, i) => pack(c, q, x, 1 << i)), steps = [], n = q.th.length, parts = Math.ceil(n / 3), top = t => Math.max(-1, ...t.x.h);
+    let k = 0;
+    for (let p = 0; p < parts; p++) {
+      const len = Math.ceil((n - k) / (parts - p)); steps.push({ th: q.th.slice(k, k + len), k });
+      steps.push(...ex.filter(t => !t.x.f && top(t) >= k && top(t) < k + len).sort((a, b) => !a.x.c - !b.x.c || top(a) - top(b))); k += len;
+    }
+    q.f.forEach(f => steps.push({ f })); steps.push(...ex.filter(t => t.x.f));
+    q.g.forEach((g, i) => { steps.push({ g }); steps.push(pack(c, q, figTask(g), 1 << (12 + i))); });
     q.z.forEach((z, i) => { steps.push({ z }); steps.push(pack(c, q, drill(z), 1 << (16 + i))); });
-    steps.push(...ex); L = { mode: 'lesson', c, q, steps, i: 0, wrong: 0, n: steps.length, bad: {} }; view = { t: 'L' }; vL();
+    L = { mode: 'lesson', c, q, steps, i: 0, wrong: 0, n: steps.length, bad: {} }; view = { t: 'L' }; vL();
   }
   function startReview() {
     const c = cur(), qs = shuf(Store.due(c.id)).slice(0, 8).map(n => Q(c, n)).filter(Boolean), steps = [];
@@ -152,7 +156,8 @@
   }
   function vL() {
     const s = L.steps[L.i]; if (!s) return finish();
-    const bar = `<div class="lt"><button class="ib" data-a="quit" aria-label="Закрыть">${IC.x}</button><div class="bar"><i style="width:${100 * L.i / L.steps.length}%"></i></div></div>`;
+    const bar = `<div class="lt"><button class="ib" data-a="prev" aria-label="Предыдущий шаг" ${L.i ? '' : 'disabled'}>${IC.back}</button><div class="bar"><i style="width:${100 * L.i / L.steps.length}%"></i></div><button class="ib" data-a="quit" aria-label="Закрыть">${IC.x}</button></div>`;
+    if (s.snap) { A = { done: true, x: s.x }; show(s.snap[0], s.snap[1]); app.querySelector('.bar i').style.width = 100 * L.i / L.steps.length + '%'; return; }
     const go = t => `<div class="foot"><div><button class="btn" data-a="next">${t || 'Дальше'}</button></div></div>`;
     if (s.th) return show(`<div class="stack les">${bar}${L.i === 0 ? `<h1>${esc(L.q.t)}</h1>${(L.q.p || []).slice(0, 1).map(p => photo(p)).join('')}` : ''}${thes(s.th, s.k)}</div>`, go());
     if (s.f) return show(`<div class="stack les">${bar}<h1>Порядок в схеме</h1><div class="card">${flow(s.f)}</div></div>`, go());
@@ -165,13 +170,14 @@
     const x = s.x; A = { s, x, sel: null, seq: [], left: null, miss: 0, done: false };
     let b = '';
     if (x.g) b += `<div class="card">${Figures.svg(x.g, { only: x.i })}</div>`;
+    if (x.c) b += `<div class="card gapc"><p>${esc(x.c[0])}<span class="gap">&nbsp;</span>${esc(x.c[1])}</p></div>`;
     if (x.k === 'Q') { A.o = shuf(x.o); b += `<div class="opts">${A.o.map((o, i) => `<button class="opt" data-a="sel" data-v="${i}">${esc(o)}</button>`).join('')}</div>`; }
     if (x.k === 'T') { A.o = [true, false]; b += `<div class="opts two">${['Верно', 'Неверно'].map((o, i) => `<button class="opt" style="justify-content:center;font-size:16px" data-a="sel" data-v="${i}">${o}</button>`).join('')}</div>`; }
     if (x.k === 'O') { do A.o = shuf(x.o); while (A.o.join() === x.o.join()); b += '<div class="seq" aria-label="Ваш порядок"></div><div class="opts pool"></div>'; }
     if (x.k === 'P') { A.l = shuf(x.o.map(p => p[0])); A.r = shuf(x.o.map(p => p[1])); b += `<div class="opts two">${A.l.map((l, i) => `<button class="opt" data-a="pl" data-v="${i}">${esc(l)}</button><button class="opt" data-a="pr" data-v="${i}">${esc(A.r[i])}</button>`).join('')}</div>`; }
     if (x.given) b += `<div class="card list">${x.given.map(g => `<p class="row" style="min-height:42px"><span class="g">${g[0]}</span><b class="num">${g[1]}</b></p>`).join('')}</div>`;
     if (x.k === 'N') b += `${x.fm ? `<details class="sm"><summary style="min-height:36px;cursor:pointer">Показать формулу</summary><p class="fm">${x.fm}</p></details>` : ''}<div class="row"><input class="inp num" id="num" style="flex:1;font-size:20px" inputmode="decimal" autocomplete="off" aria-label="Ответ" placeholder="Ответ"><span>${x.u}</span></div>`;
-    show(`<div class="stack">${bar}${L.mode !== 'lesson' ? `<p class="sm mut">Вопрос ${label(s.q.n)}</p>` : ''}<h1>${esc(x.q)}</h1>${b}</div>`, x.k === 'P' ? '' : '<div class="foot"><div><button class="btn" data-a="check" disabled>Проверить</button></div></div>');
+    show(`<div class="stack">${bar}${L.mode !== 'lesson' ? `<p class="sm mut">${full(s.q.n)}</p>` : ''}<h1>${esc(x.q)}</h1>${b}</div>`, x.k === 'P' ? '' : '<div class="foot"><div><button class="btn" data-a="check" disabled>Проверить</button></div></div>');
     if (x.k === 'O') drawO();
   }
   const ready = v => { const b = bot.querySelector('[data-a=check]'); if (b) b.disabled = !v; };
@@ -194,9 +200,13 @@
     if (!ok) { L.bad[s.q.n] = (L.bad[s.q.n] || 0) | s.bit; }
     if (L.mode === 'test') { if (ok) L.right++; L.log.push([s.q.n, ok]); }
     else if (!ok && !s.again) L.steps.push({ ...s, again: 1 });
-    const e = x.e || (ok ? '' : x.k === 'P' ? '' : `Правильно: ${ans}.`), full = !ok && x.e && x.k !== 'N' && x.k !== 'P' && !x.g ? `Правильно: ${ans}. ` : '';
-    bot.innerHTML = `<div class="foot ${ok ? 'ok' : 'bad'}" role="status"><div><h3>${ok ? 'Верно' : x.k === 'P' ? 'Собрано с ошибкой' : 'Неверно'}</h3>${full || e ? `<p>${esc(full + e)}</p>` : ''}<p class="sm mut">${esc(srcLine(s.q))}</p><button class="btn" data-a="next">Дальше</button></div></div>`;
+    const e = x.e || (ok ? '' : x.k === 'P' ? '' : `Правильно: ${ans}.`), pre = !ok && x.e && x.k !== 'N' && x.k !== 'P' && !x.g ? `Правильно: ${ans}. ` : '';
+    bot.innerHTML = `<div class="foot ${ok ? 'ok' : 'bad'}" role="status"><div><h3>${ok ? 'Верно' : x.k === 'P' ? 'Собрано с ошибкой' : 'Неверно'}</h3>${pre || e ? `<p>${esc(pre + e)}</p>` : ''}<p class="sm mut">${esc(srcLine(s.q))}</p><button class="btn" data-a="next">Дальше</button></div></div>`;
     app.style.paddingBottom = bot.firstElementChild.offsetHeight + 20 + 'px';
+    const g = app.querySelector('.gap'), num = document.getElementById('num'); if (g) { g.textContent = x.o[0]; g.classList.add('on'); }
+    if (num) { num.setAttribute('value', num.value); num.disabled = true; }
+    if (x.k === 'P') app.querySelectorAll('.bad').forEach(b => b.classList.remove('bad'));
+    s.snap = [app.innerHTML, bot.innerHTML]; /* при возврате задание показано решённым */
   }
   function finish() {
     const l = L, c = l.c; L = null;
@@ -220,11 +230,12 @@
   }
 
   /* экзамен */
+  const rndChips = p => `<div class="chips">${[1, 2, 3].map(n => `<button class="chip" data-a="rndn" data-v="${n}" data-p="${p}"><span class="num">${n}</span>&nbsp;${plural(n, 'вопрос', 'вопроса', '')}</button>`).join('')}</div>`;
   function vExam() {
     const c = cur(); let pick;
     if (c.id === 'rvv') pick = `<h3>Билет</h3><p class="sm mut">16 билетов с листа кафедры. В них нет вопросов 12 и 32, их проверит тест.</p><div class="chips">${TICKETS.map((t, i) => `<button class="chip num" data-a="ticket" data-v="${t.join()}" data-t="Билет ${i + 1}">${i + 1}</button>`).join('')}</div><button class="btn" data-a="rnd">Случайный билет</button>`;
-    else if (c.id === 'k1') pick = `<h3>Вариант по шифру</h3><p class="sm mut">Последняя цифра шифра даёт три вопроса.</p><div class="chips">${[...Array(10)].map((_, i) => `<button class="chip num" data-a="ticket" data-v="${[i + 1, i + 11, i + 21].join()}" data-t="Вариант ${i}">${i}</button>`).join('')}</div>`;
-    else pick = `<h3>Случайные вопросы</h3><p class="sm mut">Билетов для этого курса в папке нет, поэтому набор случайный.</p><div class="chips">${[1, 2, 3].map(n => `<button class="chip" data-a="rndn" data-v="${n}"><span class="num">${n}</span>&nbsp;${plural(n, 'вопрос', 'вопроса', '')}</button>`).join('')}</div>`;
+    else if (c.id === 'evv') pick = `<h3>Коллоквиум 1, вариант по шифру</h3><p class="sm mut">Последняя цифра шифра даёт три вопроса.</p><div class="chips">${[...Array(10)].map((_, i) => `<button class="chip num" data-a="ticket" data-v="${[i + 1, i + 11, i + 21].map(n => '1.' + n).join()}" data-t="Вариант ${i}">${i}</button>`).join('')}</div><h3>Коллоквиум 2, случайные вопросы</h3>${rndChips('2.')}`;
+    else pick = `<h3>Случайные вопросы</h3><p class="sm mut">Билетов для этого курса в папке нет, поэтому набор случайный.</p>${rndChips('')}`;
     show(`<div class="stack"><h1>Экзамен</h1><p class="mut">${esc(c.t)}</p>${hero(CI[c.id], 1)}<section class="card stack">${pick}</section><section class="card stack"><h3>Тест</h3><p class="sm mut">15 заданий из разных вопросов.</p><button class="btn sec" data-a="test">Начать тест</button></section></div>`, tabs());
   }
   function startTicket(ns, t) { E = { t, ns: ns.map(String), t0: Date.now(), open: false, chk: {} }; view = { t: 'E' }; vE(); }
@@ -232,7 +243,7 @@
     const c = cur(); clearInterval(timer);
     const clock = () => { const s = (Date.now() - E.t0) / 1000 | 0; return `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; };
     if (!E.open) {
-      show(`<div class="stack">${head(E.t)}<p class="mut">Ответьте вслух или на бумаге, затем сверьтесь с планом.</p>${E.ns.map(n => `<div class="card"><p class="sm mut tk"><span>Вопрос <span class="num">${label(n)}</span></span>${icon(uIcon(c, n))}</p><h2 style="margin-top:6px">${esc(Q(c, n).t)}</h2></div>`).join('')}<p class="big" id="clk" role="timer">${clock()}</p></div>`, '<div class="foot"><div><button class="btn" data-a="open">Сверить с планом</button></div></div>');
+      show(`<div class="stack">${head(E.t)}<p class="mut">Ответьте вслух или на бумаге, затем сверьтесь с планом.</p>${E.ns.map(n => `<div class="card"><p class="sm mut tk"><span>${full(n)}</span>${icon(uIcon(c, n))}</p><h2 style="margin-top:6px">${esc(Q(c, n).t)}</h2></div>`).join('')}<p class="big" id="clk" role="timer">${clock()}</p></div>`, '<div class="foot"><div><button class="btn" data-a="open">Сверить с планом</button></div></div>');
       timer = setInterval(() => { const e = document.getElementById('clk'); e ? e.textContent = clock() : clearInterval(timer); }, 1000); return;
     }
     show(`<div class="stack">${head(E.t)}<p class="mut">Отметьте то, что вы назвали.</p>${E.ns.map(n => { const q = Q(c, n); return `<section class="card"><h3 style="margin-bottom:12px">${esc(q.t)}</h3>${q.th.map((x, i) => `<button class="chk" data-a="chk" data-v="${n}:${i}" aria-pressed="false"><i>${IC.ok}</i><span>${esc(x)}</span></button>`).join('')}</section>`; }).join('')}</div>`, '<div class="foot"><div><button class="btn" data-a="grade">Подвести итог</button></div></div>');
@@ -253,7 +264,7 @@
   }
   function vSrc() {
     const used = [...new Set(C.flatMap(c => c.q.flatMap(q => q.s.map(s => s[0]))))].map(k => D.src[k]);
-    show(`<div class="stack">${head('Источники')}<section class="card stack"><p>Статус: черновик. Преподаватель и эксперт материалы ещё не проверяли.</p><p>Планы ответов составлены по нормам, учебникам и открытым материалам Водоканала. Конспект лекций важнее, если он расходится с приложением.</p><p>Учебники указаны по главам, не по страницам. Нумерацию пунктов раздела 9 СП 31 сверьте с официальным изданием.</p><p>В курсах «Очистка сточных вод», «Эксплуатация, коллоквиум 1» и «Эксплуатация, коллоквиум 2» часть чисел дана из общих инженерных знаний, без постраничной сверки. Для проектных расчётов их не берите. Аэрозольная дезинфекция описана так же.</p><p>Мощности станций Петербурга даны за 2019 год, состояние сетей по схеме 2021 года. Сведения об ультрафиолете на Центральной станции в источниках расходятся.</p></section><section class="card"><ul class="src">${used.map(s => `<li>${s[1] ? `<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>` : esc(s[0])}</li>`).join('')}</ul></section><section class="card stack"><h3>Фотографии</h3><p>Снимки взяты с Викисклада, размер уменьшен. Подпись говорит, что и где снято. Схемы нарисованы для приложения, без масштаба.</p><ul class="src">${Object.values(D.ph).map(p => `<li>${esc(p.t)}. ${link(p.p, p.a)}, ${link(p.lu, p.l)}</li>`).join('')}</ul></section></div>`);
+    show(`<div class="stack">${head('Источники')}<section class="card stack"><p>Статус: черновик. Преподаватель и эксперт материалы ещё не проверяли.</p><p>Планы ответов составлены по нормам, учебникам и открытым материалам Водоканала. Конспект лекций важнее, если он расходится с приложением.</p><p>Учебники указаны по главам, не по страницам. Нумерацию пунктов раздела 9 СП 31 сверьте с официальным изданием.</p><p>В курсах «Очистка сточных вод» и «Эксплуатация систем ВиВ» часть чисел дана из общих инженерных знаний, без постраничной сверки. Для проектных расчётов их не берите. Аэрозольная дезинфекция описана так же.</p><p>Мощности станций Петербурга даны за 2019 год, состояние сетей по схеме 2021 года. Сведения об ультрафиолете на Центральной станции в источниках расходятся.</p></section><section class="card"><ul class="src">${used.map(s => `<li>${s[1] ? `<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>` : esc(s[0])}</li>`).join('')}</ul></section><section class="card stack"><h3>Фотографии</h3><p>Снимки взяты с Викисклада, размер уменьшен. Подпись говорит, что и где снято. Схемы нарисованы для приложения, без масштаба.</p><ul class="src">${Object.values(D.ph).map(p => `<li>${esc(p.t)}. ${link(p.p, p.a)}, ${link(p.lu, p.l)}</li>`).join('')}</ul></section></div>`);
   }
 
   function render() {
@@ -266,15 +277,18 @@
     d.onclick = e => { const b = e.target.closest('[data-y]'); if (!b && e.target !== d) return; d.close(); if (b && b.dataset.y) f(); };
     d.onclose = () => d.remove(); document.body.append(d); d.showModal();
   } };
+  function quit() {
+    ask('Закончить? Прогресс этого занятия не сохранится.', () => { const q = L.mode === 'lesson' && L.q; L = null; view = q ? { t: 'q', n: q.n } : null; render(); });
+  }
   function back() {
-    if (L) return ask('Закончить? Прогресс этого занятия не сохранится.', () => { const q = L.mode === 'lesson' && L.q; L = null; view = q ? { t: 'q', n: q.n } : null; render(); });
+    if (L) return L.i ? act.prev() : quit();
     clearInterval(timer); view = view && view.from ? view.from : null; render();
   }
   const act = {
-    tab: v => { tab = v; view = null; render(); }, courses: dlgCourses, q: v => { view = { t: 'q', n: v }; render(); }, back, quit: back,
+    tab: v => { tab = v; view = null; render(); }, courses: dlgCourses, prev: () => { if (L.i) { L.i--; vL(); } }, q: v => { view = { t: 'q', n: v }; render(); }, back, quit,
     home: () => { view = null; render(); }, learn: () => startLesson(Q(cur(), view.n)), nextq: v => startLesson(Q(cur(), v)), tell: () => { const n = view.n; startTicket([n], 'Пересказ'); view.from = { t: 'q', n }; },
     next: () => { L.i++; vL(); }, check, review: startReview, test: startTest, open: () => { E.open = true; const f = view.from; vE(); view.from = f; }, grade,
-    ticket: (v, b) => startTicket(v.split(','), b.dataset.t), rnd: () => { const i = Math.random() * 16 | 0; startTicket(TICKETS[i], 'Билет ' + (i + 1)); }, rndn: v => startTicket(shuf(cur().q).slice(0, +v).map(q => q.n), 'Случайные вопросы'),
+    ticket: (v, b) => startTicket(v.split(','), b.dataset.t), rnd: () => { const i = Math.random() * 16 | 0; startTicket(TICKETS[i], 'Билет ' + (i + 1)); }, rndn: (v, b) => startTicket(shuf(cur().q.filter(q => q.n.startsWith(b.dataset.p))).slice(0, +v).map(q => q.n), 'Случайные вопросы'),
     chk: (v, b) => { E.chk[v] = !E.chk[v]; b.setAttribute('aria-pressed', !!E.chk[v]); hap('sel'); },
     theme: v => { ts().theme = v; Store.saveMeta(); theme(); vMe(); }, src: () => { view = { t: 'src' }; render(); }, reset: () => ask('Удалить прогресс этого курса? Вернуть его нельзя.', () => { Store.reset(cur().id); render(); }),
     pin: (v, b) => { const f = b.closest('.figbox'); f.querySelectorAll('.pin,.leg button').forEach(e => e.classList.toggle('sel', (e.dataset.pin ?? e.dataset.v) === v)); hap('sel'); },

@@ -130,3 +130,8 @@ input[type=range]{width:100%;height:36px;accent-color:var(--sup);margin:0;touch-
 .dlg::backdrop{background:rgb(0 0 0/.45)}
 @media(min-width:560px){.dlg{margin:auto;border-radius:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.ib[disabled]{visibility:hidden}
+.lt .bar+.ib{margin:0 -12px 0 0}
+.gapc p{line-height:1.6}
+.gap{display:inline-block;min-width:88px;border-bottom:2px solid var(--ac)}
+.gap.on{display:inline;border-bottom-color:var(--ok);font-weight:600}

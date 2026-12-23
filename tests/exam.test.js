@@ -7,11 +7,11 @@ const vm = require('node:vm');
 
 const dir = path.join(__dirname, '..', 'exam');
 const box = { window: {} };
-for (const f of ['data', 'sims']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
-const { SESHAT_EXAM: D, Sims } = box.window;
+for (const f of ['data', 'sims', 'pictos']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
+const { SESHAT_EXAM: D, Sims, Pictos } = box.window;
 
 test('в курсах 180 вопросов, у каждого есть план ответа, задания и известный источник', () => {
-  assert.equal(D.courses.map(c => c.q.length).join(), '46,50,31,17,36');
+  assert.equal(D.courses.map(c => c.q.length).join(), '46,50,48,36');
   for (const c of D.courses) for (const q of c.q) {
     assert.ok(q.th.length && q.x.length && q.s.length, c.id + ' ' + q.n);
     for (const [k] of q.s) assert.ok(D.src[k], k);
@@ -48,4 +48,38 @@ test('у каждой фотографии есть файл, подпись, а
     assert.ok(!/NC|ND/.test(p.l), id);
     assert.ok(fs.existsSync(path.join(dir, 'img', id + '.webp')), id);
   }
+});
+
+test('задания соответствуют плану ответа: проверяется каждый пункт, повторов нет', () => {
+  for (const c of D.courses) for (const q of c.q) {
+    const id = c.id + ' ' + q.n, seen = new Set();
+    for (const x of q.x) {
+      // порядок этапов опирается на технологическую схему того же вопроса
+      assert.ok(x.h.length || (x.f && q.f.length), id + ': задание без пункта плана');
+      for (const i of x.h) { assert.ok(i >= 0 && i < q.th.length, id); seen.add(i); }
+    }
+    assert.equal(seen.size, q.th.length, id + ': есть непроверяемый пункт');
+    const all = q.x.map(x => JSON.stringify([x.k, x.q, x.c || x.o || x.a]));
+    assert.equal(new Set(all).size, all.length, id + ': повтор задания');
+  }
+});
+
+test('у каждого курса и раздела есть свой значок', () => {
+  const ids = D.courses.flatMap(c => ['c_' + c.id, ...c.u.map(u => u.i)]);
+  for (const i of ids) assert.ok(Pictos.svg(i), i);
+});
+
+test('прогресс двух коллоквиумов переходит в общий курс', async () => {
+  const mem = {
+    sx_meta: JSON.stringify({ ts: 1, c: 'k2', last: 0, streak: 0, ex: { k2: '2027-01-10' } }),
+    sx_p_k1: JSON.stringify({ ts: 1, q: { 14: [1, 2, 9, 3] } }), sx_p_k2: JSON.stringify({ ts: 2, q: { 5: [1, 0, 9, 1] } })
+  };
+  const w = { localStorage: { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = v; }, removeItem: k => { delete mem[k]; } } };
+  vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', 'store.js'), 'utf8'), { window: w, setTimeout, clearTimeout });
+  await w.Store.load(D.courses.map(c => c.id));
+  const s = w.Store.s;
+  assert.equal(JSON.stringify(s.p.evv.q), JSON.stringify({ '1.14': [1, 2, 9, 0], '2.5': [1, 0, 9, 0] }));
+  assert.equal(s.meta.c, 'evv');
+  assert.equal(JSON.stringify(s.meta.ex), JSON.stringify({ evv: '2027-01-10' }));
+  assert.ok(mem.sx_p_k1 && mem.sx_p_k2);
 });

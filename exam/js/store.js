@@ -25,6 +25,8 @@
       if (old.includes(st.meta.c)) st.meta.c = 'evv';
       const ex = old.map(k => st.meta.ex[k]).filter(Boolean).sort();
       if (ex.length) { st.meta.ex.evv = st.meta.ex.evv || ex.find(d => day(new Date(d + 'T12:00')) >= day()) || ex.pop(); old.forEach(k => delete st.meta.ex[k]); }
+      /* прежнее поле даты могло сохранить недописанный год, например 0202 */
+      Object.keys(st.meta.ex).forEach(k => { if (!/^20\d\d-\d\d-\d\d$/.test(st.meta.ex[k])) delete st.meta.ex[k]; });
       /* состав заданий изменился: старые отметки ошибок указывали бы на другие задания */
       ids.forEach(i => { const p = st.p[i]; if (p.v !== VER) { Object.values(p.q).forEach(r => { r[3] = 0; }); p.v = VER; } });
       if (st.meta.last < day() - 1) st.meta.streak = 0;

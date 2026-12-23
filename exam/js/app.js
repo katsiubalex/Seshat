@@ -2,6 +2,7 @@
 (function () {
   const D = window.SESHAT_EXAM, C = D.courses, tg = Store.tg, app = document.getElementById('app'), bot = document.getElementById('bottom');
   const TICKETS = [[1, 11, 28], [2, 13, 27], [3, 14, 30], [4, 15, 29], [5, 16, 31], [6, 18, 34], [7, 19, 35], [8, 20, 36], [9, 21, 25], [10, 24, 26], [1, 11, 24], [2, 13, 30], [5, 17, 35], [19, 22, 21], [23, 15, 9], [33, 25, 26]];
+  const BOT = 'https://t.me/seshat_exam_bot', DM = 'https://t.me/katsiubalex_DM';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const fmt = (v, n = 1) => v.toLocaleString('ru-RU', { maximumFractionDigits: n, minimumFractionDigits: 0 });
@@ -12,7 +13,7 @@
   const IC = {
     path: I('<path d="M6 3v18M6 7h12M6 14h9"/><circle cx="6" cy="7" r="2" fill="currentColor"/><circle cx="6" cy="14" r="2" fill="currentColor"/>'), rev: I('<path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/>'),
     exam: I('<path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/>'), me: I('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),
-    x: I('<path d="M6 6l12 12M18 6L6 18"/>'), back: I('<path d="M15 5l-7 7 7 7"/>'), down: I('<path d="M6 9l6 6 6-6"/>'), ok: I('<path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="2.6"/>')
+    x: I('<path d="M6 6l12 12M18 6L6 18"/>'), back: I('<path d="M15 5l-7 7 7 7"/>'), down: I('<path d="M6 9l6 6 6-6"/>'), cal: I('<path d="M5 6h14v14H5zM5 10.5h14M9 3.5V8M15 3.5V8"/>'), fwd: I('<path d="M9 5l7 7-7 7"/>'), ok: I('<path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="2.6"/>')
   };
   const EXTRA = {
     dose: '<svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="24" r="13" fill="currentColor" fill-opacity=".13"/><path d="M25 16l16 8-16 8zM4 24h15M45 24h15"/></svg>',
@@ -49,11 +50,11 @@
   };
   const head = t => `<div class="lt"><button class="ib" data-a="back" aria-label="Назад">${IC.back}</button><h1>${t}</h1></div>`;
   const doneN = c => c.q.filter(q => (Store.rec(c.id, q.n) || [0])[0]).length;
-  const daysLeft = c => { const d = ts().ex[c.id]; return d ? Store.day(new Date(d + 'T12:00')) - Store.day() : null; };
-  function planText(c) {
-    const d = daysLeft(c), left = c.q.length - doneN(c);
-    if (d === null) return ''; if (d < 0) return 'Дата экзамена прошла';
-    if (d === 0) return 'Экзамен сегодня'; const w = `До экзамена ${d} ${plural(d, 'день', 'дня', 'дней')}`;
+  const daysLeft = iso => iso ? Store.day(Dates.parse(iso)) - Store.day() : null;
+  function planText(c, iso = ts().ex[c.id]) {
+    const d = daysLeft(iso), left = c.q.length - doneN(c);
+    if (d === null) return ''; if (d < 0) return 'Экзамен прошёл';
+    if (d === 0) return 'Экзамен сегодня'; if (d === 1) return left ? `Экзамен завтра, осталось ${left} ${plural(left, 'вопрос', 'вопроса', 'вопросов')}` : 'Экзамен завтра. Все вопросы пройдены'; const w = `До экзамена ${d} ${plural(d, 'день', 'дня', 'дней')}`;
     if (!left) return `${w}. Все вопросы пройдены`; const k = Math.ceil(left / d); return `${w}: по ${k} ${plural(k, 'вопросу', 'вопроса', 'вопросов')} в день`;
   }
 
@@ -70,7 +71,8 @@
     const p = planText(c);
     show(`<header class="top"><img src="./assets/seshat-icon.svg" alt="Сешат"><button class="course" data-a="courses" aria-haspopup="dialog"><b>${esc(c.t)}</b>${IC.down}</button>${ts().streak ? `<span class="streak"><b class="num">${ts().streak}</b><span class="sm mut">${plural(ts().streak, 'день', 'дня', 'дней')}</span></span>` : ''}</header>
       <div class="stack" style="margin-top:14px;gap:8px"><div class="bar" role="progressbar" aria-label="Пройдено" aria-valuenow="${dn}" aria-valuemax="${c.q.length}"><i style="width:${100 * dn / c.q.length}%"></i></div>
-      <p class="sm mut">Пройдено ${dn} из ${c.q.length}${p ? '. ' + p : ''}</p>
+      <p class="sm mut">Пройдено ${dn} из ${c.q.length}</p>
+      <button class="exd" data-a="date" data-v="${c.id}" aria-haspopup="dialog">${IC.cal}<span>${p || 'Указать дату экзамена'}</span></button>
       <input class="inp" id="find" type="search" placeholder="Номер или слово из вопроса" aria-label="Поиск вопроса" value="${esc(filter)}"></div>
       <div id="line">${body || '<p class="mut" style="padding:24px 0">Такого вопроса нет в этом курсе.</p>'}</div>`, tabs(), !!f);
   }
@@ -81,6 +83,35 @@
     d.innerHTML = `<h2>Курсы</h2><div class="list" style="margin-top:8px">${C.map(c => { const n = doneN(c); return `<button class="li kind-${c.k}" data-c="${c.id}"><span class="cic">${cIcon(c)}</span><span class="g" style="flex:1"><b>${esc(c.t)}</b><span class="bar" style="display:block;margin-top:8px"><i style="width:${100 * n / c.q.length}%"></i></span></span><span class="sm mut num" style="width:auto">${n}/${c.q.length}</span></button>`; }).join('')}</div>`;
     d.onclick = e => { const b = e.target.closest('[data-c]'); if (b) { ts().c = b.dataset.c; Store.saveMeta(); filter = ''; d.close(); render(); } else if (e.target === d) d.close(); };
     d.onclose = () => d.remove(); document.body.append(d); d.showModal();
+  }
+
+  /* дата экзамена: свой календарь, потому что поле type=date сохраняло год после каждой цифры */
+  function dlgDate(id) {
+    const c = C.find(x => x.id === id), today = Dates.of(new Date()), t0 = Dates.parse(today), MAX = 24, saved = ts().ex[id];
+    let sel = saved && saved >= today ? saved : null, foc = sel || today, d0 = Dates.parse(foc), y = d0.getFullYear(), m = d0.getMonth();
+    const off = () => (y - t0.getFullYear()) * 12 + m - t0.getMonth(), d = document.createElement('dialog'); d.className = 'dlg cal'; d.setAttribute('aria-labelledby', 'cal-h');
+    const draw = f => {
+      const g = Dates.grid(y, m).map(s => s ? `<button class="cd num" data-d="${s}" ${s < today ? 'disabled' : ''} ${s === today ? 'aria-current="date"' : ''} aria-pressed="${s === sel}" tabindex="${s === foc ? 0 : -1}" aria-label="${Dates.text(s)}, ${Dates.wday(s)}">${+s.slice(8)}</button>` : '<i></i>').join('');
+      d.innerHTML = `<div class="stack"><div><h2 id="cal-h">Дата экзамена</h2><p class="sm mut">${esc(c.t)}</p></div>
+        <div class="cn"><button class="ib" data-m="-1" aria-label="Предыдущий месяц" ${off() > 0 ? '' : 'disabled'}>${IC.back}</button><b aria-live="polite">${Dates.month(y, m)}</b><button class="ib" data-m="1" aria-label="Следующий месяц" ${off() < MAX ? '' : 'disabled'}>${IC.fwd}</button></div>
+        <div class="cg">${['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map(x => `<span class="sm mut" aria-hidden="true">${x}</span>`).join('')}${g}</div>
+        <p class="cp" role="status">${sel ? `<b>${Dates.text(sel)}, ${Dates.wday(sel)}</b><span class="sm mut">${planText(c, sel)}</span>` : '<span class="mut">Выберите день</span>'}</p>
+        <div class="cb">${saved ? '<button class="btn sec" data-x="1">Убрать дату</button>' : ''}<button class="btn" data-s="1" ${sel ? '' : 'disabled'}>Сохранить</button></div></div>`;
+      if (f) d.querySelector(f)?.focus();
+    };
+    const save = v => { if (v) ts().ex[id] = v; else delete ts().ex[id]; Store.saveMeta(); d.close(); render(); app.querySelector(`[data-a=date][data-v=${id}]`)?.focus({ preventScroll: true }); };
+    const go = (n, f) => { const k = new Date(y, m + n, 1); y = k.getFullYear(); m = k.getMonth(); const own = Dates.grid(y, m).filter(s => s && s >= today); foc = own.includes(sel) ? sel : own[0]; draw(f); };
+    const pick = s => { sel = foc = s; hap('sel'); draw(`[data-d="${s}"]`); };
+    d.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return e.target === d && d.close();
+      if (b.dataset.m) { go(+b.dataset.m, `[data-m="${b.dataset.m}"]:not([disabled])`); } else if (b.dataset.d) pick(b.dataset.d); else if (b.dataset.x) save(null); else if (b.dataset.s) save(sel);
+    };
+    d.onkeydown = e => {
+      const n = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]; if (!n || !e.target.dataset.d) return; e.preventDefault();
+      const s = Dates.shift(foc, n), k = Dates.parse(s); if (s < today || (k.getFullYear() - t0.getFullYear()) * 12 + k.getMonth() - t0.getMonth() > MAX) return;
+      foc = s; y = k.getFullYear(); m = k.getMonth(); draw(`[data-d="${s}"]`);
+    };
+    d.onclose = () => d.remove(); draw(); document.body.append(d); d.showModal(); d.querySelector(`[data-d="${foc}"]`)?.focus();
   }
 
   /* страница вопроса */
@@ -263,8 +294,9 @@
   /* настройки */
   function vMe() {
     const m = ts();
-    show(`<div class="stack"><h1>Настройки</h1><section class="card stack"><h3>Даты экзаменов</h3><p class="sm mut">По дате приложение считает, сколько вопросов проходить в день.</p>${C.map(c => `<label class="stack" style="gap:6px"><span>${esc(c.t)}</span><input class="inp" type="date" data-ex="${c.id}" value="${m.ex[c.id] || ''}">${planText(c) ? `<span class="sm mut">${planText(c)}</span>` : ''}</label>`).join('')}</section>
+    show(`<div class="stack"><h1>Настройки</h1><section class="card stack"><h3>Даты экзаменов</h3><p class="sm mut">По дате приложение считает, сколько вопросов проходить в день.</p><div class="list">${C.map(c => { const v = m.ex[c.id], p = planText(c); return `<button class="li" data-a="date" data-v="${c.id}" aria-haspopup="dialog"><span class="g" style="flex:1"><span>${esc(c.t)}</span>${p ? `<span class="sm mut" style="display:block">${p}</span>` : ''}</span><span class="dv${v ? '' : ' mut'}">${v ? Dates.text(v) : 'Выбрать'}</span></button>`; }).join('')}</div></section>
       <section class="card stack"><h3>Тема</h3><div class="chips">${[['auto', Store.inTg ? 'Как в Telegram' : 'Как в системе'], ['light', 'Светлая'], ['dark', 'Тёмная']].map(([k, t]) => `<button class="chip" data-a="theme" data-v="${k}" aria-pressed="${m.theme === k}">${t}</button>`).join('')}</div></section>
+      <section class="card list"><a class="li" href="${BOT}" target="_blank" rel="noopener"><span style="flex:1">Страница бота</span><span class="dv">@seshat_exam_bot</span></a><a class="li" href="${DM}" target="_blank" rel="noopener"><span style="flex:1">Обратная связь</span><span class="dv">@katsiubalex_DM</span></a></section>
       <section class="card"><button class="li" data-a="src"><span class="g" style="flex:1">Источники и границы точности</span></button><button class="li" data-a="reset" style="border-top:1px solid var(--line);color:var(--bad)"><span>Сбросить прогресс курса «${esc(cur().t)}»</span></button></section>
       <p class="sm mut">Прогресс хранится ${Store.inTg ? 'в облаке вашего Telegram' : 'в этом браузере'}. Приложение не собирает личные данные. <a href="https://katsiubalex.github.io/Seshat/" target="_blank" rel="noopener">Платформа Сешат</a></p></div>`, tabs(), true);
   }
@@ -292,7 +324,7 @@
     clearInterval(timer); view = view && view.from ? view.from : null; render();
   }
   const act = {
-    tab: v => { tab = v; view = null; render(); }, courses: dlgCourses, prev: () => { if (L.i) { L.i--; vL(); } }, q: v => { view = { t: 'q', n: v }; render(); }, back, quit,
+    tab: v => { tab = v; view = null; render(); }, courses: dlgCourses, date: dlgDate, prev: () => { if (L.i) { L.i--; vL(); } }, q: v => { view = { t: 'q', n: v }; render(); }, back, quit,
     home: () => { view = null; render(); }, learn: () => startLesson(Q(cur(), view.n)), nextq: v => startLesson(Q(cur(), v)), tell: () => { const n = view.n; startTicket([n], 'Пересказ'); view.from = { t: 'q', n }; },
     next: () => { L.i++; vL(); }, check, review: startReview, test: startTest, open: () => { E.open = true; const f = view.from; vE(); view.from = f; }, grade,
     ticket: (v, b) => startTicket(v.split(','), b.dataset.t), rnd: () => { const i = Math.random() * 16 | 0; startTicket(TICKETS[i], 'Билет ' + (i + 1)); }, rndn: (v, b) => startTicket(shuf(cur().q.filter(q => q.n.startsWith(b.dataset.p))).slice(0, +v).map(q => q.n), 'Случайные вопросы'),
@@ -311,14 +343,13 @@
   }
   document.addEventListener('click', e => {
     const p = e.target.closest('.pin'); if (p && p.closest('.figbox')) return act.pin(p.dataset.pin, p);
-    const a = e.target.closest('a[href^=http]'); if (a && Store.inTg) { e.preventDefault(); return tg.openLink(a.href); }
+    const a = e.target.closest('a[href^=http]'); if (a && Store.inTg) { e.preventDefault(); return a.href.startsWith('https://t.me/') ? tg.openTelegramLink(a.href) : tg.openLink(a.href); }
     const b = e.target.closest('[data-a]'); if (b && !b.disabled) act[b.dataset.a](b.dataset.v, b);
   });
   document.addEventListener('input', e => {
     if (e.target.id === 'find') { filter = e.target.value; const s = e.target.selectionStart; vPath(); const f = document.getElementById('find'); f.focus(); try { f.setSelectionRange(s, s); } catch (x) { } }
     if (e.target.id === 'num') ready(/\d/.test(e.target.value));
   });
-  document.addEventListener('change', e => { const k = e.target.dataset.ex; if (k) { if (e.target.value) ts().ex[k] = e.target.value; else delete ts().ex[k]; Store.saveMeta(); vMe(); } });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'num') { const b = bot.querySelector('[data-a=check]'); if (b && !b.disabled) check(); } });
   if (Store.inTg) { tg.ready(); tg.expand(); tg.onEvent('themeChanged', theme); tg.BackButton.onClick(back); }
   matchMedia('(prefers-color-scheme:dark)').addEventListener('change', theme);

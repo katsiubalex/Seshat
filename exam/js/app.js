@@ -74,10 +74,11 @@
       <input class="inp" id="find" type="search" placeholder="Номер или слово из вопроса" aria-label="Поиск вопроса" value="${esc(filter)}"></div>
       <div id="line">${body || '<p class="mut" style="padding:24px 0">Такого вопроса нет в этом курсе.</p>'}</div>`, tabs(), !!f);
   }
-  const CI = { opv: 'c_opv', osv: 'c_osv', evv: 'c_evv', rvv: 'c_rvv', eco: 'c_eco' };
+  /* курс, тождественный модулю платформы, берёт его пиктограмму (c.g из js/modules.js), остальные свою */
+  const cIcon = c => Pictos.glyph(c.g || Pictos.G[c.id]);
   function dlgCourses() {
     const d = document.createElement('dialog'); d.className = 'dlg';
-    d.innerHTML = `<h2>Курсы</h2><div class="list" style="margin-top:8px">${C.map(c => { const n = doneN(c); return `<button class="li" data-c="${c.id}"><span class="cic">${icon(CI[c.id])}</span><span class="g" style="flex:1"><b>${esc(c.t)}</b><span class="bar" style="display:block;margin-top:8px"><i style="width:${100 * n / c.q.length}%"></i></span></span><span class="sm mut num" style="width:auto">${n}/${c.q.length}</span></button>`; }).join('')}</div>`;
+    d.innerHTML = `<h2>Курсы</h2><div class="list" style="margin-top:8px">${C.map(c => { const n = doneN(c); return `<button class="li kind-${c.k}" data-c="${c.id}"><span class="cic">${cIcon(c)}</span><span class="g" style="flex:1"><b>${esc(c.t)}</b><span class="bar" style="display:block;margin-top:8px"><i style="width:${100 * n / c.q.length}%"></i></span></span><span class="sm mut num" style="width:auto">${n}/${c.q.length}</span></button>`; }).join('')}</div>`;
     d.onclick = e => { const b = e.target.closest('[data-c]'); if (b) { ts().c = b.dataset.c; Store.saveMeta(); filter = ''; d.close(); render(); } else if (e.target === d) d.close(); };
     d.onclose = () => d.remove(); document.body.append(d); d.showModal();
   }
@@ -86,7 +87,7 @@
   const flow = f => `<ol class="flow">${f.map(x => `<li><span>${esc(x)}</span>${stepIcon(x, f)}</li>`).join('')}</ol>`;
   const link = (u, t) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t);
   const photo = (id, big) => { const p = D.ph[id]; return `<figure class="ph"><img src="./img/${id}.webp" width="${p.w}" height="${p.h}" alt="${esc(p.t)}" ${big ? 'loading="lazy"' : ''} decoding="async"><figcaption>${esc(p.t)}<span class="mut">${link(p.p, p.a)}, ${link(p.lu, p.l)}</span></figcaption></figure>`; };
-  const hero = (id, sm) => `<div class="hero" aria-hidden="true"${sm ? ' style="height:112px"' : ''}>${icon(id)}</div>`;
+  const hero = (svg, sm) => `<div class="hero" aria-hidden="true"${sm ? ' style="height:112px"' : ''}>${svg}</div>`;
   const uIcon = (c, n) => c.u.find(u => u.q.includes(n)).i;
   const thes = (a, k = 0) => `<ol class="th">${a.map((x, i) => `<li><span>${i + 1 + k}</span><span>${esc(x)}</span></li>`).join('')}</ol>`;
   const figure = id => `<div class="figbox">${Figures.svg(id)}<div class="leg">${Figures.F[id].l.map((x, i) => `<button data-a="pin" data-v="${i}"><span class="n">${i + 1}</span><span>${x[0]}</span></button>`).join('')}</div></div>`;
@@ -217,11 +218,11 @@
     const l = L, c = l.c; L = null;
     if (l.mode === 'lesson') {
       const w = l.bad[l.q.n] || 0; Store.done(c.id, l.q.n, w); const next = c.u.flatMap(u => u.q).find(n => !(Store.rec(c.id, n) || [0])[0]); view = { t: 'end', n: l.q.n }; hap('success');
-      return show(`<div class="stack" style="padding-top:6vh">${hero(uIcon(c, l.q.n))}<h1>${w ? 'Вопрос пройден, есть ошибки' : 'Вопрос пройден'}</h1><p>${w ? 'Он уже в повторении: там будут задания, где вы ошиблись.' : 'Повторение завтра.'}</p><p class="mut">Пройдено ${doneN(c)} из ${c.q.length}. Сегодня: ${ts().today}.</p><button class="btn sec" data-a="tell">Пересказать ответ вслух</button></div>`,
+      return show(`<div class="stack" style="padding-top:6vh">${hero(icon(uIcon(c, l.q.n)))}<h1>${w ? 'Вопрос пройден, есть ошибки' : 'Вопрос пройден'}</h1><p>${w ? 'Он уже в повторении: там будут задания, где вы ошиблись.' : 'Повторение завтра.'}</p><p class="mut">Пройдено ${doneN(c)} из ${c.q.length}. Сегодня: ${ts().today}.</p><button class="btn sec" data-a="tell">Пересказать ответ вслух</button></div>`,
         `<div class="foot"><div>${next ? `<button class="btn" data-a="nextq" data-v="${next}">Следующий вопрос</button>` : ''}<button class="btn sec" data-a="home">К курсу</button></div></div>`);
     }
     view = { t: 'end' };
-    if (l.mode === 'review') { l.qs.forEach(q => Store.result(c.id, q.n, !l.bad[q.n], l.bad[q.n] || 0)); Store.tick(); const b = l.qs.filter(q => l.bad[q.n]).length; return show(`<div class="stack" style="padding-top:6vh">${hero(uIcon(c, l.qs[0].n))}<h1>Повторение закончено</h1><p>Закреплено: ${l.qs.length - b}. ${b ? `Осталось повторить: ${b}.` : 'Ошибок нет.'}</p></div>`, '<div class="foot"><div><button class="btn" data-a="home">Готово</button></div></div>'); }
+    if (l.mode === 'review') { l.qs.forEach(q => Store.result(c.id, q.n, !l.bad[q.n], l.bad[q.n] || 0)); Store.tick(); const b = l.qs.filter(q => l.bad[q.n]).length; return show(`<div class="stack" style="padding-top:6vh">${hero(icon(uIcon(c, l.qs[0].n)))}<h1>Повторение закончено</h1><p>Закреплено: ${l.qs.length - b}. ${b ? `Осталось повторить: ${b}.` : 'Ошибок нет.'}</p></div>`, '<div class="foot"><div><button class="btn" data-a="home">Готово</button></div></div>'); }
     l.log.forEach(([n, ok]) => { if (!ok) Store.result(c.id, n, false, l.bad[n]); });
     const badq = l.log.filter(x => !x[1]);
     show(`<div class="stack"><p class="mut" style="padding-top:16px">Результат теста</p><p class="big">${l.right}/${l.n}</p>${badq.length ? `<p>Вопросы с ошибками добавлены в повторение.</p><div class="card list">${badq.map(([n]) => `<button class="li" data-a="q" data-v="${n}"><span class="num">${label(n)}</span><span>${esc(Q(c, n).t)}</span></button>`).join('')}</div>` : '<p>Ошибок нет.</p>'}</div>`, '<div class="foot"><div><button class="btn" data-a="home">Готово</button></div></div>');
@@ -231,7 +232,7 @@
   function vRev() {
     const c = cur(), d = Store.due(c.id), later = Object.entries(Store.s.p[c.id].q).filter(([, r]) => r[2] > Store.day()).sort((a, b) => a[1][2] - b[1][2]);
     const li = n => { const q = Q(c, n); return q ? `<button class="li" data-a="q" data-v="${n}"><span class="num">${label(n)}</span><span>${esc(q.t)}</span></button>` : ''; };
-    show(`<div class="stack"><h1>Повторение</h1><p class="mut">${esc(c.t)}</p>${d.length ? `<div class="card stack"><p><span class="big">${d.length}</span></p><p>${plural(d.length, 'вопрос ждёт', 'вопроса ждут', 'вопросов ждут')} повторения. За подход до 8 вопросов.</p><button class="btn" data-a="review">Повторить</button></div><div class="card list">${d.map(li).join('')}</div>` : `${hero(CI[c.id])}<div class="card"><p>${later.length ? `На сегодня всё. Следующее повторение через ${later[0][1][2] - Store.day()} ${plural(later[0][1][2] - Store.day(), 'день', 'дня', 'дней')}.` : 'Здесь появятся пройденные вопросы. Начните с первого урока в курсе.'}</p></div>`}</div>`, tabs());
+    show(`<div class="stack"><h1>Повторение</h1><p class="mut">${esc(c.t)}</p>${d.length ? `<div class="card stack"><p><span class="big">${d.length}</span></p><p>${plural(d.length, 'вопрос ждёт', 'вопроса ждут', 'вопросов ждут')} повторения. За подход до 8 вопросов.</p><button class="btn" data-a="review">Повторить</button></div><div class="card list">${d.map(li).join('')}</div>` : `${hero(cIcon(c))}<div class="card"><p>${later.length ? `На сегодня всё. Следующее повторение через ${later[0][1][2] - Store.day()} ${plural(later[0][1][2] - Store.day(), 'день', 'дня', 'дней')}.` : 'Здесь появятся пройденные вопросы. Начните с первого урока в курсе.'}</p></div>`}</div>`, tabs());
   }
 
   /* экзамен */
@@ -241,7 +242,7 @@
     if (c.id === 'rvv') pick = `<h3>Билет</h3><p class="sm mut">16 билетов с листа кафедры. В них нет вопросов 12 и 32, их проверит тест.</p><div class="chips">${TICKETS.map((t, i) => `<button class="chip num" data-a="ticket" data-v="${t.join()}" data-t="Билет ${i + 1}">${i + 1}</button>`).join('')}</div><button class="btn" data-a="rnd">Случайный билет</button>`;
     else if (c.id === 'evv') pick = `<h3>Коллоквиум 1, вариант по шифру</h3><p class="sm mut">Последняя цифра шифра даёт три вопроса.</p><div class="chips">${[...Array(10)].map((_, i) => `<button class="chip num" data-a="ticket" data-v="${[i + 1, i + 11, i + 21].map(n => '1.' + n).join()}" data-t="Вариант ${i}">${i}</button>`).join('')}</div><h3>Коллоквиум 2, случайные вопросы</h3>${rndChips('2.')}`;
     else pick = `<h3>Случайные вопросы</h3><p class="sm mut">Билетов для этого курса в папке нет, поэтому набор случайный.</p>${rndChips('')}`;
-    show(`<div class="stack"><h1>Экзамен</h1><p class="mut">${esc(c.t)}</p>${hero(CI[c.id], 1)}<section class="card stack">${pick}</section><section class="card stack"><h3>Тест</h3><p class="sm mut">15 заданий из разных вопросов.</p><button class="btn sec" data-a="test">Начать тест</button></section></div>`, tabs());
+    show(`<div class="stack"><h1>Экзамен</h1><p class="mut">${esc(c.t)}</p>${hero(cIcon(c), 1)}<section class="card stack">${pick}</section><section class="card stack"><h3>Тест</h3><p class="sm mut">15 заданий из разных вопросов.</p><button class="btn sec" data-a="test">Начать тест</button></section></div>`, tabs());
   }
   function startTicket(ns, t) { E = { t, ns: ns.map(String), t0: Date.now(), open: false, chk: {} }; view = { t: 'E' }; vE(); }
   function vE() {
@@ -273,6 +274,7 @@
   }
 
   function render() {
+    document.documentElement.className = 'kind-' + cur().k;
     if (view) return { q: vQ, L: vL, E: vE, src: vSrc }[view.t]?.();
     ({ path: vPath, rev: vRev, exam: vExam, me: vMe })[tab]();
   }

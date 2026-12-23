@@ -93,7 +93,7 @@
   MODULES.forEach(m => { m.group = m.group || 'water'; });
   const GROUPS = { water: 'Водная инфраструктура', base: 'Основы', related: 'Смежные области' };
   const KIND = { nature: 'Природная вода', supply: 'Водоснабжение', waste: 'Водоотведение', building: 'Внутренние системы зданий', base: 'Основы', related: 'Смежная область' };
-  const KIND_VAR = { nature: 'tert', supply: 'supply', waste: 'waste', building: 'mech', base: 'gold', related: 'muted' }; // цвет вида
+  const KIND_VAR = { nature: 'tert', supply: 'supply', waste: 'waste', building: 'mech', base: 'dis', related: 'rel' }; // цвет вида
 
   root.SeshatModules = { MODULES, KIND, KIND_VAR, GROUPS, glyph };
   if (typeof module !== 'undefined') module.exports = root.SeshatModules;

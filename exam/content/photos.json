@@ -268,5 +268,68 @@
   "l": "CC BY 3.0",
   "lu": "https://creativecommons.org/licenses/by/3.0",
   "p": "https://commons.wikimedia.org/wiki/File:Central_Aeration_Stationon_on_Bely_Island_-_panoramio.jpg"
+ },
+ "trenchbox": {
+  "t": "Траншея с распорным креплением и новые водопроводные трубы, Лейпциг",
+  "w": 800,
+  "h": 533,
+  "a": "Falk2",
+  "l": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:J42_033_Volbedingstra%C3%9Fe,_Wasser-_und_Abwasserarbeiten.jpg"
+ },
+ "sewerpit": {
+  "t": "Котлован с колодцем и трубой канализации, Лейпциг",
+  "w": 800,
+  "h": 533,
+  "a": "Falk2",
+  "l": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:J42_035_Volbedingstra%C3%9Fe,_Kanalisationsarbeiten.jpg"
+ },
+ "pipestack": {
+  "t": "Пластиковые канализационные трубы, разложенные на площадке",
+  "w": 800,
+  "h": 420,
+  "a": "Rasbak",
+  "l": "CC BY-SA 3.0",
+  "lu": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "p": "https://commons.wikimedia.org/wiki/File:Rioolbuizen_van_kunststof_(Sewer_plastic_pipelines_tubes)_(lengtes).jpg"
+ },
+ "pipelay": {
+  "t": "Укладка трубы большого диаметра экскаватором",
+  "w": 800,
+  "h": 640,
+  "a": "Tomas Castelazo",
+  "l": "CC BY-SA 3.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/3.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Pipe_installation_2.jpg"
+ },
+ "cranesite": {
+  "t": "Башенные краны на стройплощадке, вид сверху",
+  "w": 800,
+  "h": 600,
+  "a": "Wikideas1",
+  "l": "CC0",
+  "lu": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "p": "https://commons.wikimedia.org/wiki/File:Tower_crane_aerial_01.jpg"
+ },
+ "towercrane": {
+  "t": "Башенный кран на строительстве здания",
+  "w": 800,
+  "h": 533,
+  "a": "Shixart1985",
+  "l": "CC BY 2.0",
+  "lu": "https://creativecommons.org/licenses/by/2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Tower_crane_in_action_to_build_building.jpg"
+ },
+ "oldsewer": {
+  "t": "Вскрытый коллектор в закреплённом котловане, Лейпциг",
+  "w": 800,
+  "h": 533,
+  "a": "Falk2",
+  "l": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:J41_995_Volbedingstra%C3%9Fe,_Kanalisationsbaustelle.jpg"
  }
 }

@@ -6,9 +6,10 @@ C=[('opv','Очистка природных вод','ОПВ',['opv1','opv2'],46
    ('osv','Очистка сточных вод','ОСВ',['osv1','osv2'],50),
    ('evv','Эксплуатация систем ВиВ','ЭВВ',['k1','k2'],48),
    ('rvv','Региональные вопросы водоотведения','РВВ',['rvv1','rvv2'],36),
-   ('eco','Экономика отрасли','ЭКО',['eco1','eco2'],47)]
+   ('eco','Экономика отрасли','ЭКО',['eco1','eco2'],47),
+   ('osp','Основы организации строительного производства','ООСП',['osp1','osp2','osp3','osp4'],68)]
 # курс, тождественный модулю платформы, берёт из js/modules.js его пиктограмму и вид воды (цвет)
-MOD={'opv':'anahita','osv':'tlazolteotl','eco':'economics'}
+MOD={'opv':'anahita','osv':'tlazolteotl','eco':'economics','osp':'construction'}
 # у остальных курсов вид воды задан здесь, пиктограмма в js/pictos.js
 KIND={'evv':'supply','rvv':'waste'}
 MJ=(R.parent/'js/modules.js').read_text()
@@ -18,8 +19,8 @@ def look(cid):
     if not g or not k: sys.exit(f'{cid}: в js/modules.js нет модуля {m}')
     return dict(m=m,k=k[1],g=[g[1],g[2]])
 # в объединённом курсе номер вопроса: коллоквиум.номер
-PRE={'k1':'1.','k2':'2.'}
-FIG=set(re.findall(r'^    (\w+): (?:\{|cards|wheel|line)',''.join((R/f'js/figures{i}.js').read_text() for i in ('','2','3','4','5')),re.M))
+PRE={'k1':'1.','k2':'2.','osp4':'П'}
+FIG=set(re.findall(r'^    (\w+): (?:\{|cards|wheel|line)',''.join((R/f'js/figures{i}.js').read_text() for i in ('','2','3','4','5','6')),re.M))
 PIC=set(re.findall(r'^    (\w+):',(R/'js/pictos.js').read_text(),re.M))
 S=json.loads((R/'content/sources.json').read_text())
 PH=json.loads((R/'content/photos.json').read_text());used=set()

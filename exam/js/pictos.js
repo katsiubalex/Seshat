@@ -9,11 +9,6 @@
   const wave = (y, x = 4, n = 7) => `M${x} ${y}` + 'q4-4 8 0t8 0'.repeat(1) + 't8 0'.repeat(n - 2);
   const DROP = 'M24 5C16 16 11 22 11 30a13 13 0 0 0 26 0C37 22 32 16 24 5z';
   const P = {
-    /* курсы */
-    c_opv: w('M44 32c-4 5-6 7-6 10a6 5 0 0 0 12 0c0-3-2-5-6-10z') + l('M6 14v14h20a6 6 0 0 1 6 0M6 14h22M6 10v22M38 26h12V20A6 6 0 0 0 44 14H36M26 14v14h12V14M32 14V6M24 6h16') + l('M44 32c-4 5-6 7-6 9a6 5 0 0 0 12 0c0-2-2-4-6-9z'),
-    c_osv: w('M32 13c-6 8-9 12-9 16a9 9 0 0 0 18 0c0-4-3-8-9-16z') + l('M32 13c-6 8-9 12-9 16a9 9 0 0 0 18 0c0-4-3-8-9-16z') + l('M12 30A21 21 0 0 1 44 7M44 7l-7-3M44 7l-4 6M52 18A21 21 0 0 1 20 41M20 41l7 3M20 41l4-6'),
-    c_evv: w('M4 32h56v10H4z') + l('M4 32h18M42 32h18M4 42h56M22 28v14M42 28v14M22 28h20M32 28V18') + '<ellipse cx="32" cy="12" rx="15" ry="6"/>' + t('M17 12h30M32 6v12'),
-    c_rvv: w('M2 40h60v6H2z') + l('M4 40V26h12v14M48 40V26h12v14M16 30L30 10M48 30L34 10M10 26v-6M54 26v-6') + t('M19 34l12-17M45 34L33 17') + l(wave(43, 4)),
     /* очистка природных вод */
     quality: w(DROP) + l(DROP) + l('M18 29l5 6 8-11') + t('M44 12h14M44 21h9M44 30h14M44 39h7'),
     scheme: w('M4 15h14v18H4zM46 15h14v18H46z') + '<circle cx="32" cy="24" r="8"/>' + l('M4 15h14v18H4zM46 15h14v18H46zM18 24h6M40 24h6') + t('M11 33v9h42v-6M50 39l3-3 3 3M28 24h8M32 20v8'),
@@ -53,7 +48,6 @@
     suburb: w('M34 32h26v12H34z') + l('M4 22L17 10l13 12M8 19v23h18V19M14 42V31h6v11') + l('M34 28v14h26V28') + t('M34 33h26') + rings([[41, 38], [47, 36], [54, 38]], 1.6) + l('M47 24v-6M47 5c-5 5-7 7-7 10a7 5 0 0 0 14 0c0-3-2-5-7-10z') + l('M2 42h32'),
     site: l('M14 44V6M8 44h12M8 12h36M14 6L8 12M14 6l24 6M36 12v8') + t('M14 18l-3 4h6zM33 20h6v5h-6zM11 28h6M11 34h6') + w('M46 28c-9-1-12 3-12 9 7 1 11-2 12-9z') + l('M46 44V34M46 34c-1-6-5-8-12-7 0 6 4 9 12 7zM46 30c0-6 4-9 11-9 0 7-4 10-11 9zM28 44h32'),
     /* экономика отрасли */
-    c_eco: w('M6 28h10v14H6zM20 20h10v22H20zM34 12h10v30H34z') + l('M6 42V28h10v14M20 42V20h10v22M34 42V12h10v30M2 42h60') + '<circle cx="53" cy="24" r="8"/>' + tx(53, 28, 11, '₽') + t('M6 20l10-7 10-4 10-5'),
     ecoind: w('M4 24h20v18H4z') + l('M4 42V24l7-6v6l7-6v24M18 24h6v18M2 42h60') + l('M34 42V22h22v20M31 22l14-11 14 11') + t('M8 30h4M8 36h4M39 28h5v5h-5zM47 28h5v5h-5zM24 33h10'),
     ecofirm: w('M12 12h26v30H12z') + l('M12 42V12h26v30M38 22h14v20M6 42h52M25 12V4h9l-3 3 3 3h-9') + t('M17 18h5M27 18h5M17 25h5M27 25h5M17 32h5M43 28h4M43 34h4') + l('M27 42v-9h6v9'),
     ecoinv: w('M8 32h48v10H8z') + l('M8 42V32h48v10zM32 32V18') + l('M32 20c0-8 5-12 13-12 0 8-5 12-13 12zM32 25c0-6-4-9-11-9 0 6 4 9 11 9z') + t('M14 37h6M44 37h6') + tx(32, 41, 10, '₽'),
@@ -66,5 +60,11 @@
     ecocost: w('M32 24V7a17 17 0 0 1 17 17z') + '<circle cx="32" cy="24" r="17"/>' + l('M32 24V7M32 24h17M32 24L20 36') + tx(23, 24, 11, '₽') + t('M52 8h8M52 13h6M52 38h8M52 43h6'),
     ecotar: w('M14 26a10 10 0 0 0 20 0z') + l('M24 5C17 13 14 18 14 25a10 10 0 0 0 20 0c0-7-3-12-10-20z') + l('M40 18h16v24H40zM40 25h16') + tx(48, 38, 11, '₽') + t('M44 21.500h8') + t('M4 42c4-4 6-4 10 0t10 0 10 0')
   };
-  root.Pictos = { P, svg: id => P[id] ? `<svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[id]}</svg>` : '' };
+  /* курсы без своего модуля на платформе: та же сетка 24 × 24 и линия 1,6, что в js/modules.js */
+  const G = {
+    evv: '<path d="M7 4h10M12 4v7"/><circle cx="12" cy="15" r="4"/><path d="M3 12.5h5.9M3 17.5h5.9M15.1 12.5H21M15.1 17.5H21"/>',
+    rvv: '<path d="M4 17V9h4v8M16 17V9h4v8"/><path d="M8 11l3-7M16 11l-3-7"/><path d="M3 20.5c1.5-1 3-1 4.5 0s3 1 4.5 0 3-1 4.5 0 3 1 4.5 0"/>'
+  };
+  const glyph = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  root.Pictos = { P, G, glyph, svg: id => P[id] ? `<svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[id]}</svg>` : '' };
 })(typeof window !== 'undefined' ? window : globalThis);

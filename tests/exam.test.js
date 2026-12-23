@@ -70,8 +70,28 @@ test('задания соответствуют плану ответа: про�
 });
 
 test('у каждого курса и раздела есть свой значок', () => {
-  const ids = D.courses.flatMap(c => ['c_' + c.id, ...c.u.map(u => u.i)]);
-  for (const i of ids) assert.ok(Pictos.svg(i), i);
+  for (const c of D.courses) {
+    assert.ok(c.g || Pictos.G[c.id], c.id);
+    for (const u of c.u) assert.ok(Pictos.svg(u.i), u.i);
+  }
+});
+
+test('пиктограммы и цвета курсов совпадают с модулями платформы', () => {
+  const { MODULES, KIND, KIND_VAR, glyph } = require('../js/modules.js');
+  assert.equal(D.courses.filter(c => c.m).map(c => c.id + ':' + c.m).join(), 'opv:anahita,osv:tlazolteotl,eco:economics');
+  for (const c of D.courses) {
+    assert.ok(KIND[c.k], c.id);
+    if (!c.m) continue;
+    assert.equal(c.k, MODULES.find(m => m.id === c.m).kind, c.id);
+    assert.ok(c.g && glyph(c.m).includes('>' + c.g + '</svg>'), c.id + ': запустите exam/tools/build.py');
+  }
+  const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), site = read('css/style.css'), app = read('exam/css/app.css');
+  const val = (s, sel, v) => { const i = s.indexOf(sel); return s.slice(i, s.indexOf('}', i)).match(new RegExp('--' + v + ':(#\\w+)'))[1].toUpperCase(); };
+  for (const k of Object.keys(KIND)) {
+    const v = app.match(new RegExp('\\.kind-' + k + '\\{--k:var\\(--(\\w+)\\)'))[1];
+    assert.equal(val(app, ':root{', v), val(site, ':root{', KIND_VAR[k]), k);
+    assert.equal(val(app, '[data-theme=dark]{', v), val(site, ':root[data-theme="dark"]{', KIND_VAR[k]), k + ' тёмная');
+  }
 });
 
 test('прогресс двух коллоквиумов переходит в общий курс', async () => {

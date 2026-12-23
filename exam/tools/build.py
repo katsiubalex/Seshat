@@ -7,6 +7,16 @@ C=[('opv','Очистка природных вод','ОПВ',['opv1','opv2'],46
    ('evv','Эксплуатация систем ВиВ','ЭВВ',['k1','k2'],48),
    ('rvv','Региональные вопросы водоотведения','РВВ',['rvv1','rvv2'],36),
    ('eco','Экономика отрасли','ЭКО',['eco1','eco2'],47)]
+# курс, тождественный модулю платформы, берёт из js/modules.js его пиктограмму и вид воды (цвет)
+MOD={'opv':'anahita','osv':'tlazolteotl','eco':'economics'}
+# у остальных курсов вид воды задан здесь, пиктограмма в js/pictos.js
+KIND={'evv':'supply','rvv':'waste'}
+MJ=(R.parent/'js/modules.js').read_text()
+def look(cid):
+    if cid not in MOD: return dict(k=KIND[cid])
+    m=MOD[cid];g=re.search(rf"^    {m}: '(.+?)',?$",MJ,re.M);k=re.search(rf"id: '{m}'.*?kind: '(\w+)'",MJ)
+    if not g or not k: sys.exit(f'{cid}: в js/modules.js нет модуля {m}')
+    return dict(m=m,k=k[1],g=g[1])
 # в объединённом курсе номер вопроса: коллоквиум.номер
 PRE={'k1':'1.','k2':'2.'}
 PIC=set(re.findall(r'^    (\w+):',(R/'js/pictos.js').read_text(),re.M))
@@ -84,7 +94,7 @@ for cid,title,short,files,need in C:
         if len({(x['q'],str(x.get('c')),str(x.get('o'))) for x in q['x']})!=len(q['x']): err.append(f'{cid} {q["n"]} повтор задания')
         if not q['s']: err.append(f'{cid} {q["n"]} нет источника')
     if len(qs)!=need or len({q['n'] for q in qs})!=need: err.append(f'{cid}: {len(qs)} вместо {need}')
-    out.append(dict(id=cid,t=title,s=short,u=units,q=qs))
+    out.append(dict(id=cid,t=title,s=short,**look(cid),u=units,q=qs))
 for k,p in PH.items():
     if k not in used: err.append(f'фото {k} не используется')
     if not all(p.get(x) for x in ('t','a','l','p','w','h')): err.append(f'фото {k}: нет подписи, автора или лицензии')

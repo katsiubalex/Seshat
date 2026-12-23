@@ -132,13 +132,16 @@
   const figTask = g => { const l = Figures.F[g].l, i = Math.random() * l.length | 0; return { k: 'Q', g, i, q: 'Что отмечено на схеме?', o: [l[i][0], ...shuf(l.filter((_, j) => j !== i)).slice(0, 3).map(x => x[0])], e: `${Figures.F[g].t}: ${l[i][0].toLowerCase()}.` }; };
   const pack = (c, q, x, bit) => ({ c, q, x, bit });
   const tasks = (c, q) => [...q.x.map((x, i) => pack(c, q, x, 1 << i)), ...q.g.map((g, i) => pack(c, q, figTask(g), 1 << (12 + i))), ...q.z.map((z, i) => pack(c, q, drill(z), 1 << (16 + i)))];
+  /* разбор расчётной задачи: формула, обозначения, пример с другими числами */
+  const nb = t => esc(t).replace(/ %/g, '\u00a0%');
+  const how = r => `${r[0].split(', затем ').map(t => `<p class="fm">${nb(t)}</p>`).join('')}<ul class="src">${r[1].map(t => `<li>${esc(t)}</li>`).join('')}</ul><h3>Пример</h3><p>${nb(r[2])}.</p>${r[3].map(t => `<p class="num">${esc(t)}</p>`).join('')}`;
   function startLesson(q) {
     /* порция из 2–3 пунктов плана, сразу за ней задания именно по этим пунктам */
     const c = cur(), ex = q.x.map((x, i) => pack(c, q, x, 1 << i)), steps = [], n = q.th.length, parts = Math.ceil(n / 3), top = t => Math.max(-1, ...t.x.h);
     let k = 0;
     for (let p = 0; p < parts; p++) {
       const len = Math.ceil((n - k) / (parts - p)); steps.push({ th: q.th.slice(k, k + len), k });
-      steps.push(...ex.filter(t => !t.x.f && top(t) >= k && top(t) < k + len).sort((a, b) => !a.x.c - !b.x.c || top(a) - top(b))); k += len;
+      steps.push(...ex.filter(t => !t.x.f && top(t) >= k && top(t) < k + len).sort((a, b) => !a.x.c - !b.x.c || top(a) - top(b)).flatMap(t => t.x.r ? [{ r: t.x.r }, t] : [t])); k += len;
     }
     q.f.forEach(f => steps.push({ f })); steps.push(...ex.filter(t => t.x.f));
     q.g.forEach((g, i) => { steps.push({ g }); steps.push(pack(c, q, figTask(g), 1 << (12 + i))); });
@@ -160,6 +163,7 @@
     if (s.snap) { A = { done: true, x: s.x }; show(s.snap[0], s.snap[1]); app.querySelector('.bar i').style.width = 100 * L.i / L.steps.length + '%'; return; }
     const go = t => `<div class="foot"><div><button class="btn" data-a="next">${t || 'Дальше'}</button></div></div>`;
     if (s.th) return show(`<div class="stack les">${bar}${L.i === 0 ? `<h1>${esc(L.q.t)}</h1>${(L.q.p || []).slice(0, 1).map(p => photo(p)).join('')}` : ''}${thes(s.th, s.k)}</div>`, go());
+    if (s.r) return show(`<div class="stack les">${bar}<h1>Как считать</h1><section class="card stack">${how(s.r)}</section></div>`, go('К задаче'));
     if (s.f) return show(`<div class="stack les">${bar}<h1>Порядок в схеме</h1><div class="card">${flow(s.f)}</div></div>`, go());
     if (s.g) return show(`<div class="stack les">${bar}<h1>${Figures.F[s.g].t}</h1><p class="mut">Нажимайте на номера и запоминайте элементы.</p><div class="card">${figure(s.g)}</div></div>`, go('Запомнил'));
     if (s.z) { show(`<div class="stack les">${bar}<section class="card stack sim"></section></div>`, go('Пропустить')); return sim(app.querySelector('.sim'), s.z, () => { const b = bot.querySelector('.btn'); if (b) b.textContent = 'Дальше'; }); }
@@ -176,8 +180,9 @@
     if (x.k === 'O') { do A.o = shuf(x.o); while (A.o.join() === x.o.join()); b += '<div class="seq" aria-label="Ваш порядок"></div><div class="opts pool"></div>'; }
     if (x.k === 'P') { A.l = shuf(x.o.map(p => p[0])); A.r = shuf(x.o.map(p => p[1])); b += `<div class="opts two">${A.l.map((l, i) => `<button class="opt" data-a="pl" data-v="${i}">${esc(l)}</button><button class="opt" data-a="pr" data-v="${i}">${esc(A.r[i])}</button>`).join('')}</div>`; }
     if (x.given) b += `<div class="card list">${x.given.map(g => `<p class="row" style="min-height:42px"><span class="g">${g[0]}</span><b class="num">${g[1]}</b></p>`).join('')}</div>`;
+    if (x.r && L.mode !== 'test') b += `<details><summary class="sm" style="min-height:36px;cursor:pointer">Как считать</summary><div class="card stack">${how(x.r)}</div></details>`;
     if (x.k === 'N') b += `${x.fm ? `<details class="sm"><summary style="min-height:36px;cursor:pointer">Показать формулу</summary><p class="fm">${x.fm}</p></details>` : ''}<div class="row"><input class="inp num" id="num" style="flex:1;font-size:20px" inputmode="decimal" autocomplete="off" aria-label="Ответ" placeholder="Ответ"><span>${x.u}</span></div>`;
-    show(`<div class="stack">${bar}${L.mode !== 'lesson' ? `<p class="sm mut">${full(s.q.n)}</p>` : ''}<h1>${esc(x.q)}</h1>${b}</div>`, x.k === 'P' ? '' : '<div class="foot"><div><button class="btn" data-a="check" disabled>Проверить</button></div></div>');
+    show(`<div class="stack">${bar}${L.mode !== 'lesson' ? `<p class="sm mut">${full(s.q.n)}</p>` : ''}<h1>${nb(x.q)}</h1>${b}</div>`, x.k === 'P' ? '' : '<div class="foot"><div><button class="btn" data-a="check" disabled>Проверить</button></div></div>');
     if (x.k === 'O') drawO();
   }
   const ready = v => { const b = bot.querySelector('[data-a=check]'); if (b) b.disabled = !v; };

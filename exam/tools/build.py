@@ -33,7 +33,11 @@ for cid,title,short,files,need in C:
                 m=re.match(r'([\dFG]+(?:,[\dFG]+)*) (.*)',b)
                 if not m: err.append(f'{w} нет пункта плана');continue
                 h,b=m[1].split(','),m[2]
-            if k=='F': cur['f'].append([x.strip() for x in b.split('>')])
+            if k=='R':
+                r=[x.strip() for x in b.split('|')]
+                if len(r)!=4 or not all(r) or not cur['x'] or cur['x'][-1]['k']!='N': err.append(f'{w} разбор: формула | обозначения | условие | решение, сразу после N');continue
+                cur['x'][-1]['r']=[r[0],[y.strip() for y in r[1].split(';')],r[2],[y.strip() for y in r[3].split(';')]]
+            elif k=='F': cur['f'].append([x.strip() for x in b.split('>')])
             elif k=='G': cur['g'].append(b);figs.add(b)
             elif k=='Z': cur['z'].append(b);sims.add(b)
             elif k=='I':
@@ -74,6 +78,7 @@ for cid,title,short,files,need in C:
         for i in range(len(q['th'])):
             if i not in cov: err.append(f'{cid} {q["n"]} пункт {i+1} плана не проверяется')
         if cov-set(range(len(q['th']))): err.append(f'{cid} {q["n"]} задание вне плана')
+        if any(x['k']=='N' and 'r' not in x for x in q['x']): err.append(f'{cid} {q["n"]} расчётное задание без разбора')
         if len(q['x'])>12: err.append(f'{cid} {q["n"]} заданий больше 12')
         if len({(x['q'],str(x.get('c')),str(x.get('o'))) for x in q['x']})!=len(q['x']): err.append(f'{cid} {q["n"]} повтор задания')
         if not q['s']: err.append(f'{cid} {q["n"]} нет источника')

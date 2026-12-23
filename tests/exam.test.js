@@ -83,3 +83,20 @@ test('прогресс двух коллоквиумов переходит в �
   assert.equal(JSON.stringify(s.meta.ex), JSON.stringify({ evv: '2027-01-10' }));
   assert.ok(mem.sx_p_k1 && mem.sx_p_k2);
 });
+
+test('у каждой расчётной задачи есть разбор, вычисления в примере верны, ответ задачи не подсказан', () => {
+  const val = s => Function('return ' + s.replace(/\s/g, '').replace(/·/g, '*').replace(/−/g, '-').replace(/,/g, '.'))();
+  let n = 0;
+  for (const c of D.courses) for (const q of c.q) for (const x of q.x) if (x.k === 'N') {
+    const id = c.id + ' ' + q.n; n++;
+    assert.ok(x.r && x.r[1].length && x.r[2], id);
+    let last;
+    for (const step of x.r[3]) {
+      const [left, right] = step.split(' = ');
+      last = val(right.match(/^[\d ]+(,\d+)?/)[0]);
+      assert.ok(Math.abs(val(left) - last) < 1e-9, id + ': ' + step);
+    }
+    assert.ok(Math.abs(last - x.a) > 1e-9, id + ': ответ примера совпал с ответом задачи');
+  }
+  assert.equal(n, 23);
+});

@@ -1,0 +1,218 @@
+{
+ "sp31": [
+  "СП 31.13330.2021, изм. 1–2",
+  ""
+ ],
+ "sp32": [
+  "СП 32.13330.2018, изм. 1–5",
+  ""
+ ],
+ "sp45": [
+  "СП 45.13330.2017",
+  ""
+ ],
+ "sp48": [
+  "СП 48.13330.2019",
+  ""
+ ],
+ "san3685": [
+  "СанПиН 1.2.3685-21",
+  ""
+ ],
+ "san3684": [
+  "СанПиН 2.1.3684-21",
+  ""
+ ],
+ "san1200": [
+  "СанПиН 2.2.1/2.1.1.1200-03",
+  ""
+ ],
+ "mdk": [
+  "МДК 3-02.2001",
+  "https://base.garant.ru/12127805/948c9c0734b6e944a4727660f2d5a027/"
+ ],
+ "pp644": [
+  "ПП РФ № 644",
+  ""
+ ],
+ "pp1430": [
+  "ПП РФ № 1430",
+  ""
+ ],
+ "pp776": [
+  "ПП РФ № 776",
+  "https://voda-crimea.ru/assets/files/normativnie-documenty/postanovlenie_n_776.pdf"
+ ],
+ "its10": [
+  "ИТС 10-2019",
+  ""
+ ],
+ "vodk": [
+  "Водный кодекс РФ",
+  ""
+ ],
+ "zh1": [
+  "Журба и др., 2003, т. 1",
+  ""
+ ],
+ "zh2": [
+  "Журба и др., 2003, т. 2",
+  ""
+ ],
+ "zh3": [
+  "Журба и др., 2003, т. 3",
+  ""
+ ],
+ "vy": [
+  "Воронов, Яковлев, 2006",
+  ""
+ ],
+ "ya": [
+  "Яковлев и др., 1975",
+  ""
+ ],
+ "enc": [
+  "Энциклопедия Петербурга: канализация",
+  "https://encspb.ru/object/2855738821?dv=2856785120&lc=ru"
+ ],
+ "enc2": [
+  "Энциклопедия Петербурга",
+  "https://www.encspb.ru/object/2855739577?lc=ru"
+ ],
+ "vods": [
+  "Энциклопедия Петербурга: водостоки",
+  "https://www.encspb.ru/object/2806402868?lc=ru"
+ ],
+ "ibprom": [
+  "ibprom.ru: Водоканал",
+  "https://ibprom.ru/vodokanal-sankt-peterburga"
+ ],
+ "bnd": [
+  "Водоканал: программы повышения эффективности",
+  "https://burondt.ru/docs/conference/dayone/ru/14_programmy_povysheniya_ekologicheskoi_effektivnosti_gup.pdf"
+ ],
+ "etu": [
+  "Технологический комплекс Водоканала (ЛЭТИ)",
+  "https://etu.ru/assets/files/Faculty-Fibs/Vvedenie-v-specialnost/tehnologicheskij-kompleks-gup-vodokanal-sankt-peterburga.pdf"
+ ],
+ "gub": [
+  "Правительство Петербурга, 2023",
+  "https://www.gov.spb.ru/press/governor/272466/"
+ ],
+ "vedt": [
+  "СПб ведомости: подземный город",
+  "https://spbvedomosti.ru/news/gorod/podzemnyy-gorod-kak-v-peterburge-prokladyvayut-kanalizatsiyu"
+ ],
+ "ved2": [
+  "СПб ведомости: реконструкция ССА",
+  "https://spbvedomosti.ru/news/gorod/peterburgskiy-vodokanal-zavershil-raboty-po-vtoromu-etapu-rekonstruktsii-severnoy-stantsii-aeratsii/"
+ ],
+ "shum": [
+  "СПб ведомости, 2016: Зеленогорск и Петродворец",
+  "https://spbvedomosti.ru/news/gorod/o_chem_shumyat_stochnye_vody/"
+ ],
+ "kro": [
+  "Правительство Петербурга: тоннельные коллекторы",
+  "https://www.gov.spb.ru/gov/admin/kropachev-sn/news/309108/"
+ ],
+ "aqts": [
+  "Аква-Дельта: первая биологическая станция",
+  "https://aqua-delta.ru/pervaja-stancija-biologicheskoj-ochistki-v-rossii/"
+ ],
+ "aqts2": [
+  "Аква-Дельта: канализация Царского Села",
+  "https://aqua-delta.ru/kanalizaciya-carskoe-selo/"
+ ],
+ "aqkr": [
+  "Аква-Дельта: канализация Кронштадта",
+  "https://aqua-delta.ru/kanalizacija-kronshtadt/"
+ ],
+ "puh": [
+  "Wikimapia: КОС «Пушкин»",
+  "http://wikimapia.org/4651011/ru/%D0%9A%D0%9E%D0%A1-%C2%AB%D0%9F%D1%83%D1%88%D0%BA%D0%B8%D0%BD%C2%BB"
+ ],
+ "dnev": [
+  "Петербургский дневник: реконструкция в Пушкине",
+  "https://spbdnevnik.ru/news/2024-10-25/peterburgskiy-vodokanal-provedyot-rekonstruktsiyu-kanalizatsionnyh-ochistnyh-sooruzheniy-v-pushkine"
+ ],
+ "kolp": [
+  "Комитет по энергетике: малые станции",
+  "https://www.gov.spb.ru/gov/otrasl/ingen/news/58112/"
+ ],
+ "gpl": [
+  "Генеральный план Петербурга",
+  "http://pravo.gov.ru/proxy/ips/?doc_itself=&backlink=1&nd=131182550&page=1&rdk=0"
+ ],
+ "sest": [
+  "Экопортал: Сестрорецк",
+  "https://ecoportal.su/news/view/24752.html"
+ ],
+ "len": [
+  "Лениздат: Репино",
+  "https://lenizdat.ru/articles/1056644/"
+ ],
+ "asn": [
+  "АСН-инфо: Репино",
+  "https://m.asninfo.ru/news/3963-v-peterburge-zavershena-rekonstruktsiya-kanalizatsionnykh-ochistnykh-sooruzheniy-repino"
+ ],
+ "pp989": [
+  "Схема водоотведения, проект изменений 2020",
+  "https://www.gov.spb.ru/static/writable/documents/2020/07/17/3._%D0%9F%D1%80%D0%BE%D0%B5%D0%BA%D1%82_%D0%9F%D0%9F_%D0%BE_%D0%B2%D0%BD%D0%B5%D1%81_%D0%B8%D0%B7%D0%BC_%D0%B2_989_%D0%9F%D0%9F_02.07.2020.pdf"
+ ],
+ "garant": [
+  "Схема водоотведения Петербурга, ред. 2021",
+  "https://base.garant.ru/401476472/f7ee959fd36b5699076b35abf4f52c5c/"
+ ],
+ "meg": [
+  "МегаМейд: Лисий Нос",
+  "https://megamade.ru/tpost/o5nlkzp7s1-kompaniya-megameid-zavershila-stroitelst"
+ ],
+ "ecop": [
+  "Экология Петербурга: поверхностный сток",
+  "https://ecopeterburg.ru/2020/11/07/%D0%BF%D1%80%D0%BE%D0%B1%D0%BB%D0%B5%D0%BC%D1%8B-%D0%BE%D1%82%D0%B2%D0%B5%D0%B4%D0%B5%D0%BD%D0%B8%D1%8F-%D0%B8-%D0%BE%D1%87%D0%B8%D1%81%D1%82%D0%BA%D0%B8-%D0%BF%D0%BE%D0%B2%D0%B5%D1%80%D1%85%D0%BD/"
+ ],
+ "wm": [
+  "Вода Magazine: учёт осадков",
+  "https://watermagazine.ru/nauchnye-stati2/novye-stati/24756-sozdanie-avtomatizirovannoj-informatsionnoj-sistemy-ucheta-atmosfernykh-osadkov.html"
+ ],
+ "meteo": [
+  "Северо-Западное УГМС, октябрь 2025",
+  "http://www.meteo.nw.ru/articles/index.php?id=1808"
+ ],
+ "eipc": [
+  "ЮЗОС: пример НДТ",
+  "https://eipc.center/wp-content/themes/fgau/publics/eipc_green_case_31.pdf"
+ ],
+ "burn": [
+  "Статья о сжигании осадков, 2026",
+  "https://doi.org/10.29039/2308-0191-2026-14-4-C0065"
+ ],
+ "uvca": [
+  "bfometr.ru: ЦСА",
+  "https://bfometr.ru/blog/tsentralnaya-stantsiya-aeratsii"
+ ],
+ "uvpl": [
+  "echemistry.ru: ультрафиолет на ЦСА",
+  "https://echemistry.ru/novosti/novosti-ekologii/na-centralnuyu-ochistnuyu-ustanovyat-uf-lampy-proekt-obojdetsya-v-237-mln.html"
+ ],
+ "ingen": [
+  "Комитет по энергетике: ультрафиолет",
+  "https://www.gov.spb.ru/gov/otrasl/ingen/news/309301/"
+ ],
+ "lo": [
+  "Доклад об экологии Ленинградской области, 2024",
+  "https://kpr.lenobl.ru/media/uploads/userfiles/2025/11/07/%D0%A1%D0%B1%D0%BE%D1%80%D0%BD%D0%B8%D0%BA__%D0%9E%D0%9E%D0%A1_2024.pdf"
+ ],
+ "alfa": [
+  "Альфа Лаваль: Петродворец",
+  "https://www.alfalaval.com/globalassets/documents/local/russia/case-stories/pww00034ru__case_story.pdf"
+ ],
+ "val": [
+  "Вода Magazine: Валаам",
+  "https://watermagazine.ru/novosti/proekty/18098-dlya-kachestva-zhizni-i-sokhraneniya-prirody-na-valaame-osushchestvlena-kompleksnaya-modernizatsiya-sistem-vodosnabzheniya-i-vodootvedeniya.html"
+ ],
+ "vst": [
+  "ВСТ, 2018, № 10: Молодёжное",
+  "https://www.vstnews.ru/ru/archives-all/2018/2018-10/7337-proekt-ochistnykh"
+ ]
+}

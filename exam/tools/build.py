@@ -4,9 +4,11 @@ import json,re,sys,pathlib
 R=pathlib.Path(__file__).resolve().parent.parent
 C=[('opv','Очистка природных вод','ОПВ',['opv1','opv2'],46),
    ('osv','Очистка сточных вод','ОСВ',['osv1','osv2'],50),
-   ('k1','Эксплуатация, коллоквиум 1','К1',['k1'],31),
-   ('k2','Эксплуатация, коллоквиум 2','К2',['k2'],17),
+   ('evv','Эксплуатация систем ВиВ','ЭВВ',['k1','k2'],48),
    ('rvv','Региональные вопросы водоотведения','РВВ',['rvv1','rvv2'],36)]
+# в объединённом курсе номер вопроса: коллоквиум.номер
+PRE={'k1':'1.','k2':'2.'}
+PIC=set(re.findall(r'^    (\w+):',(R/'js/pictos.js').read_text(),re.M))
 S=json.loads((R/'content/sources.json').read_text())
 PH=json.loads((R/'content/photos.json').read_text());used=set()
 err=[];out=[];figs=set();sims=set();nex=0
@@ -19,12 +21,18 @@ for cid,title,short,files,need in C:
             l=l.strip();w=f'{f}:{ln}'
             if not l: continue
             if l.startswith('@@'):
-                t,i=[x.strip() for x in l[2:].split('|')];units.append(dict(t=t,i=i,q=[]));continue
+                t,i=[x.strip() for x in l[2:].split('|')];units.append(dict(t=t,i=i,q=[]))
+                if i not in PIC: err.append(f'{w} нет значка {i}')
+                continue
             if l.startswith('##'):
                 n,t=[x.strip() for x in l[2:].split('|',1)]
-                cur=dict(n=n,t=t,th=[],f=[],g=[],s=[],z=[],x=[]);qs.append(cur);units[-1]['q'].append(n);continue
+                n=PRE.get(f,'')+n;cur=dict(n=n,t=t,th=[],f=[],g=[],s=[],z=[],x=[]);qs.append(cur);units[-1]['q'].append(n);continue
             if l.startswith('- '): cur['th'].append(l[2:]);continue
-            k,b=l[0],l[2:].strip()
+            k,b=l[0],l[1:].strip()
+            if k in 'QTONPC':
+                m=re.match(r'([\dFG]+(?:,[\dFG]+)*) (.*)',b)
+                if not m: err.append(f'{w} нет пункта плана');continue
+                h,b=m[1].split(','),m[2]
             if k=='F': cur['f'].append([x.strip() for x in b.split('>')])
             elif k=='G': cur['g'].append(b);figs.add(b)
             elif k=='Z': cur['z'].append(b);sims.add(b)
@@ -36,8 +44,15 @@ for cid,title,short,files,need in C:
                     a=x.strip().split(' ',1)
                     if a[0] not in S: err.append(f'{w} нет источника {a[0]}')
                     cur['s'].append(a)
-            elif k in 'QTONP':
+            elif k in 'QTONPC':
                 m,e=parts(b);p=[x.strip() for x in m.split('|')];x=dict(k=k,q=p[0],e=e)
+                if k=='C':
+                    i=int(h[0])-1;th=cur['th'][i] if i<len(cur['th']) else ''
+                    if th.count(p[0])!=1: err.append(f'{w} нет в пункте плана: {p[0]}');continue
+                    a,z=th.split(p[0]);x.update(k='Q',q='Что пропущено?',c=[a,z]);p=[p[0]]+p;k='Q'
+                x['h']=[int(y)-1 for y in h if y.isdigit()]
+                if 'F' in h: x['f']=1
+                if 'G' in h: x['f']=1
                 if k=='Q':
                     x['o']=p[1:]
                     if len(p)!=5 or len(set(p[1:]))!=4: err.append(f'{w} вариантов {len(p)-1}')
@@ -55,6 +70,12 @@ for cid,title,short,files,need in C:
     for q in qs:
         if not 4<=len(q['th'])<=8: err.append(f'{cid} {q["n"]} тезисов {len(q["th"])}')
         if len(q['x'])+len(q['z'])<2: err.append(f'{cid} {q["n"]} заданий мало')
+        cov={i for x in q['x'] for i in x['h']}
+        for i in range(len(q['th'])):
+            if i not in cov: err.append(f'{cid} {q["n"]} пункт {i+1} плана не проверяется')
+        if cov-set(range(len(q['th']))): err.append(f'{cid} {q["n"]} задание вне плана')
+        if len(q['x'])>12: err.append(f'{cid} {q["n"]} заданий больше 12')
+        if len({(x['q'],str(x.get('c')),str(x.get('o'))) for x in q['x']})!=len(q['x']): err.append(f'{cid} {q["n"]} повтор задания')
         if not q['s']: err.append(f'{cid} {q["n"]} нет источника')
     if len(qs)!=need or len({q['n'] for q in qs})!=need: err.append(f'{cid}: {len(qs)} вместо {need}')
     out.append(dict(id=cid,t=title,s=short,u=units,q=qs))

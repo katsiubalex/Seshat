@@ -12,14 +12,21 @@
   const parse = s => { try { return s ? JSON.parse(s) : null; } catch (e) { return null; } };
   const getLocal = k => { try { return parse(ls ? ls.getItem(PRE + k) : mem[k]); } catch (e) { return null; } };
   const getCloud = ks => new Promise(r => { if (!cloud) return r({}); const t = setTimeout(() => r({}), 2500); try { cloud.getItems(ks.map(k => PRE + k), (e, v) => { clearTimeout(t); r(e ? {} : v || {}); }); } catch (e) { clearTimeout(t); r({}); } });
-  const IV = [0, 1, 3, 7, 14, 30];
+  const VER = 2, IV = [0, 1, 3, 7, 14, 30];
   const Store = {
     tg, inTg, day, get s() { return st; },
     async load(ids) {
-      const ks = ['meta', ...ids.map(i => 'p_' + i)], cv = await getCloud(ks);
+      const old = ['k1', 'k2'], ks = ['meta', ...ids.map(i => 'p_' + i), ...old.map(i => 'p_' + i)], cv = await getCloud(ks);
       const pick = k => { const a = getLocal(k), b = parse(cv[PRE + k]); return a && b ? ((b.ts || 0) > (a.ts || 0) ? b : a) : a || b; };
       Object.assign(st.meta, pick('meta') || {});
       ids.forEach(i => { st.p[i] = pick('p_' + i) || { ts: 0, q: {} }; });
+      /* коллоквиумы 1 и 2 стали одним курсом evv: прогресс переносится, старые записи не удаляются */
+      if (st.p.evv && !st.p.evv.ts) old.forEach((k, i) => { const o = pick('p_' + k); if (!o) return; Object.entries(o.q).forEach(([n, r]) => { st.p.evv.q[`${i + 1}.${n}`] = r; }); st.p.evv.ts = Math.max(st.p.evv.ts, o.ts || 1); });
+      if (old.includes(st.meta.c)) st.meta.c = 'evv';
+      const ex = old.map(k => st.meta.ex[k]).filter(Boolean).sort();
+      if (ex.length) { st.meta.ex.evv = st.meta.ex.evv || ex.find(d => day(new Date(d + 'T12:00')) >= day()) || ex.pop(); old.forEach(k => delete st.meta.ex[k]); }
+      /* состав заданий изменился: старые отметки ошибок указывали бы на другие задания */
+      ids.forEach(i => { const p = st.p[i]; if (p.v !== VER) { Object.values(p.q).forEach(r => { r[3] = 0; }); p.v = VER; } });
       if (st.meta.last < day() - 1) st.meta.streak = 0;
       if (st.meta.last !== day()) st.meta.today = 0;
     },
@@ -37,7 +44,7 @@
     },
     tick() { const d = day(), m = st.meta; if (m.last !== d) { m.streak = m.last === d - 1 ? m.streak + 1 : 1; m.last = d; m.today = 0; } m.today++; this.saveMeta(); },
     due(c) { const d = day(); return Object.entries(st.p[c].q).filter(([, r]) => r[2] <= d).map(([n]) => n); },
-    reset(c) { st.p[c] = { ts: Date.now(), q: {} }; put('p_' + c, st.p[c]); }
+    reset(c) { st.p[c] = { ts: Date.now(), v: VER, q: {} }; put('p_' + c, st.p[c]); }
   };
   root.Store = Store;
 })(window);

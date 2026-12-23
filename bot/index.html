@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru" data-theme="light" class="kind-supply">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Сешат: экзамен. Бот для подготовки по водоснабжению и водоотведению</title>
+<meta name="description" content="295 экзаменационных вопросов в Telegram: план ответа, схема и короткий урок к каждому. Шесть курсов по водоснабжению и водоотведению.">
+<meta name="theme-color" content="#EFEFEC">
+<link rel="canonical" href="https://katsiubalex.github.io/Seshat/bot/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://katsiubalex.github.io/Seshat/bot/">
+<meta property="og:title" content="Сешат: экзамен">
+<meta property="og:description" content="295 экзаменационных вопросов по водоснабжению и водоотведению в Telegram: план ответа, схема и короткий урок к каждому.">
+<meta property="og:image" content="https://katsiubalex.github.io/Seshat/bot/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../exam/assets/seshat-icon.svg?v=0.66.0" type="image/svg+xml">
+<link rel="stylesheet" href="../exam/css/app.css?v=0.66.0">
+<link rel="stylesheet" href="./landing.css?v=0.66.0">
+</head>
+<body>
+<header class="wrap hd">
+  <img src="../exam/assets/seshat-icon.svg?v=0.66.0" alt="" width="36" height="36"><b>Сешат: экзамен</b>
+  <button class="ib" id="theme" aria-label="Тёмная тема"></button>
+</header>
+<main>
+  <section class="wrap intro">
+    <div class="stack">
+      <h1>Экзамены по водоснабжению и водоотведению в Telegram</h1>
+      <p class="lead">295 вопросов из шести курсов. К&nbsp;каждому есть план ответа, схема и короткий урок с заданиями.</p>
+      <a class="btn" href="https://t.me/seshat_exam_bot" target="_blank" rel="noopener">Открыть бота</a>
+      <p class="sm mut">Нажмите в чате «Старт», чтобы бот смог присылать новости о своём развитии. Приложение открывается кнопкой внизу чата.</p>
+    </div>
+    <figure class="qr"><img src="./qr.svg?v=0.66.0" alt="QR-код со ссылкой на бота @seshat_exam_bot" width="176" height="176"><figcaption class="sm mut">@seshat_exam_bot</figcaption></figure>
+  </section>
+  <section class="wrap" aria-labelledby="h-topics">
+    <h2 id="h-topics">Выберите тему</h2>
+    <div class="pick">
+      <div class="topics" id="tabs" role="radiogroup" aria-labelledby="h-topics"></div>
+      <div class="card demo" id="demo"></div>
+    </div>
+    <noscript><p>Для выбора темы нужен JavaScript. Бот открывается и без него.</p></noscript>
+  </section>
+  <section class="wrap how" aria-label="Как устроена подготовка">
+    <div><h3>Урок</h3><p>Несколько коротких заданий по одному вопросу и план ответа.</p></div>
+    <div><h3>Повторение</h3><p>Пройденные вопросы возвращаются, пока не запомнятся.</p></div>
+    <div><h3>Экзамен</h3><p>Билет или случайные вопросы: отвечаете сами и сверяетесь с планом. Есть и тест.</p></div>
+  </section>
+</main>
+<footer class="wrap pfoot sm mut">
+  <p>Материалы учебные, проект в разработке. Сверяйте ответы с конспектом своего преподавателя.</p>
+  <nav aria-label="Ссылки"><a href="https://t.me/katsiubalex_DM" target="_blank" rel="noopener">Обратная связь</a><a href="https://t.me/seshat_platform" target="_blank" rel="noopener">Канал проекта</a><a href="../index.html">Платформа Сешат</a></nav>
+</footer>
+<script src="./topics.js?v=0.66.0"></script>
+<script src="./landing.js?v=0.66.0"></script>
+</body>
+</html>

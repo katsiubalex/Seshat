@@ -141,3 +141,15 @@ input[type=range]{width:100%;height:36px;accent-color:var(--k);margin:0;touch-ac
 .gapc p{line-height:1.6}
 .gap{display:inline-block;min-width:88px;border-bottom:2px solid var(--ac)}
 .gap.on{display:inline;border-bottom-color:var(--ok);font-weight:600}
+/* дата экзамена */
+.exd{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:8px 14px;border-radius:var(--r);background:var(--acs)}
+.exd svg{flex:none;width:20px;height:20px;color:var(--k)}
+.dv{flex:none;text-align:right;color:var(--k);font-weight:500}.dv.mut{color:var(--mut);font-weight:400}
+a.li{color:inherit;text-decoration:none}
+.cn{display:flex;align-items:center;justify-content:space-between}.cn .ib{margin:0}.cn b{font-size:var(--fs3);font-weight:600}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;justify-items:center;text-align:center}
+.cd{width:100%;max-width:48px;height:44px;border-radius:var(--r);text-align:center}
+.cd:hover:not([disabled]){background:var(--acs)}.cd[disabled]{color:var(--mut);opacity:.45;cursor:default}
+.cd[aria-current]{box-shadow:inset 0 0 0 1.5px var(--line)}.cd[aria-pressed=true],.cd[aria-pressed=true]:hover{background:var(--ac);color:var(--aci);font-weight:700}
+.cp{min-height:46px;display:grid;align-content:center}.cb{display:flex;gap:10px}
+.cal{min-height:0}.cal .cg{min-height:318px;align-content:start}

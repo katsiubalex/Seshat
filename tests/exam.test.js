@@ -122,7 +122,7 @@ test('пиктограмма платформы есть у каждого мо�
 
 test('прогресс двух коллоквиумов переходит в общий курс', async () => {
   const mem = {
-    sx_meta: JSON.stringify({ ts: 1, c: 'k2', last: 0, streak: 0, ex: { k2: '2027-01-10' } }),
+    sx_meta: JSON.stringify({ ts: 1, c: 'k2', last: 0, streak: 0, ex: { k2: '2027-01-10', opv: '0202-01-10', osv: '0002-12-01' } }),
     sx_p_k1: JSON.stringify({ ts: 1, q: { 14: [1, 2, 9, 3] } }), sx_p_k2: JSON.stringify({ ts: 2, q: { 5: [1, 0, 9, 1] } })
   };
   const w = { localStorage: { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = v; }, removeItem: k => { delete mem[k]; } } };
@@ -150,4 +150,29 @@ test('у каждой расчётной задачи есть разбор, в�
     assert.ok(Math.abs(last - x.a) > 1e-9, id + ': ответ примера совпал с ответом задачи');
   }
   assert.equal(n, 96);
+});
+
+test('календарь даты экзамена: сетка с понедельника, високосный год, переход через год', () => {
+  const b = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', 'dates.js'), 'utf8'), b);
+  const X = b.window.Dates, g = X.grid(2027, 0);
+  assert.equal(g.indexOf('2027-01-01'), 4);           // 1 января 2027 — пятница
+  assert.equal(g.filter(Boolean).length, 31);
+  assert.equal(X.grid(2028, 1).filter(Boolean).length, 29);
+  assert.equal(X.grid(2027, 1)[0], '2027-02-01');     // понедельник, пустых мест нет
+  assert.equal(X.grid(2027, 7).indexOf('2027-08-01'), 6);
+  assert.equal(X.shift('2026-12-28', 7), '2027-01-04');
+  assert.equal(X.text('2027-01-15') + ', ' + X.wday('2027-01-15'), '15 января 2027, пятница');
+  assert.equal(X.month(2027, 0), 'Январь 2027');
+});
+
+test('страница бота: темы совпадают с курсами, файлы на месте, ссылки ведут на бота', () => {
+  const bot = path.join(__dirname, '..', 'bot'), html = fs.readFileSync(path.join(bot, 'index.html'), 'utf8'), { version } = require('../package.json');
+  require('node:child_process').execFileSync(process.execPath, [path.join(dir, 'tools', 'landing.js'), '--check']);
+  const refs = [...html.matchAll(/(?:href|src)="(\.\.?\/[^"]+)"/g)].map(m => m[1]);
+  assert.ok(refs.length >= 7);
+  for (const r of refs) { assert.ok(fs.existsSync(path.join(bot, r.split('?')[0])), r); if (!r.endsWith('.html')) assert.ok(r.endsWith('?v=' + version), r); }
+  assert.ok(fs.existsSync(path.join(bot, 'og.png')));
+  assert.ok(html.includes(`${D.courses.reduce((n, c) => n + c.q.length, 0)} вопросов`));
+  const app = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8');
+  for (const s of [html, app]) for (const u of ['https://t.me/seshat_exam_bot', 'https://t.me/katsiubalex_DM']) assert.ok(s.includes(u), u);
 });

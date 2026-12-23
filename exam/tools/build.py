@@ -14,9 +14,9 @@ KIND={'evv':'supply','rvv':'waste'}
 MJ=(R.parent/'js/modules.js').read_text()
 def look(cid):
     if cid not in MOD: return dict(k=KIND[cid])
-    m=MOD[cid];g=re.search(rf"^    {m}: '(.+?)',?$",MJ,re.M);k=re.search(rf"id: '{m}'.*?kind: '(\w+)'",MJ)
+    m=MOD[cid];g=re.search(rf"^    {m}: \['(.+?)', '(.+?)'\],?$",MJ,re.M);k=re.search(rf"id: '{m}'.*?kind: '(\w+)'",MJ)
     if not g or not k: sys.exit(f'{cid}: в js/modules.js нет модуля {m}')
-    return dict(m=m,k=k[1],g=g[1])
+    return dict(m=m,k=k[1],g=[g[1],g[2]])
 # в объединённом курсе номер вопроса: коллоквиум.номер
 PRE={'k1':'1.','k2':'2.'}
 PIC=set(re.findall(r'^    (\w+):',(R/'js/pictos.js').read_text(),re.M))

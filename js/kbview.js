@@ -108,7 +108,7 @@ function kbResults() {
     if (!KB_MOD) {
       box.innerHTML = `<section class="kb-group"><h2>Общие разделы</h2><div class="kb-grid">${UNIVERSAL.map(id => kbCard(SEC[id])).join('')}</div></section>
         ${['water', 'base', 'related'].map(g => { const ms = KB_MODS.filter(m => m.group === g); return `<section class="kb-group kb-cluster"><h2>${esc(SeshatModules.GROUPS[g])}</h2>${g === 'water' ? '<p class="sub">Базы знаний модулей кластера по пути воды. В каждой — учебники и нормативные документы модуля; общие для всего кластера документы отмечены белым.</p>' : ''}<div class="kb-grid kb-mods">${ms.map(m =>
-          `<a class="kb-card kb-mod kind-${m.kind}" href="${ROOT + m.path}#kb">${SeshatModules.glyph(m.id, 26)}<b>${esc(m.n)}</b><span>${esc(m.d)}</span><small>${kbCount(m.id)} ${m.id === 'tlazolteotl' ? 'статей, учебников и документов' : m.group === 'base' ? 'статей и учебников' : 'учебников и документов'}</small></a>`).join('')}</div></section>`; }).join('')}`;
+          `<a class="kb-card kb-mod kind-${m.kind}" href="${ROOT + m.path}#kb">${SeshatModules.glyph(m.id, 36)}<b>${esc(m.n)}</b><span>${esc(m.d)}</span><small>${kbCount(m.id)} ${m.id === 'tlazolteotl' ? 'статей, учебников и документов' : m.group === 'base' ? 'статей и учебников' : 'учебников и документов'}</small></a>`).join('')}</div></section>`; }).join('')}`;
       return;
     }
     const mine = `<section class="kb-group"><h2>Разделы модуля</h2><div class="kb-grid">${own.map(id => kbCard(secOf(id))).join('')}</div></section>`;
@@ -173,7 +173,7 @@ function kbSection(id) {
     body = (booksOf(PAGE).length ? '' : '<div class="empty">Учебники модуля ещё подбираются.</div>') + booksOf(PAGE).map(b => `<section class="panel kb-group"><h2>${esc(b.d)}</h2>${bookList(b.list)}</section>`).join('')
       + `<p class="hint">Учебники по гидравлике, математике, химии воды и другим общим дисциплинам — в разделе <a href="${ROOT}#kb-fund">«Фундаментальные дисциплины»</a> базы знаний Сешат. Ссылки ведут в магазины, к издателям, в электронные библиотеки (по подписке) или к открытому тексту; классические книги, которые больше не издаются, — к букинистам.</p>`;
   } else if (id === 'books') { // на главной: учебники собраны по модулям
-    body = `<p class="sub">Учебники теперь лежат в базах знаний модулей — у каждого своя дисциплина.</p><div class="kb-grid kb-mods">${KB_MODS.map(m => `<a class="kb-card kb-mod kind-${m.kind}" href="${ROOT + m.path}#kb-books">${SeshatModules.glyph(m.id, 26)}<b>${esc(m.n)}</b><span>${booksOf(m.id).map(b => esc(b.d)).join(' · ')}</span><small>${nBooks(m.id)} учебников</small></a>`).join('')}</div>`;
+    body = `<p class="sub">Учебники теперь лежат в базах знаний модулей — у каждого своя дисциплина.</p><div class="kb-grid kb-mods">${KB_MODS.map(m => `<a class="kb-card kb-mod kind-${m.kind}" href="${ROOT + m.path}#kb-books">${SeshatModules.glyph(m.id, 36)}<b>${esc(m.n)}</b><span>${booksOf(m.id).map(b => esc(b.d)).join(' · ')}</span><small>${nBooks(m.id)} учебников</small></a>`).join('')}</div>`;
   } else if (id === 'docs' && KB_MOD) {
     body = `${DOC_LEGEND}<input id="docs-search" type="search" class="lib-search kb-search" placeholder="Найти: «НДТ», «ЗСО», «гидротехнические», «1430»…" aria-label="Поиск по документам модуля" value="${esc(kbUI.dq || '')}">
       <div id="docs-list">${docsListHTML(PAGE, kbUI.dq)}</div>

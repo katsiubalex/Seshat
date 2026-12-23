@@ -38,3 +38,14 @@ test('контрольные расчёты моделей (вручную)', ()
   near('ham', [1000, 1.5], 1.5);      // 1000·1000·1,5 Па
   near('rain', [20, 0.5, 2], 200);    // 10·20·0,5·2
 });
+
+test('у каждой фотографии есть файл, подпись, автор, лицензия и страница на Викискладе', () => {
+  const used = D.courses.flatMap(c => c.q.flatMap(q => q.p || []));
+  assert.deepEqual([...new Set(used)].sort().join(), Object.keys(D.ph).sort().join());
+  for (const [id, p] of Object.entries(D.ph)) {
+    assert.ok(p.t && p.a && p.l && p.w && p.h, id);
+    assert.match(p.p, /^https:\/\/commons\.wikimedia\.org\//, id);
+    assert.ok(!/NC|ND/.test(p.l), id);
+    assert.ok(fs.existsSync(path.join(dir, 'img', id + '.webp')), id);
+  }
+});

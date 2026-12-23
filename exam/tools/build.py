@@ -8,6 +8,7 @@ C=[('opv','Очистка природных вод','ОПВ',['opv1','opv2'],46
    ('k2','Эксплуатация, коллоквиум 2','К2',['k2'],17),
    ('rvv','Региональные вопросы водоотведения','РВВ',['rvv1','rvv2'],36)]
 S=json.loads((R/'content/sources.json').read_text())
+PH=json.loads((R/'content/photos.json').read_text());used=set()
 err=[];out=[];figs=set();sims=set();nex=0
 def parts(s):
     a=s.split('>>',1);return a[0].strip(),(a[1].strip() if len(a)>1 else '')
@@ -27,6 +28,9 @@ for cid,title,short,files,need in C:
             if k=='F': cur['f'].append([x.strip() for x in b.split('>')])
             elif k=='G': cur['g'].append(b);figs.add(b)
             elif k=='Z': cur['z'].append(b);sims.add(b)
+            elif k=='I':
+                cur.setdefault('p',[]).append(b);used.add(b)
+                if b not in PH or not (R/f'img/{b}.webp').exists(): err.append(f'{w} нет фото {b}')
             elif k=='S':
                 for x in b.split(';'):
                     a=x.strip().split(' ',1)
@@ -54,7 +58,11 @@ for cid,title,short,files,need in C:
         if not q['s']: err.append(f'{cid} {q["n"]} нет источника')
     if len(qs)!=need or len({q['n'] for q in qs})!=need: err.append(f'{cid}: {len(qs)} вместо {need}')
     out.append(dict(id=cid,t=title,s=short,u=units,q=qs))
+for k,p in PH.items():
+    if k not in used: err.append(f'фото {k} не используется')
+    if not all(p.get(x) for x in ('t','a','l','p','w','h')): err.append(f'фото {k}: нет подписи, автора или лицензии')
+print('без изображения',[c['id']+' '+q['n'] for c in out for q in c['q'] if not (q['g'] or q.get('p'))])
 print('вопросов',sum(len(c['q']) for c in out),'заданий',nex,'рисунки',sorted(figs),'симуляции',sorted(sims))
 for e in err: print('!',e)
-(R/'js/data.js').write_text('/* Создано tools/build.py, не править вручную */\nwindow.SESHAT_EXAM='+json.dumps(dict(courses=out,src=S),ensure_ascii=False,separators=(',',':'))+';\n')
+(R/'js/data.js').write_text('/* Создано tools/build.py, не править вручную */\nwindow.SESHAT_EXAM='+json.dumps(dict(courses=out,src=S,ph=PH),ensure_ascii=False,separators=(',',':'))+';\n')
 sys.exit(bool(err))

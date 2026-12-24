@@ -353,5 +353,9 @@
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'num') { const b = bot.querySelector('[data-a=check]'); if (b && !b.disabled) check(); } });
   if (Store.inTg) { tg.ready(); tg.expand(); tg.onEvent('themeChanged', theme); tg.BackButton.onClick(back); }
   matchMedia('(prefers-color-scheme:dark)').addEventListener('change', theme);
-  theme(); Store.load(C.map(c => c.id)).then(() => { theme(); render(); });
+  theme(); Store.load(C.map(c => c.id)).then(() => {
+    /* кнопка бота открывает приложение сразу на нужном курсе: ?c=osv */
+    const c = new URLSearchParams(location.search).get('c'); if (C.some(x => x.id === c) && ts().c !== c) { ts().c = c; Store.saveMeta(); }
+    theme(); render();
+  });
 })();

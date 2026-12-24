@@ -1,28 +1,33 @@
 // Ответ бота на «Старт» (bot/server/worker.mjs): запросы к Telegram подменены.
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const { pathToFileURL } = require('node:url');
 const load = () => import(pathToFileURL(path.join(__dirname, '..', 'bot', 'server', 'worker.mjs')).href);
 
-async function run(message, { subs, key, photoOk = true } = {}) {
+async function run(update, { subs, key, photoOk = true } = {}) {
   const w = await load(), calls = [], real = globalThis.fetch, env = { BOT_TOKEN: 't', SUBS: subs };
   globalThis.fetch = async (u, o) => { const m = u.split('/').pop(); calls.push([m, JSON.parse(o.body)]); return Response.json({ ok: m !== 'sendPhoto' || photoOk }); };
   try {
-    const r = await w.default.fetch(new Request('https://w.test/hook', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': key ?? await w.sign('t') }, body: JSON.stringify({ message }) }), env);
+    const r = await w.default.fetch(new Request('https://w.test/hook', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': key ?? await w.sign('t') }, body: JSON.stringify(update.data ? { callback_query: update } : { message: update }) }), env);
     return { status: r.status, calls };
   } finally { globalThis.fetch = real; }
 }
-const msg = (text, type = 'private') => ({ text, chat: { id: 7, type }, from: { first_name: '<Аня>' } });
+const msg = (text, type = 'private') => ({ text, chat: { id: 7, type }, from: { first_name: 'Аня' } });
 
-test('на /start бот присылает картинку, имя без разметки и кнопку приложения', async () => {
-  const { calls } = await run(msg('/start post'));
-  assert.equal(calls.length, 1);
-  const [m, b] = calls[0];
-  assert.equal(m, 'sendPhoto');
-  assert.ok(require('node:fs').existsSync(path.join(__dirname, '..', b.photo.split('/Seshat/')[1])), b.photo);
-  assert.ok(b.caption.includes('Привет, &lt;Аня&gt;!') && !b.caption.includes('/stop') && b.caption.length < 1024);
-  assert.ok(b.reply_markup.inline_keyboard[0][0].web_app.url.endsWith('/exam/'));
+const store = () => { const s = new Map(); return { s, get: async k => s.get(k) ?? null, put: async (k, v) => { s.set(k, v); } }; };
+
+test('на /start бот присылает картинку и кнопку каждого курса приложения', async () => {
+  const { calls } = await run(msg('/start post')), [m, b] = calls[0], root = path.join(__dirname, '..');
+  assert.equal(calls.length, 1); assert.equal(m, 'sendPhoto');
+  assert.ok(fs.existsSync(path.join(root, b.photo.split('/Seshat/')[1])), b.photo);
+  assert.ok(b.caption.length < 1024 && !b.caption.includes('/stop') && !b.caption.includes('напишу'));
+  const box = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(root, 'exam', 'js', 'data.js'), 'utf8'), box);
+  const C = box.window.SESHAT_EXAM.courses, ids = b.reply_markup.inline_keyboard.flat().map(x => new URL(x.web_app.url).searchParams.get('c'));
+  assert.equal(ids.join(), C.map(c => c.id).join());
+  assert.ok(b.caption.includes(C.reduce((n, c) => n + c.q.length, 0) + ' вопросов'));
 });
 
 test('если картинка не отправилась, приходит текст', async () => {
@@ -35,9 +40,16 @@ test('чужой запрос отклоняется, в группах бот �
   assert.equal((await run(msg('/start', 'supergroup'))).calls.length, 0);
 });
 
-test('подписка хранит только номер чата, /stop его удаляет', async () => {
-  const s = new Map(), subs = { put: async (k, v) => { s.set(k, v); }, delete: async k => { s.delete(k); } };
-  const { calls } = await run(msg('/start'), { subs });
-  assert.ok(calls[0][1].caption.includes('/stop')); assert.deepEqual([...s], [['7', '1']]);
-  await run(msg('/stop'), { subs }); assert.equal(s.size, 0);
+test('новости: включаются на «Старт», отключаются в настройках, повторный «Старт» их не включает', async () => {
+  const subs = store(), press = data => run({ id: 'q', data, message: { message_id: 3, chat: { id: 7 } } }, { subs });
+  assert.ok((await run(msg('/start'), { subs })).calls[0][1].caption.includes('напишу сюда'));
+  assert.deepEqual([...subs.s], [['7', '1']]);
+  const b = (await run(msg('/settings'), { subs })).calls[0][1];
+  assert.match(b.text, /включены/); assert.equal(b.reply_markup.inline_keyboard[0][0].callback_data, 'news:0');
+  const r = await press('news:0');
+  assert.deepEqual(r.calls.map(c => c[0]), ['answerCallbackQuery', 'editMessageText']); assert.match(r.calls[1][1].text, /отключены/);
+  await run(msg('/start'), { subs }); assert.equal(subs.s.get('7'), '0');
+  await press('news:1'); assert.equal(subs.s.get('7'), '1');
+  await press('news:x'); assert.equal(subs.s.get('7'), '1');
+  await run(msg('/stop'), { subs }); assert.equal(subs.s.get('7'), '0');
 });

@@ -311,3 +311,13 @@ test('исправленная ошибка не возвращает вопро
   S.result('osp', '3', true, 0, true); assert.equal(S.rec('osp', '3')[2], d + 1);   // исправлено в повторении: интервал заново
   S.done('osp', '4', 2); assert.equal(S.due('osp').join(), '4');
 });
+
+test('порядок, который целиком виден на схеме, не повторяется отдельным списком', () => {
+  const w = s => (s.toLowerCase().replace(/ё/g, 'е').match(/[а-яa-z0-9]{4,}/g) || []).map(x => x.slice(0, 5));
+  for (const c of D.courses) for (const q of c.q) for (const f of q.f) {
+    if (q.fd) continue;
+    const seen = new Set(q.g.flatMap(g => w(Figures.F[g].l.map(x => x[0]).join(' '))));
+    assert.ok(f.some(x => w(x).some(y => !seen.has(y))), `${c.id} ${q.n}: список повторяет схему, нужна пометка F=`);
+  }
+  assert.ok(D.courses.find(c => c.id === 'osp').q.find(q => q.n === '3').fd);
+});

@@ -76,7 +76,10 @@ for cid,title,short,files,need in C:
                 r=[x.strip() for x in b.split('|')]
                 if len(r)!=4 or not all(r) or not cur['x'] or cur['x'][-1]['k']!='N': err.append(f'{w} разбор: формула | обозначения | условие | решение, сразу после N');continue
                 cur['x'][-1]['r']=[r[0],[y.strip() for y in r[1].split(';')],r[2],[y.strip() for y in r[3].split(';')]]
-            elif k=='F': cur['f'].append([x.strip() for x in b.split('>')])
+            elif k=='F':
+                # «F=»: весь порядок уже виден на схеме вопроса, отдельным списком он не показывается
+                if b[:1]=='=': cur['fd']=1;b=b[1:]
+                cur['f'].append([x.strip() for x in b.split('>')])
             elif k=='G': 
                 cur['g'].append(b);figs.add(b)
                 if b not in FIG: err.append(f'{w} нет схемы {b}')

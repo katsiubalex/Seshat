@@ -1,0 +1,13 @@
+/* Обзор вёрстки: все экраны приложения на одной странице */
+body.all{max-width:none;margin:0;padding:0 20px 40px}
+.all #ctl{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:0 -20px 20px;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end}
+.all #ctl label{display:grid;gap:4px;font-size:13px;color:var(--mut);min-width:0}
+.all #ctl select{font:inherit;font-size:16px;color:var(--ink);background:var(--sf);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px;max-width:min(420px,calc(100vw - 40px))}
+.all #ctl label.ck{display:flex;align-items:center;gap:8px;min-height:44px;font-size:16px;color:var(--ink)}
+/* первый экран длиннее остальных, поэтому занимает свой столбец целиком */
+.all #out{display:grid;grid-template-columns:repeat(auto-fill,min(var(--w,360px),100%));gap:0 20px;align-items:start;max-width:none;padding:0}
+.all #out:not(.pics) figure:first-child{grid-row:1/span 40}
+.all figure{margin:0 0 28px;min-width:0}
+.all figcaption{font-size:14px;margin-bottom:8px;display:flex;justify-content:space-between;gap:12px}
+.all figcaption>:last-child{flex:none;white-space:nowrap}
+.all iframe{display:block;border:1px solid var(--line);background:var(--bg);height:700px;max-width:100%}

@@ -4,7 +4,9 @@
   const inTg = !!(tg && tg.initData);
   const cloud = inTg && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9') ? tg.CloudStorage : null;
   const PRE = 'sx_', mem = {};
-  let ls = null; try { ls = root['local' + 'Storage']; ls.setItem(PRE + 't', '1'); ls.removeItem(PRE + 't'); } catch (e) { ls = null; }
+  /* обзор вёрстки all.html: прогресс не читается и не записывается */
+  const demo = !inTg && /[?&]demo=/.test((root.location || {}).search || '');
+  let ls = null; if (!demo) try { ls = root['local' + 'Storage']; ls.setItem(PRE + 't', '1'); ls.removeItem(PRE + 't'); } catch (e) { ls = null; }
   const day = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5);
   const blank = () => ({ meta: { ts: 0, c: 'opv', streak: 0, last: 0, today: 0, theme: 'auto', ex: {} }, p: {}, go: { ts: 0, l: [] } });
   let st = blank();
@@ -14,7 +16,7 @@
   const getCloud = ks => new Promise(r => { if (!cloud) return r({}); const t = setTimeout(() => r({}), 2500); try { cloud.getItems(ks.map(k => PRE + k), (e, v) => { clearTimeout(t); r(e ? {} : v || {}); }); } catch (e) { clearTimeout(t); r({}); } });
   const VER = 2, IV = [0, 1, 3, 7, 14, 30];
   const Store = {
-    tg, inTg, day, get s() { return st; },
+    tg, inTg, demo, day, get s() { return st; },
     async load(ids) {
       const old = ['k1', 'k2'], ks = ['meta', 'go', ...ids.map(i => 'p_' + i), ...old.map(i => 'p_' + i)], cv = await getCloud(ks);
       const pick = k => { const a = getLocal(k), b = parse(cv[PRE + k]); return a && b ? ((b.ts || 0) > (a.ts || 0) ? b : a) : a || b; };

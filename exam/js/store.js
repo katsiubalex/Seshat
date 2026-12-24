@@ -6,7 +6,7 @@
   const PRE = 'sx_', mem = {};
   let ls = null; try { ls = root['local' + 'Storage']; ls.setItem(PRE + 't', '1'); ls.removeItem(PRE + 't'); } catch (e) { ls = null; }
   const day = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5);
-  const blank = () => ({ meta: { ts: 0, c: 'opv', streak: 0, last: 0, today: 0, theme: 'auto', ex: {} }, p: {} });
+  const blank = () => ({ meta: { ts: 0, c: 'opv', streak: 0, last: 0, today: 0, theme: 'auto', ex: {} }, p: {}, go: { ts: 0, l: [] } });
   let st = blank();
   const put = (k, v) => { const s = JSON.stringify(v); mem[k] = s; try { ls && ls.setItem(PRE + k, s); } catch (e) { } if (cloud) try { cloud.setItem(PRE + k, s, () => { }); } catch (e) { } };
   const parse = s => { try { return s ? JSON.parse(s) : null; } catch (e) { return null; } };
@@ -16,9 +16,10 @@
   const Store = {
     tg, inTg, day, get s() { return st; },
     async load(ids) {
-      const old = ['k1', 'k2'], ks = ['meta', ...ids.map(i => 'p_' + i), ...old.map(i => 'p_' + i)], cv = await getCloud(ks);
+      const old = ['k1', 'k2'], ks = ['meta', 'go', ...ids.map(i => 'p_' + i), ...old.map(i => 'p_' + i)], cv = await getCloud(ks);
       const pick = k => { const a = getLocal(k), b = parse(cv[PRE + k]); return a && b ? ((b.ts || 0) > (a.ts || 0) ? b : a) : a || b; };
       Object.assign(st.meta, pick('meta') || {});
+      st.go = pick('go') || st.go;
       ids.forEach(i => { st.p[i] = pick('p_' + i) || { ts: 0, q: {} }; });
       /* коллоквиумы 1 и 2 стали одним курсом evv: прогресс переносится, старые записи не удаляются */
       if (st.p.evv && !st.p.evv.ts) old.forEach((k, i) => { const o = pick('p_' + k); if (!o) return; Object.entries(o.q).forEach(([n, r]) => { st.p.evv.q[`${i + 1}.${n}`] = r; }); st.p.evv.ts = Math.max(st.p.evv.ts, o.ts || 1); });
@@ -33,6 +34,8 @@
       if (st.meta.last !== day()) st.meta.today = 0;
     },
     saveMeta() { st.meta.ts = Date.now(); put('meta', st.meta); },
+    /* начатые уроки, см. lesson.js */
+    saveGo(l) { st.go = { ts: Date.now(), l }; put('go', st.go); },
     /* запись вопроса: [пройден, ступень, день повторения, маска ошибок] */
     rec(c, n) { return st.p[c].q[n] || null; },
     result(c, n, ok, wrong = 0) {
@@ -46,7 +49,7 @@
     },
     tick() { const d = day(), m = st.meta; if (m.last !== d) { m.streak = m.last === d - 1 ? m.streak + 1 : 1; m.last = d; m.today = 0; } m.today++; this.saveMeta(); },
     due(c) { const d = day(); return Object.entries(st.p[c].q).filter(([, r]) => r[2] <= d).map(([n]) => n); },
-    reset(c) { st.p[c] = { ts: Date.now(), v: VER, q: {} }; put('p_' + c, st.p[c]); }
+    reset(c) { st.p[c] = { ts: Date.now(), v: VER, q: {} }; put('p_' + c, st.p[c]); this.saveGo(st.go.l.filter(e => e.c !== c)); }
   };
   root.Store = Store;
 })(window);

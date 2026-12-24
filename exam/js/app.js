@@ -42,7 +42,7 @@
     const y = scrollY; app.innerHTML = html; bot.innerHTML = foot || '';
     const f = bot.firstElementChild; app.style.paddingBottom = f ? f.offsetHeight + 20 + 'px' : '';
     scrollTo(0, keep ? y : 0);
-    if (Store.inTg) try { view ? tg.BackButton.show() : tg.BackButton.hide(); L ? tg.enableClosingConfirmation() : tg.disableClosingConfirmation(); if (tg.isVersionAtLeast('7.7')) L ? tg.disableVerticalSwipes() : tg.enableVerticalSwipes(); } catch (e) { }
+    if (Store.inTg) try { view ? tg.BackButton.show() : tg.BackButton.hide(); L && L.mode !== 'lesson' ? tg.enableClosingConfirmation() : tg.disableClosingConfirmation(); if (tg.isVersionAtLeast('7.7')) L ? tg.disableVerticalSwipes() : tg.enableVerticalSwipes(); } catch (e) { }
   }
   const tabs = () => {
     const n = Store.due(cur().id).length;
@@ -68,11 +68,15 @@
       body += `<section><div class="unit"><span class="ic">${icon(u.i)}</span><div class="g"><h2>${esc(u.t)}</h2><span class="sm mut"><span class="num">${k}</span> из <span class="num">${u.q.length}</span></span></div></div><div class="nodes">` +
         qs.map(q => { const r = Store.rec(c.id, q.n), on = r && r[0], weak = on && r[2] <= day; return `<button class="node ${on ? 'on' : ''} ${weak ? 'weak' : ''} ${q.n === next && !f ? 'next' : ''}" data-a="q" data-v="${q.n}"><span class="dot num">${label(q.n)}</span><span class="tx">${esc(q.t)}</span></button>`; }).join('') + '</div></section>';
     });
+    /* одна кнопка к делу: начатый урок, если его нет, следующий непройденный вопрос */
+    const g = Lesson.last(Store.s.go.l, c.id), go = g && Q(c, g.n) ? g.n : next, on = go && g && go === g.n;
+    const card = go && !f ? `<section class="card stack" style="gap:10px"><p class="sm mut">${on ? `${full(go)}, ${Lesson.step(g)}` : full(go)}</p><h3 class="cl">${esc(Q(c, go).t)}</h3><button class="btn" data-a="nextq" data-v="${go}">${on ? 'Продолжить урок' : dn ? 'Следующий урок' : 'Начать урок'}</button></section>` : '';
     const p = planText(c);
     show(`<header class="top"><img src="./assets/seshat-icon.svg" alt="Сешат"><button class="course" data-a="courses" aria-haspopup="dialog"><b>${esc(c.t)}</b>${IC.down}</button>${ts().streak ? `<span class="streak"><b class="num">${ts().streak}</b><span class="sm mut">${plural(ts().streak, 'день', 'дня', 'дней')}</span></span>` : ''}</header>
       <div class="stack" style="margin-top:14px;gap:8px"><div class="bar" role="progressbar" aria-label="Пройдено" aria-valuenow="${dn}" aria-valuemax="${c.q.length}"><i style="width:${100 * dn / c.q.length}%"></i></div>
       <p class="sm mut">Пройдено ${dn} из ${c.q.length}</p>
       <button class="exd" data-a="date" data-v="${c.id}" aria-haspopup="dialog">${IC.cal}<span>${p || 'Указать дату экзамена'}</span></button>
+      ${card}
       <input class="inp" id="find" type="search" placeholder="Номер или слово из вопроса" aria-label="Поиск вопроса" value="${esc(filter)}"></div>
       <div id="line">${body || '<p class="mut" style="padding:24px 0">Такого вопроса нет в этом курсе.</p>'}</div>`, tabs(), !!f);
   }
@@ -123,16 +127,17 @@
   const thes = (a, k = 0) => `<ol class="th">${a.map((x, i) => `<li><span>${i + 1 + k}</span><span>${esc(x)}</span></li>`).join('')}</ol>`;
   const figure = id => `<div class="figbox">${Figures.svg(id)}<div class="leg">${Figures.F[id].l.map((x, i) => `<button data-a="pin" data-v="${i}"><span class="n">${i + 1}</span><span>${x[0]}</span></button>`).join('')}</div></div>`;
   function vQ() {
-    const c = cur(), q = Q(c, view.n), r = Store.rec(c.id, q.n);
+    const c = cur(), q = Q(c, view.n), r = Store.rec(c.id, q.n), g = Lesson.find(Store.s.go.l, c.id, q.n);
     show(`<div class="stack"><div class="lt"><button class="ib" data-a="back" aria-label="Назад">${IC.back}</button><span class="mut">${full(q.n)}</span></div>
       <h1>${esc(q.t)}</h1>${r && r[0] ? `<p class="sm mut">${r[2] <= Store.day() ? 'Пора повторить' : `Повторение через ${r[2] - Store.day()} ${plural(r[2] - Store.day(), 'день', 'дня', 'дней')}`}</p>` : ''}
+      ${g ? `<p class="sm mut">Урок начат, ${Lesson.step(g)}. <button class="lnk" data-a="anew">Начать заново</button></p>` : ''}
       ${(q.p || []).map(p => photo(p, 1)).join('')}
       <section class="card stack"><h3>План ответа</h3>${thes(q.th)}</section>
       ${q.f.length ? `<section class="card stack"><h3>${['eco', 'osp'].includes(cur().id) ? 'Порядок' : 'Технологическая схема'}</h3>${q.f.map(flow).join('')}</section>` : ''}
       ${q.g.map(g => `<section class="card stack"><h3>${Figures.F[g].t}</h3>${figure(g)}</section>`).join('')}
       ${q.z.map((z, i) => `<section class="card stack sim" data-sim="${z}"></section>`).join('')}
       <section class="card stack" style="gap:8px"><h3>Источники</h3><ul class="src sm">${srcs(q)}</ul></section></div>`,
-      `<div class="foot"><div style="grid-template-columns:1fr 1.4fr"><button class="btn sec" data-a="tell">Пересказ</button><button class="btn" data-a="learn">${r && r[0] ? 'Повторить урок' : 'Начать урок'}</button></div></div>`);
+      `<div class="foot"><div style="grid-template-columns:1fr 1.4fr"><button class="btn sec" data-a="tell">Пересказ</button><button class="btn" data-a="learn">${g ? 'Продолжить урок' : r && r[0] ? 'Повторить урок' : 'Начать урок'}</button></div></div>`);
     app.querySelectorAll('[data-sim]').forEach(b => sim(b, b.dataset.sim));
   }
 
@@ -178,7 +183,13 @@
     q.f.forEach(f => steps.push({ f })); steps.push(...ex.filter(t => t.x.f));
     q.g.forEach((g, i) => { steps.push({ g }); steps.push(pack(c, q, figTask(g), 1 << (12 + i))); });
     q.z.forEach((z, i) => { steps.push({ z }); steps.push(pack(c, q, drill(z), 1 << (16 + i))); });
-    L = { mode: 'lesson', c, q, steps, i: 0, wrong: 0, n: steps.length, bad: {} }; view = { t: 'L' }; vL();
+    const e = Lesson.restore(steps, Lesson.find(Store.s.go.l, c.id, q.n)) || { steps, i: 0, a: [], b: 0 };
+    L = { mode: 'lesson', c, q, steps: e.steps, i: e.i, top: e.i, a: e.a, wrong: 0, n: steps.length, bad: e.b ? { [q.n]: e.b } : {} }; view = { t: 'L' }; vL();
+  }
+  /* место в уроке: первый шаг, который ещё не пройден; возврат назад его не сдвигает */
+  function keep(i) {
+    if (L.mode !== 'lesson') return; L.top = Math.max(L.top, i);
+    if (L.top) Store.saveGo(Lesson.put(Store.s.go.l, { c: L.c.id, n: L.q.n, i: L.top, k: L.n, a: L.a, b: L.bad[L.q.n] || 0 }));
   }
   function startReview() {
     const c = cur(), qs = shuf(Store.due(c.id)).slice(0, 8).map(n => Q(c, n)).filter(Boolean), steps = [];
@@ -236,7 +247,8 @@
     const { s, x } = A; A.done = true; hap(ok ? 'success' : 'error');
     if (!ok) { L.bad[s.q.n] = (L.bad[s.q.n] || 0) | s.bit; }
     if (L.mode === 'test') { if (ok) L.right++; L.log.push([s.q.n, ok]); }
-    else if (!ok && !s.again) L.steps.push({ ...s, again: 1 });
+    else if (!ok && !s.again && !(L.a && L.a.includes(L.i))) { L.steps.push({ ...s, again: 1 }); if (L.a) L.a.push(L.i); }
+    keep(L.i + 1);
     const e = x.e || (ok ? '' : x.k === 'P' ? '' : `Правильно: ${ans}.`), pre = !ok && x.e && x.k !== 'N' && x.k !== 'P' && !x.g ? `Правильно: ${ans}. ` : '';
     bot.innerHTML = `<div class="foot ${ok ? 'ok' : 'bad'}" role="status"><div><h3>${ok ? 'Верно' : x.k === 'P' ? 'Собрано с ошибкой' : 'Неверно'}</h3>${pre || e ? `<p>${esc(pre + e)}</p>` : ''}<p class="sm mut">${esc(srcLine(s.q))}</p><button class="btn" data-a="next">Дальше</button></div></div>`;
     app.style.paddingBottom = bot.firstElementChild.offsetHeight + 20 + 'px';
@@ -248,7 +260,7 @@
   function finish() {
     const l = L, c = l.c; L = null;
     if (l.mode === 'lesson') {
-      const w = l.bad[l.q.n] || 0; Store.done(c.id, l.q.n, w); const next = c.u.flatMap(u => u.q).find(n => !(Store.rec(c.id, n) || [0])[0]); view = { t: 'end', n: l.q.n }; hap('success');
+      const w = l.bad[l.q.n] || 0; Store.saveGo(Lesson.drop(Store.s.go.l, c.id, l.q.n)); Store.done(c.id, l.q.n, w); const next = c.u.flatMap(u => u.q).find(n => !(Store.rec(c.id, n) || [0])[0]); view = { t: 'end', n: l.q.n }; hap('success');
       return show(`<div class="stack" style="padding-top:6vh">${hero(icon(uIcon(c, l.q.n)))}<h1>${w ? 'Вопрос пройден, есть ошибки' : 'Вопрос пройден'}</h1><p>${w ? 'Он уже в повторении: там будут задания, где вы ошиблись.' : 'Повторение завтра.'}</p><p class="mut">Пройдено ${doneN(c)} из ${c.q.length}. Сегодня: ${ts().today}.</p><button class="btn sec" data-a="tell">Пересказать ответ вслух</button></div>`,
         `<div class="foot"><div>${next ? `<button class="btn" data-a="nextq" data-v="${next}">Следующий вопрос</button>` : ''}<button class="btn sec" data-a="home">К курсу</button></div></div>`);
     }
@@ -317,7 +329,8 @@
     d.onclose = () => d.remove(); document.body.append(d); d.showModal();
   } };
   function quit() {
-    ask('Закончить? Прогресс этого занятия не сохранится.', () => { const q = L.mode === 'lesson' && L.q; L = null; view = q ? { t: 'q', n: q.n } : null; render(); });
+    if (L.mode === 'lesson') { view = { t: 'q', n: L.q.n }; L = null; return render(); } /* место уже сохранено, спрашивать не о чем */
+    ask('Закончить? Прогресс этого занятия не сохранится.', () => { L = null; view = null; render(); });
   }
   function back() {
     if (L) return L.i ? act.prev() : quit();
@@ -325,8 +338,8 @@
   }
   const act = {
     tab: v => { tab = v; view = null; render(); }, courses: dlgCourses, date: dlgDate, prev: () => { if (L.i) { L.i--; vL(); } }, q: v => { view = { t: 'q', n: v }; render(); }, back, quit,
-    home: () => { view = null; render(); }, learn: () => startLesson(Q(cur(), view.n)), nextq: v => startLesson(Q(cur(), v)), tell: () => { const n = view.n; startTicket([n], 'Пересказ'); view.from = { t: 'q', n }; },
-    next: () => { L.i++; vL(); }, check, review: startReview, test: startTest, open: () => { E.open = true; const f = view.from; vE(); view.from = f; }, grade,
+    home: () => { view = null; render(); }, learn: () => startLesson(Q(cur(), view.n)), nextq: v => startLesson(Q(cur(), v)), anew: () => { Store.saveGo(Lesson.drop(Store.s.go.l, cur().id, view.n)); startLesson(Q(cur(), view.n)); }, tell: () => { const n = view.n; startTicket([n], 'Пересказ'); view.from = { t: 'q', n }; },
+    next: () => { L.i++; keep(L.i); vL(); }, check, review: startReview, test: startTest, open: () => { E.open = true; const f = view.from; vE(); view.from = f; }, grade,
     ticket: (v, b) => startTicket(v.split(','), b.dataset.t), rnd: () => { const i = Math.random() * 16 | 0; startTicket(TICKETS[i], 'Билет ' + (i + 1)); }, rndn: (v, b) => startTicket(shuf(cur().q.filter(q => q.n.startsWith(b.dataset.p))).slice(0, +v).map(q => q.n), 'Случайные вопросы'),
     chk: (v, b) => { E.chk[v] = !E.chk[v]; b.setAttribute('aria-pressed', !!E.chk[v]); hap('sel'); },
     theme: v => { ts().theme = v; Store.saveMeta(); theme(); vMe(); }, src: () => { view = { t: 'src' }; render(); }, reset: () => ask('Удалить прогресс этого курса? Вернуть его нельзя.', () => { Store.reset(cur().id); render(); }),

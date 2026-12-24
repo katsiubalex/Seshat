@@ -1,0 +1,90 @@
+/* Обучающие шаги урока: объяснение, ситуация, сортировка, поиск нарушений, тренажёр графика, ответ по памяти. Ошибки здесь не записываются, записывает проверка в конце. */
+(function (root) {
+  let S, s, api, box;
+  const $ = q => box.querySelector(q), esc = t => api.esc(t);
+  const btn = (b, t, off) => `<button class="btn" data-${b} ${off ? 'disabled' : ''}>${t}</button>`;
+  const foot = (html, cls = '') => api.foot(`<div class="foot ${cls}" ${cls ? 'role="status"' : ''}><div>${html}</div></div>`);
+  const say = (ok, h, t, b) => { api.hap(ok ? 'success' : 'error'); foot(`<h3>${h}</h3><p>${esc(t)}</p>${b}`, ok ? 'ok' : 'bad'); };
+  const NEXT = btn('a="next"', 'Дальше'), par = a => (a || []).map(t => `<p>${esc(t)}</p>`).join('');
+  const top = (h, k) => `${k ? `<p class="kick">${k}</p>` : ''}<h1>${esc(h)}</h1>`;
+  const max = c => Math.max(...(c.ms || [c.m]).map(m => Lab.plan(m, days(c, m), c.w, 'seq').T));
+  const days = (c, m) => c.all ? c.w.map(() => c.all / m) : c.d;
+  const stat = p => `<div class="st2"><p><b class="num">${p.T}</b><span>дней срок</span></p><p><b class="num">${p.R}</b><span>человек сразу</span></p></div>`;
+  const V = {
+    text() {
+      const c = s.chart;
+      api.show(`${top(s.h)}<div class="read">${par(s.p)}</div>${s.flow ? `<ol class="qa">${s.flow.map(x => `<li><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join('')}</ol>` : ''}${c ? c.modes.map(m => { const p = Lab.plan(c.m, c.d, c.w, m); return `<div class="card stack"><h3>${Lab.MODE[m]}: ${p.T} дн.</h3>${Lab.svg(p, c.d, c.w, max(c))}</div>`; }).join('') : ''}${s.g ? `<div class="card">${api.figure(s.g)}</div>` : ''}${s.key ? `<p class="key">${esc(s.key)}</p>` : ''}`); foot(NEXT);
+    },
+    pick() {
+      S.o = api.shuf(s.o);
+      api.show(`${top(s.q, 'Ситуация')}<div class="card read">${par(s.p)}</div><div class="opts">${S.o.map((o, i) => `<button class="opt" data-b="pick" data-v="${i}">${esc(o[0])}</button>`).join('')}</div>`); foot(btn('a="next"', 'Выберите решение', 1));
+    },
+    sort() {
+      S.q = api.shuf(s.i.map((_, i) => i)); S.n = 0;
+      api.show(`${top(s.h, 'Тренажёр')}<p class="mut">${esc(s.p)}</p><p class="sm mut left"></p><div class="card item"></div><div class="opts bins">${s.b.map((b, i) => `<button class="opt" data-b="bin" data-v="${i}">${esc(b)}</button>`).join('')}</div>`); one();
+    },
+    find() {
+      S.sel = new Set();
+      api.show(`${top(s.h, 'Найдите нарушения')}<p>${esc(s.p)}</p><div class="opts">${s.i.map((x, i) => `<button class="opt" data-b="mark" data-v="${i}" aria-pressed="false">${esc(x[0])}<span class="sm why" hidden>${esc(x[2])}</span></button>`).join('')}</div>`); foot(btn('b="found"', 'Проверить', 1));
+    },
+    lab() {
+      Object.assign(S, { t: 0, m: s.m, mode: s.modes[0] });
+      api.show(`${top(s.h, 'Тренажёр')}<div class="card goal"></div><div class="stat"></div><div class="card pic"></div><div class="ctl stack"></div>`); goal();
+    },
+    shift() {
+      S.off = s.w.map((_, j) => j ? s.from[j - 1] : 0);
+      api.show(`${top(s.h, 'Тренажёр')}<div class="card"><p>${esc(s.p)}</p></div><div class="stat"></div><div class="card pic"></div><div class="ctl stack"></div>`); ctl(); foot(btn('b="take"', 'Проверить график'));
+    },
+    test() { api.show(`${top('Проверка')}<div class="read">${par(['Объяснений больше не будет. Дальше задания на понимание: новые ситуации, которых в уроке не было.', 'После ошибки будет подсказка и вторая попытка. Такое задание вернётся в конце и попадёт в повторение.'])}</div>`); foot(btn('a="next"', 'Начать проверку')); },
+    tell() {
+      api.show(`${top('Ответьте на билет', 'По памяти')}<p>${esc(api.title)}</p><p class="mut">Проговорите ответ вслух или набросайте тезисы. Потом сравните с планом. Текст никуда не отправляется и не сохраняется.</p><textarea class="inp" rows="7" aria-label="Ваш ответ" placeholder="Мои тезисы"></textarea>`); foot(btn('b="open"', 'Сравнить с планом'));
+    }
+  };
+  function one() {
+    const i = S.q[0]; $('.left').textContent = `Осталось: ${S.q.length}`; $('.item').innerHTML = `<p>${esc(s.i[i][0])}</p>`; S.lock = 0;
+    box.querySelectorAll('.bins .opt').forEach(b => b.classList.remove('ok', 'bad')); foot(btn('a="next"', 'Выберите, куда отнести', 1));
+  }
+  function goal() {
+    const q = s.q[S.t]; if (q.at) S.m = q.at; S.ok = 0;
+    $('.goal').innerHTML = `<p class="sm mut">Задача ${S.t + 1} из ${s.q.length}</p><p>${esc(q.q)}</p>`; ctl(); foot(btn('b="take"', 'Принять решение'));
+  }
+  const now = () => { const d = S.off ? s.d : days(s, S.m); return [Lab.plan(S.off ? s.m : S.m, d, s.w, S.mode, S.off), d]; };
+  function ctl() {
+    const [p, d] = now(), q = s.q && s.q[S.t]; let h = '';
+    const step = (t, v, b, a) => `<div class="row stp"><span class="g">${esc(t)}</span><button class="chip" data-b="${b}" data-v="${a}:-1" aria-label="Меньше">−</button><b class="num">${v}</b><button class="chip" data-b="${b}" data-v="${a}:1" aria-label="Больше">+</button></div>`;
+    if (S.off) h = '<div class="st2">' + s.w.slice(1).map((w, j) => step(`${w[0]}, после дня`, S.off[j + 1], 'off', j + 1)).join('') + '</div>';
+    else { if (s.modes.length > 1) h = `<div class="chips">${s.modes.map(m => `<button class="chip" data-b="mode" data-v="${m}" aria-pressed="${m === S.mode}">${Lab.MODE[m]}</button>`).join('')}</div>`; if (s.ms && !q.at) h += step(s.all ? `Захваток (по ${api.fmt(s.all / S.m)} дн. каждой бригаде)` : 'Участков', S.m, 'm', 0); }
+    $('.stat').innerHTML = stat(p); $('.pic').innerHTML = Lab.svg(p, d, s.w, S.off ? s.max : max(s)); $('.ctl').innerHTML = h;
+  }
+  const again = () => { if (S.ok) return; foot(btn('b="take"', S.off ? 'Проверить график' : 'Принять решение')); };
+  const H = {
+    pick(v, b) { const o = S.o[v]; box.querySelectorAll('.opt').forEach(x => { if (x !== b && o[2]) x.classList.add('off'); }); if (S.done) return; b.classList.add(o[2] ? 'ok' : 'bad'); if (o[2]) S.done = 1; say(o[2], o[2] ? 'Верное решение' : 'Почему нет', o[1], o[2] ? NEXT : '<p class="sm mut">Выберите другое решение.</p>'); },
+    bin(v, b) {
+      if (S.lock) return; S.lock = 1; const i = S.q.shift(), x = s.i[i], ok = +v === x[1]; b.classList.add(ok ? 'ok' : 'bad'); if (!ok) { S.q.push(i); box.querySelectorAll('.bins .opt')[x[1]].classList.add('ok'); }
+      say(ok, ok ? 'Верно' : `Сюда: ${s.b[x[1]].toLowerCase()}`, x[2], S.q.length ? btn('b="one"', 'Следующее') : NEXT);
+    },
+    one,
+    mark(v, b) { if (S.done) return; v = +v; S.sel.has(v) ? S.sel.delete(v) : S.sel.add(v); b.classList.toggle('sel', S.sel.has(v)); b.setAttribute('aria-pressed', S.sel.has(v)); api.hap('sel'); foot(btn('b="found"', 'Проверить', !S.sel.size)); },
+    found() {
+      S.done = 1; const n = s.i.filter(x => x[1]).length, hit = s.i.filter((x, i) => x[1] && S.sel.has(i)).length, extra = S.sel.size - hit;
+      box.querySelectorAll('.opt').forEach((b, i) => { const x = s.i[i]; b.classList.remove('sel'); b.classList.add(x[1] ? 'bad' : S.sel.has(i) ? 'ok' : 'okk'); b.querySelector('.why').hidden = false; });
+      say(hit === n && !extra, `Найдено ${hit} из ${n}`, extra ? `Лишних отметок: ${extra}. Пояснения стоят под каждой записью.` : 'Пояснения стоят под каждой записью.', NEXT); scrollTo(0, 0);
+    },
+    mode(v) { S.mode = v; api.hap('sel'); ctl(); again(); },
+    m(v) { const l = s.ms, i = l.indexOf(S.m) + +v.split(':')[1]; if (l[i]) { S.m = l[i]; ctl(); again(); } },
+    off(v) { const [j, a] = v.split(':').map(Number), n = S.off[j] + a; if (n >= 0 && n + s.m * s.d[j] <= s.max) { S.off[j] = n; ctl(); again(); } },
+    take() {
+      const [p] = now(), q = S.off ? s : s.q[S.t], no = Lab.judge(q, p, S.mode, S.m);
+      if (no) return say(0, 'Пока не подходит', no + (S.off && !p.clash.length ? ' Где-то бригада выходит позже, чем могла бы.' : ''), btn('b="take"', 'Проверить ещё раз'));
+      S.ok = 1; say(1, 'Задача решена', q.why, S.off || S.t === s.q.length - 1 ? NEXT : btn('b="more"', 'Следующая задача'));
+    },
+    more() { S.t++; goal(); scrollTo(0, 0); },
+    open() {
+      const t = $('textarea').value.trim(); S.chk = {};
+      api.show(`${top('Сравните с планом', 'По памяти')}<p class="mut">Отметьте то, что вы назвали. Остальное вернётся в повторении.</p>${t ? `<details class="card"><summary>Мои тезисы</summary><p style="white-space:pre-wrap">${esc(t)}</p></details>` : ''}<div class="card">${api.plan.map((x, i) => `<button class="chk" data-b="chk" data-v="${i}" aria-pressed="false"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></i><span>${esc(x)}</span></button>`).join('')}</div><details class="card"><summary>Пример связного ответа</summary><p>${esc(s.a)}</p></details>`); foot(btn('b="told"', 'Дальше'));
+    },
+    chk(v, b) { S.chk[v] = !S.chk[v]; b.setAttribute('aria-pressed', S.chk[v]); api.hap('sel'); },
+    told() { api.missed(api.plan.map((_, i) => i).filter(i => !S.chk[i])); }
+  };
+  root.Teach = { KINDS: Object.keys(V), render(step, a) { s = step; api = a; S = {}; box = a.box; V[s.k](); }, act(k, v, b) { H[k](v, b); } };
+})(window);

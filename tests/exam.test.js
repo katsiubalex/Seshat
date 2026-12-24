@@ -149,7 +149,7 @@ test('у каждой расчётной задачи есть разбор, в�
     }
     assert.ok(Math.abs(last - x.a) > 1e-9, id + ': ответ примера совпал с ответом задачи');
   }
-  assert.equal(n, 96);
+  assert.equal(n, 98);
 });
 
 test('место в уроке: восстановление, возврат ошибок, смена состава, не больше восьми записей', async () => {
@@ -218,4 +218,40 @@ test('страница бота: темы совпадают с курсами, 
   assert.ok(html.includes(`${D.courses.reduce((n, c) => n + c.q.length, 0)} вопросов`));
   const app = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8');
   for (const s of [html, app]) for (const u of ['https://t.me/seshat_exam_bot', 'https://t.me/katsiubalex_DM']) assert.ok(s.includes(u), u);
+});
+
+test('полный урок: тренажёр графика считает верно, каждая задача решается и не решена заранее', () => {
+  const b = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', 'lab.js'), 'utf8'), b);
+  const X = b.window.Lab, w = [['а', 4], ['б', 6], ['в', 2]], T = (m, d, mode) => { const p = X.plan(m, d, w, mode); return [p.T, p.R].join(); };
+  assert.equal(T(3, [4, 4, 4], 'seq'), '36,6');
+  assert.equal(T(3, [4, 4, 4], 'par'), '12,18');
+  assert.equal(T(3, [4, 4, 4], 'flow'), '20,12');     // 4·(3 + 3 − 1)
+  assert.equal(T(6, [4, 4, 4], 'two'), '20,24');
+  assert.equal(X.plan(3, [4, 6, 2], w, 'flow').s[0].join(), '0,4,18');   // быструю засыпку держит последний участок
+  assert.equal(X.plan(3, [4, 4, 4], w, 0, [0, 2, 8]).clash.length, 3);
+  let n = 0;
+  for (const q of D.courses.flatMap(c => c.q).filter(q => q.l)) for (const s of q.l.s) {
+    if (s.k === 'lab') for (const t of s.q) {
+      const d = m => s.all ? s.w.map(() => s.all / m) : s.d, ok = (mode, m) => !X.judge(t, X.plan(m, d(m), s.w, mode), mode, m);
+      const all = s.modes.flatMap(mode => (t.at ? [t.at] : s.ms).filter(m => ok(mode, m)));
+      assert.ok(all.length, `${q.n}: ${t.q}`); n++;
+      assert.ok(all.length < s.modes.length * (t.at ? 1 : s.ms.length), `${q.n}: подходит любой ответ`);
+    }
+    if (s.k === 'shift') {
+      const f = X.plan(s.m, s.d, s.w, 'flow'); assert.equal(f.T, s.T, q.n + ': цель равна кратчайшему сроку'); n++;
+      assert.ok(X.judge(s, X.plan(s.m, s.d, s.w, 0, [0, ...s.from]), 0, s.m), q.n + ': решено до начала');
+      assert.equal(X.judge(s, X.plan(s.m, s.d, s.w, 0, f.s[0]), 0, s.m), '');
+    }
+  }
+  assert.equal(n, 8);
+});
+
+test('полный урок: проверка не повторяет фразы плана, у неверных вариантов есть объяснение', () => {
+  for (const q of D.courses.flatMap(c => c.q).filter(q => q.l)) {
+    assert.ok(q.l.s.filter(s => s.k !== 'text').length >= 4, q.n + ': мало практики');
+    for (const x of q.x) {
+      assert.ok(!x.c, q.n + ': пропуск в фразе из плана');
+      if (x.k === 'Q') for (const o of x.o.slice(1)) assert.ok(x.w && x.w[o], `${q.n}: ${o}`);
+    }
+  }
 });

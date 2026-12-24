@@ -66,7 +66,7 @@
       const qs = u.q.map(n => Q(c, n)).filter(q => !f || q.t.toLowerCase().includes(f) || label(q.n).toLowerCase() === f || label(q.n).endsWith('.' + f)); if (!qs.length) return;
       const k = u.q.filter(n => (Store.rec(c.id, n) || [0])[0]).length;
       body += `<section><div class="unit"><span class="ic">${icon(u.i)}</span><div class="g"><h2>${esc(u.t)}</h2><span class="sm mut"><span class="num">${k}</span> из <span class="num">${u.q.length}</span></span></div></div><div class="nodes">` +
-        qs.map(q => { const r = Store.rec(c.id, q.n), on = r && r[0], weak = on && r[2] <= day; return `<button class="node ${on ? 'on' : ''} ${weak ? 'weak' : ''} ${q.n === next && !f ? 'next' : ''}" data-a="q" data-v="${q.n}"><span class="dot num">${label(q.n)}</span><span class="tx">${esc(q.t)}</span></button>`; }).join('') + '</div></section>';
+        qs.map(q => { const r = Store.rec(c.id, q.n), on = r && r[0], weak = on && r[2] <= day; return `<button class="node ${on ? 'on' : ''} ${weak ? 'weak' : ''} ${q.n === next && !f ? 'next' : ''}" data-a="q" data-v="${q.n}"><span class="dot num">${label(q.n)}</span><span class="tx">${q.l ? '<span class="st sm">Урок с тренажёром</span>' : ''}${esc(q.t)}</span></button>`; }).join('') + '</div></section>';
     });
     /* одна кнопка к делу: начатый урок, если его нет, следующий непройденный вопрос */
     const g = Lesson.last(Store.s.go.l, c.id), go = g && Q(c, g.n) ? g.n : next, on = go && g && go === g.n;
@@ -132,6 +132,7 @@
       <h1>${esc(q.t)}</h1>${r && r[0] ? `<p class="sm mut">${r[2] <= Store.day() ? 'Пора повторить' : `Повторение через ${r[2] - Store.day()} ${plural(r[2] - Store.day(), 'день', 'дня', 'дней')}`}</p>` : ''}
       ${g ? `<p class="sm mut">Урок начат, ${Lesson.step(g)}. <button class="lnk" data-a="anew">Начать заново</button></p>` : ''}
       ${(q.p || []).map(p => photo(p, 1)).join('')}
+      ${q.l ? `<section class="card stack"><h3>Урок с тренажёром</h3><p>${esc(q.l.h)}</p><p class="mut">После урока вы сможете:</p><ul class="src">${q.l.c.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section><h2>Конспект</h2>` : ''}
       <section class="card stack"><h3>План ответа</h3>${thes(q.th)}</section>
       ${q.f.length ? `<section class="card stack"><h3>${['eco', 'osp'].includes(cur().id) ? 'Порядок' : 'Технологическая схема'}</h3>${q.f.map(flow).join('')}</section>` : ''}
       ${q.g.map(g => `<section class="card stack"><h3>${Figures.F[g].t}</h3>${figure(g)}</section>`).join('')}
@@ -168,7 +169,7 @@
   /* урок */
   const figTask = g => { const l = Figures.F[g].l, i = Math.random() * l.length | 0; return { k: 'Q', g, i, q: 'Что отмечено на схеме?', o: [l[i][0], ...shuf(l.filter((_, j) => j !== i)).slice(0, 3).map(x => x[0])], e: `${Figures.F[g].t}: ${l[i][0].toLowerCase()}.` }; };
   const pack = (c, q, x, bit) => ({ c, q, x, bit });
-  const tasks = (c, q) => [...q.x.map((x, i) => pack(c, q, x, 1 << i)), ...q.g.map((g, i) => pack(c, q, figTask(g), 1 << (12 + i))), ...q.z.map((z, i) => pack(c, q, drill(z), 1 << (16 + i)))];
+  const tasks = (c, q) => q.l ? q.x.map((x, i) => pack(c, q, x, 1 << i)) : [...q.x.map((x, i) => pack(c, q, x, 1 << i)), ...q.g.map((g, i) => pack(c, q, figTask(g), 1 << (12 + i))), ...q.z.map((z, i) => pack(c, q, drill(z), 1 << (16 + i)))];
   /* разбор расчётной задачи: формула, обозначения, пример с другими числами */
   const nb = t => esc(t).replace(/ %/g, '\u00a0%');
   const how = r => `${r[0].split(', затем ').map(t => `<p class="fm">${nb(t)}</p>`).join('')}<ul class="src">${r[1].map(t => `<li>${esc(t)}</li>`).join('')}</ul><h3>Пример</h3><p>${nb(r[2])}.</p>${r[3].map(t => `<p class="num">${esc(t)}</p>`).join('')}`;
@@ -183,6 +184,8 @@
     q.f.forEach(f => steps.push({ f })); steps.push(...ex.filter(t => t.x.f));
     q.g.forEach((g, i) => { steps.push({ g }); steps.push(pack(c, q, figTask(g), 1 << (12 + i))); });
     q.z.forEach((z, i) => { steps.push({ z }); steps.push(pack(c, q, drill(z), 1 << (16 + i))); });
+    /* полный урок: сначала объяснения и тренажёры, потом проверка и ответ по памяти */
+    if (q.l) steps.splice(0, Infinity, ...q.l.s.map(l => ({ l })), { l: { k: 'test' } }, ...ex, { l: { k: 'tell', a: q.l.a } });
     const e = Lesson.restore(steps, Lesson.find(Store.s.go.l, c.id, q.n)) || { steps, i: 0, a: [], b: 0 };
     L = { mode: 'lesson', c, q, steps: e.steps, i: e.i, top: e.i, a: e.a, wrong: 0, n: steps.length, bad: e.b ? { [q.n]: e.b } : {} }; view = { t: 'L' }; vL();
   }
@@ -205,12 +208,17 @@
     const bar = `<div class="lt"><button class="ib" data-a="prev" aria-label="Предыдущий шаг" ${L.i ? '' : 'disabled'}>${IC.back}</button><div class="bar"><i style="width:${100 * L.i / L.steps.length}%"></i></div><button class="ib" data-a="quit" aria-label="Закрыть">${IC.x}</button></div>`;
     if (s.snap) { A = { done: true, x: s.x }; show(s.snap[0], s.snap[1]); app.querySelector('.bar i').style.width = 100 * L.i / L.steps.length + '%'; return; }
     const go = t => `<div class="foot"><div><button class="btn" data-a="next">${t || 'Дальше'}</button></div></div>`;
+    if (s.l) return Teach.render(s.l, { box: app, esc: nb, fmt, shuf, hap, figure, title: L.q.t, plan: L.q.th, show: h => show(`<div class="stack les">${bar}${h}</div>`), foot: h => { bot.innerHTML = h; app.style.paddingBottom = bot.firstElementChild.offsetHeight + 20 + 'px'; }, missed });
     if (s.th) return show(`<div class="stack les">${bar}${L.i === 0 ? `<h1>${esc(L.q.t)}</h1>${(L.q.p || []).slice(0, 1).map(p => photo(p)).join('')}` : ''}${thes(s.th, s.k)}</div>`, go());
     if (s.r) return show(`<div class="stack les">${bar}<h1>Как считать</h1><section class="card stack">${how(s.r)}</section></div>`, go('К задаче'));
     if (s.f) return show(`<div class="stack les">${bar}<h1>Порядок в схеме</h1><div class="card">${flow(s.f)}</div></div>`, go());
     if (s.g) return show(`<div class="stack les">${bar}<h1>${Figures.F[s.g].t}</h1><p class="mut">Нажимайте на номера и запоминайте элементы.</p><div class="card">${figure(s.g)}</div></div>`, go('Запомнил'));
     if (s.z) { show(`<div class="stack les">${bar}<section class="card stack sim"></section></div>`, go('Пропустить')); return sim(app.querySelector('.sim'), s.z, () => { const b = bot.querySelector('.btn'); if (b) b.textContent = 'Дальше'; }); }
     vEx(s, bar);
+  }
+  /* пункты, не названные в ответе по памяти, возвращаются в повторение своими заданиями */
+  function missed(l) {
+    L.q.x.forEach((x, i) => { if (x.h.some(h => l.includes(h))) L.bad[L.q.n] = (L.bad[L.q.n] || 0) | 1 << i; }); act.next();
   }
   let A = null;
   function vEx(s, bar) {
@@ -247,11 +255,11 @@
   }
   /* вторая попытка: подсказка без ответа; ошибка всё равно засчитана, задание вернётся */
   function second(v) {
-    const { s, x } = A, seq = A.seq.map(i => A.o[i]); A.tried = true; hap('error');
+    const { s, x } = A, seq = A.seq.map(i => A.o[i]); why = x.k === 'Q' && x.w && x.w[A.o[A.sel]]; A.tried = true; hap('error');
     if (x.k === 'Q') { const b = app.querySelectorAll('.opt')[A.sel]; b.classList.remove('sel'); b.classList.add('bad'); b.disabled = true; A.sel = null; }
     if (x.k === 'O') { A.seq = A.seq.slice(0, Lesson.prefix(x, seq)); drawO(); }
     if (x.k === 'N') { document.getElementById('num').blur(); const d = app.querySelector('details'); if (d) d.open = true; }
-    bot.innerHTML = `<div class="foot bad" role="status"><div><h3>Неверно, попробуйте ещё раз</h3><p>${nb(Lesson.hint(x, s.q, x.k === 'N' ? v : seq))}</p><div class="cb"><button class="btn sec" data-a="give">Показать ответ</button><button class="btn" data-a="check" disabled>Проверить</button></div></div></div>`;
+    bot.innerHTML = `<div class="foot bad" role="status"><div><h3>Неверно, попробуйте ещё раз</h3><p>${nb(why || Lesson.hint(x, s.q, x.k === 'N' ? v : seq))}</p><div class="cb"><button class="btn sec" data-a="give">Показать ответ</button><button class="btn" data-a="check" disabled>Проверить</button></div></div></div>`;
     app.style.paddingBottom = bot.firstElementChild.offsetHeight + 20 + 'px';
   }
   function result(ok, ans) {
@@ -272,7 +280,7 @@
     const l = L, c = l.c; L = null;
     if (l.mode === 'lesson') {
       const w = l.bad[l.q.n] || 0; Store.saveGo(Lesson.drop(Store.s.go.l, c.id, l.q.n)); Store.done(c.id, l.q.n, w); const next = c.u.flatMap(u => u.q).find(n => !(Store.rec(c.id, n) || [0])[0]); view = { t: 'end', n: l.q.n }; hap('success');
-      return show(`<div class="stack" style="padding-top:6vh">${hero(icon(uIcon(c, l.q.n)))}<h1>${w ? 'Вопрос пройден, есть ошибки' : 'Вопрос пройден'}</h1><p>${w ? 'Он уже в повторении: там будут задания, где вы ошиблись.' : 'Повторение завтра.'}</p><p class="mut">Пройдено ${doneN(c)} из ${c.q.length}. Сегодня: ${ts().today}.</p><button class="btn sec" data-a="tell">Пересказать ответ вслух</button></div>`,
+      return show(`<div class="stack" style="padding-top:6vh">${hero(icon(uIcon(c, l.q.n)))}<h1>${w ? l.q.l ? 'Вопрос пройден, есть что повторить' : 'Вопрос пройден, есть ошибки' : 'Вопрос пройден'}</h1><p>${w ? `Он уже в повторении: там будут задания, где вы ошиблись${l.q.l ? ' или не назвали пункт плана' : ''}.` : 'Повторение завтра.'}</p><p class="mut">Пройдено ${doneN(c)} из ${c.q.length}. Сегодня: ${ts().today}.</p><button class="btn sec" data-a="tell">Пересказать ответ вслух</button></div>`,
         `<div class="foot"><div>${next ? `<button class="btn" data-a="nextq" data-v="${next}">Следующий вопрос</button>` : ''}<button class="btn sec" data-a="home">К курсу</button></div></div>`);
     }
     view = { t: 'end' };
@@ -368,6 +376,7 @@
   document.addEventListener('click', e => {
     const p = e.target.closest('.pin'); if (p && p.closest('.figbox')) return act.pin(p.dataset.pin, p);
     const a = e.target.closest('a[href^=http]'); if (a && Store.inTg) { e.preventDefault(); return a.href.startsWith('https://t.me/') ? tg.openTelegramLink(a.href) : tg.openLink(a.href); }
+    const t = e.target.closest('[data-b]'); if (t && !t.disabled) return Teach.act(t.dataset.b, t.dataset.v, t);
     const b = e.target.closest('[data-a]'); if (b && !b.disabled) act[b.dataset.a](b.dataset.v, b);
   });
   document.addEventListener('input', e => {

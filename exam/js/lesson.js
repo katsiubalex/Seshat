@@ -12,6 +12,8 @@
       if (e.k !== steps.length || !e.a.every(j => steps[j])) return { steps, i: Math.min(e.i, steps.length - 1), a: [], b: e.b };
       return { steps: [...steps, ...e.a.map(j => ({ ...steps[j], again: 1 }))], i: Math.min(e.i, e.k + e.a.length), a: e.a.slice(), b: e.b };
     },
+    /* маска ошибок после ответа: ошибка ставит отметку, верный ответ на повторе того же задания снимает */
+    mark: (m, bit, miss, again) => miss ? m | bit : again ? m & ~bit : m,
     /* проверка и подсказка ко второй попытке */
     near: (x, v) => Math.abs(v - x.a) <= Math.abs(x.a) * x.d / 100 + 1e-9,
     prefix: (x, seq) => { let k = 0; while (k < seq.length && seq[k] === x.o[k]) k++; return k; },

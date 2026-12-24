@@ -299,3 +299,15 @@ test('после проверки нарушений отметка ученик
   assert.equal(r.map(x => x[0]).join(), 'ok,bad,bad,');
   assert.equal(new Set(r.map(x => x[1])).size, 4);
 });
+
+test('исправленная ошибка не возвращает вопрос в тот же день', async () => {
+  const w = {}, b = { window: w, setTimeout, clearTimeout };
+  for (const f of ['store', 'lesson']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), b);
+  const X = w.Lesson, S = w.Store, d = S.day(); await S.load(['osp']);
+  assert.equal(X.mark(X.mark(0, 4, true), 4, false, 1), 0);
+  assert.equal(X.mark(4, 4, true, 1), 4); assert.equal(X.mark(5, 4, false, 1), 1); assert.equal(X.mark(1, 4, false), 1);
+  S.done('osp', '3', 0, true); assert.equal(S.rec('osp', '3')[2], d + 1); assert.equal(S.due('osp').length, 0);
+  S.result('osp', '3', true); assert.equal(S.rec('osp', '3')[2], d + 3);
+  S.result('osp', '3', true, 0, true); assert.equal(S.rec('osp', '3')[2], d + 1);   // исправлено в повторении: интервал заново
+  S.done('osp', '4', 2); assert.equal(S.due('osp').join(), '4');
+});

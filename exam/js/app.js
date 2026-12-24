@@ -41,8 +41,15 @@
   /* правило 32 AGENTS.md: окна без рисунка нет; если экран не дал своего, ставится пиктограмма курса */
   const ILL = /class="(fig|hero|unit|card pic)[ "]|src="\.\/img\//;
   const illus = html => ILL.test(html) ? html : /<\/h1>(<\/div>)?/.test(html) ? html.replace(/<\/h1>(<\/div>)?/, m => m + hero(cIcon(cur()), 1)) : /<div class="stack[^>]*>/.test(html) ? html.replace(/<div class="stack[^>]*>/, m => m + hero(cIcon(cur()), 1)) : html + hero(cIcon(cur()), 1);
+  /* замечание автору: кнопка внизу каждого экрана, место называется так, чтобы его можно было найти */
+  const REP = `<button class="rep" data-a="report" aria-haspopup="dialog">${I('<path d="M6 21V4M6 5h12l-3 4 3 4H6"/>')}<span>Не согласны или нашли ошибку?</span></button>`;
+  function where() {
+    const c = cur(), q = L ? L.q || L.cur && L.cur.q : view && view.t === 'q' ? Q(c, view.n) : view && view.t === 'E' && E.ns.length === 1 ? Q(c, E.ns[0]) : null;
+    const h = [...app.querySelectorAll('h1,h2,h3')].map(e => e.textContent.trim()).find(Boolean) || '', part = L ? { lesson: 'урок', review: 'повторение', test: 'тест' }[L.mode] + (L.i < L.steps.length ? `, шаг ${L.i + 1}` : ', итог') : view ? { q: 'страница вопроса', E: E && E.t, src: 'источники' }[view.t] : { path: 'список вопросов', rev: 'повторение', exam: 'экзамен', me: 'настройки' }[tab];
+    return { c: c.id, n: q ? q.n : '', name: [c.t, q && full(q.n), part].filter(Boolean).join(', ') + (h ? `: «${h.slice(0, 90)}»` : '') };
+  }
   function show(html, foot, keep) {
-    const y = scrollY; app.innerHTML = illus(html); bot.innerHTML = foot || '';
+    const y = scrollY; app.innerHTML = illus(html); app.insertAdjacentHTML('beforeend', REP); bot.innerHTML = foot || '';
     const f = bot.firstElementChild; app.style.paddingBottom = f ? f.offsetHeight + 20 + 'px' : '';
     scrollTo(0, keep ? y : 0);
     if (Store.inTg) try { view ? tg.BackButton.show() : tg.BackButton.hide(); L && L.mode !== 'lesson' ? tg.enableClosingConfirmation() : tg.disableClosingConfirmation(); if (tg.isVersionAtLeast('7.7')) L ? tg.disableVerticalSwipes() : tg.enableVerticalSwipes(); } catch (e) { }
@@ -354,7 +361,7 @@
       <section class="card stack"><h3>Тема</h3><div class="chips">${[['auto', Store.inTg ? 'Как в Telegram' : 'Как в системе'], ['light', 'Светлая'], ['dark', 'Тёмная']].map(([k, t]) => `<button class="chip" data-a="theme" data-v="${k}" aria-pressed="${m.theme === k}">${t}</button>`).join('')}</div></section>
       <section class="card list"><a class="li" href="${BOT}" target="_blank" rel="noopener"><span style="flex:1">Страница бота</span><span class="dv">@seshat_exam_bot</span></a><a class="li" href="${DM}" target="_blank" rel="noopener"><span style="flex:1">Обратная связь</span><span class="dv">@katsiubalex_DM</span></a></section>
       <section class="card"><button class="li" data-a="src"><span class="g" style="flex:1">Источники и границы точности</span></button><button class="li" data-a="reset" style="border-top:1px solid var(--line);color:var(--bad)"><span>Сбросить прогресс курса «${esc(cur().t)}»</span></button></section>
-      <p class="sm mut">Прогресс хранится ${Store.inTg ? 'в облаке вашего Telegram' : 'в этом браузере'}. Приложение не собирает личные данные. <a href="https://katsiubalex.github.io/Seshat/" target="_blank" rel="noopener">Платформа Сешат</a></p></div>`, tabs(), true);
+      <p class="sm mut">Прогресс хранится ${Store.inTg ? 'в облаке вашего Telegram' : 'в этом браузере'}. Приложение не собирает личные данные. Ваше имя в Telegram автор видит, только если вы отправили замечание. <a href="https://katsiubalex.github.io/Seshat/" target="_blank" rel="noopener">Платформа Сешат</a></p></div>`, tabs(), true);
   }
   function vSrc() {
     const used = [...new Set(C.flatMap(c => c.q.flatMap(q => q.s.map(s => s[0]))))].map(k => D.src[k]);
@@ -382,7 +389,7 @@
   }
   const act = {
     tab: v => { tab = v; view = null; render(); }, courses: dlgCourses, date: dlgDate, prev: () => { if (L.i) { L.i--; vL(); } }, q: v => { view = { t: 'q', n: v }; render(); }, back, quit,
-    home: () => { view = null; render(); }, learn: () => startLesson(Q(cur(), view.n)), nextq: v => startLesson(Q(cur(), v)), far: () => { L.i = L.top; vL(); }, anew: () => { delete paused[cur().id + view.n]; Store.saveGo(Lesson.drop(Store.s.go.l, cur().id, view.n)); startLesson(Q(cur(), view.n)); }, tell: () => { const n = view.n; startTicket([n], 'Пересказ'); view.from = { t: 'q', n }; },
+    report: () => Report.open({ page: where(), dm: DM, tg, inTg: Store.inTg, esc }), home: () => { view = null; render(); }, learn: () => startLesson(Q(cur(), view.n)), nextq: v => startLesson(Q(cur(), v)), far: () => { L.i = L.top; vL(); }, anew: () => { delete paused[cur().id + view.n]; Store.saveGo(Lesson.drop(Store.s.go.l, cur().id, view.n)); startLesson(Q(cur(), view.n)); }, tell: () => { const n = view.n; startTicket([n], 'Пересказ'); view.from = { t: 'q', n }; },
     next: () => { L.i++; keep(L.i); vL(); }, check, give: check, review: startReview, test: startTest, open: () => { E.open = true; const f = view.from; vE(); view.from = f; }, grade,
     ticket: (v, b) => startTicket(v.split(','), b.dataset.t), rnd: () => { const i = Math.random() * 16 | 0; startTicket(TICKETS[i], 'Билет ' + (i + 1)); }, rndn: (v, b) => startTicket(shuf(cur().q.filter(q => q.n.startsWith(b.dataset.p))).slice(0, +v).map(q => q.n), 'Случайные вопросы'),
     chk: (v, b) => { E.chk[v] = !E.chk[v]; b.setAttribute('aria-pressed', !!E.chk[v]); hap('sel'); },
@@ -414,7 +421,9 @@
   matchMedia('(prefers-color-scheme:dark)').addEventListener('change', theme);
   theme(); Store.load(C.map(c => c.id)).then(() => {
     /* кнопка бота открывает приложение сразу на нужном курсе: ?c=osv */
-    const c = new URLSearchParams(location.search).get('c'); if (C.some(x => x.id === c) && ts().c !== c) { ts().c = c; Store.saveMeta(); }
+    const u = new URLSearchParams(location.search), c = u.get('c'); if (C.some(x => x.id === c) && ts().c !== c) { ts().c = c; Store.saveMeta(); }
+    /* ссылка из замечания открывает сам вопрос: ?c=osp&q=11 */
+    if (u.get('q') && Q(cur(), u.get('q'))) view = { t: 'q', n: u.get('q') };
     theme(); render();
   });
 })();

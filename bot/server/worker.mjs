@@ -1,6 +1,6 @@
 /* Чат бота @seshat_exam_bot: приветствие с выбором экзамена и настройка новостей. Запуск: README.md рядом.
    Секрет BOT_TOKEN обязателен. Хранилище SUBS: номер чата → '1' (новости включены) или '0' (отключены).
-   Секрет OWNER: номер чата владельца. Только ему доступны рассылка и /stats. */
+   Секрет OWNER: номер чата владельца. Только ему доступны рассылка и /stats, ему же приходят замечания из приложения. */
 const SITE = 'https://katsiubalex.github.io/Seshat/';
 const COURSES = [['opv', 'Природные воды'], ['osv', 'Сточные воды'], ['evv', 'Эксплуатация ВиВ'], ['rvv', 'Региональные вопросы'], ['eco', 'Экономика'], ['osp', 'Организация стройки']];
 const pairs = a => a.flatMap((x, i) => i % 2 ? [] : [a.slice(i, i + 2)]);
@@ -81,6 +81,43 @@ async function stats(id, env) {
   return call(env, 'sendMessage', { chat_id: id, text: `Пользователей бота: ${all.length}\nПолучают новости: ${on}\nОтключили новости: ${all.length - on}` });
 }
 
+/* замечания из приложения. Имя и номер берутся только из данных, подписанных Telegram, подделать их нельзя */
+const hmac = async (key, s) => new Uint8Array(await crypto.subtle.sign('HMAC', await crypto.subtle.importKey('raw', key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']), new TextEncoder().encode(s)));
+export async function person(init, token, now = Date.now()) {
+  const p = new URLSearchParams(init), hash = p.get('hash'); p.delete('hash');
+  const text = [...p].map(([k, v]) => `${k}=${v}`).sort().join('\n'), sum = await hmac(await hmac(new TextEncoder().encode('WebAppData'), token), text);
+  if (!hash || [...sum].map(b => b.toString(16).padStart(2, '0')).join('') !== hash || now / 1000 - p.get('auth_date') > 2 * 86400) return null;
+  try { const u = JSON.parse(p.get('user')); return Number.isSafeInteger(u.id) ? u : null; } catch (e) { return null; }
+}
+const safe = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const last = new Map();   // защита от частых нажатий, в хранилище ничего не пишется
+async function report(req, env) {
+  const say = (ok, status = 200) => Response.json({ ok }, { status, headers: { 'access-control-allow-origin': '*' } });
+  if (!env.OWNER) return say(false, 503);
+  if (Number(req.headers.get('content-length')) > 9e6) return say(false, 413);
+  let f; try { f = await req.formData(); } catch (e) { return say(false, 400); }
+  const get = (k, n) => String(f.get(k) || '').trim().slice(0, n), u = await person(String(f.get('init') || ''), env.BOT_TOKEN), text = get('text', 700);
+  if (!u) return say(false, 403);
+  if (!text) return say(false, 400);
+  if (Date.now() - (last.get(u.id) || 0) < 5000) return say(false, 429);
+  last.set(u.id, Date.now());
+  /* номер отправителя спрятан в ссылке: по нему бот перешлёт ваш ответ */
+  const link = `${SITE}exam/?${new URLSearchParams({ c: get('c', 8), q: get('n', 12), u: u.id })}`, name = [u.first_name, u.last_name].filter(Boolean).join(' ').slice(0, 80) + (u.username ? ` @${u.username}` : '');
+  const html = `<b>Замечание</b>\n<a href="${safe(link)}">${safe(get('page', 180)) || 'Открыть'}</a>\n\n${safe(text)}\n\n${safe(name)}`, chat_id = env.OWNER.trim(), photo = f.get('photo');
+  if (photo && typeof photo !== 'string') {
+    const b = new FormData(); b.append('chat_id', chat_id); b.append('parse_mode', 'HTML'); b.append('caption', html); b.append('photo', photo, 'screen.png');
+    const r = await (await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendPhoto`, { method: 'POST', body: b })).json(); if (r.ok) return say(true);
+  }
+  const ok = !!(await call(env, 'sendMessage', { chat_id, parse_mode: 'HTML', text: html })).ok; if (!ok) last.delete(u.id);
+  return say(ok, ok ? 200 : 502);
+}
+/* владелец отвечает на замечание через «Ответить», ответ уходит автору замечания */
+const sender = m => { for (const e of m?.from?.is_bot ? m.caption_entities || m.entities || [] : []) if (e.type === 'text_link' && e.url.startsWith(SITE + 'exam/')) { const u = new URL(e.url).searchParams.get('u'); if (/^\d+$/.test(u || '')) return Number(u); } return null; };
+async function answer(m, to, env) {
+  const r = m.text ? await call(env, 'sendMessage', { chat_id: to, text: `Ответ на ваше замечание:\n\n${m.text}`.slice(0, 4096) }) : await call(env, 'copyMessage', { chat_id: to, from_chat_id: m.chat.id, message_id: m.message_id });
+  return call(env, 'sendMessage', { chat_id: m.chat.id, reply_parameters: { message_id: m.message_id }, text: r.ok ? 'Ответ отправлен.' : 'Ответ не доставлен: человек не открывал чат с ботом или заблокировал его.' });
+}
+
 async function onMessage(m, env) {
   if (m.chat.type !== 'private') return;
   const id = m.chat.id, cmd = (m.text || '').split(/[\s@]/)[0];
@@ -93,6 +130,7 @@ async function onMessage(m, env) {
   if (cmd === '/stats' && !env.OWNER) return call(env, 'sendMessage', { chat_id: id, text: `Номер этого чата: ${id}` });
   if (isOwner(id, env)) {
     if (cmd === '/stats') return stats(id, env);
+    const to = sender(m.reply_to_message); if (to) return answer(m, to, env);
     if (env.SUBS && !cmd.startsWith('/')) return offer(m, env);
   }
   if (cmd !== '/start') return call(env, 'sendMessage', { chat_id: id, text: 'Выберите экзамен, и откроется приложение. Вопросы и ошибки: @katsiubalex_DM', reply_markup: keyboard });
@@ -135,6 +173,7 @@ export default {
       if (env.OWNER) await call(env, 'setMyCommands', { commands: [...commands, { command: 'stats', description: 'Сколько пользователей' }], scope: { type: 'chat', chat_id: env.OWNER.trim() } });
       return Response.json({ ok: r.ok && k.ok, webhook: r.description, commands: k.ok });
     }
+    if (req.method === 'POST' && url.pathname === '/report') try { return await report(req, env); } catch (e) { console.error(e.name); return new Response('error', { status: 500 }); }
     if (req.method !== 'POST' || url.pathname !== '/hook') return new Response('Not found', { status: 404 });
     if (req.headers.get('x-telegram-bot-api-secret-token') !== secret) return new Response('Forbidden', { status: 403 });
     /* ошибку не возвращаем: иначе Telegram будет повторять то же сообщение */

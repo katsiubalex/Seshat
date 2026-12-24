@@ -177,3 +177,7 @@ textarea.inp{font-family:inherit;resize:vertical;line-height:1.5}summary{cursor:
 .ill{border:1px solid var(--line);border-radius:var(--r);background:var(--sf);padding:8px;display:grid;gap:6px;justify-items:center}
 .ill .fig{max-width:480px}.ill.sm .fig{width:auto;height:132px;max-width:100%}.ill .ph{margin:0}
 .lgs{display:flex;flex-wrap:wrap;gap:4px 12px;list-style:none;padding:0 4px;font-size:13px;line-height:1.35;color:var(--mut);width:100%}.lgs b{color:var(--k);font:600 12px JBM,monospace;margin-right:5px}
+/* замечание автору */
+.rep{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;margin:14px auto 0;padding:0 10px;font-size:var(--fs1);color:var(--mut)}
+.rep svg{width:16px;height:16px;flex:none;color:var(--k)}.rep span{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}.rep:hover span{color:var(--ink)}
+.rshot{display:grid;place-items:center;min-height:120px;padding:8px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)}.rshot img{display:block;max-width:100%;max-height:min(230px,28dvh);border-radius:6px}

@@ -190,6 +190,13 @@ test('вторая попытка: подсказка есть у каждого
   assert.equal(X.hint({ k: 'O', o: ['а', 'б', 'в'] }, {}, ['а', 'в', 'б']), 'Начало верное, шагов на своём месте: 1. Продолжите с этого места.');
 });
 
+test('условие задания понятно без урока: назван предмет, у числа есть существительное', () => {
+  const NUM = 'два|две|три|четыре|пять|шесть|семь|восемь|девять|десять|двадцать|тридцать|сорок|пятьдесят|сто', E = '(?=[.,?]|$)';
+  const bad = [new RegExp(`(^|\\s)(все|всех|из|действуют)\\s(${NUM})${E}`, 'i'), /^(Те|Тот|Та|То) же\s/, /^(Чем|Кому|Зачем|Почему|Когда|Где|Как) (он|она|оно|они|здесь|тут)(\s|$)/, /^Расставьте (шаги|этапы|события|периоды|сооружения|части)$/, /на эт(ой|ом) (станции|объекте)/];
+  for (const c of D.courses) for (const q of c.q) for (const x of q.x) for (const r of bad) assert.ok(!r.test(x.q), `${c.id} ${q.n}: ${x.q}`);
+  assert.ok(bad[0].test('как сварены все сорок. Чем это плохо'));
+});
+
 test('строительное производство: верный вариант не выдаёт себя длиной', () => {
   const x = D.courses.find(c => c.id === 'osp').q.flatMap(q => q.x).filter(x => x.k === 'Q');
   const long = x.filter(x => x.o.slice(1).every(o => o.length < x.o[0].length)).length;
@@ -325,4 +332,13 @@ test('порядок, который целиком виден на схеме, 
 test('страница вопроса: фото, схема, урок, глоссарий, конспект, источники', () => {
   const s = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8'), v = s.slice(s.indexOf('function vQ()')), at = ['photo(p, 1)', 'pics.join', 'Урок с тренажёром', 'Глоссарий урока', '<h2>Конспект', 'План ответа', 'q.z.map', '<h3>Источники'].map(x => v.indexOf(x));
   assert.ok(at.every((x, i) => x > (i ? at[i - 1] : 0)), at.join());
+});
+
+test('кнопка замечания есть на каждом экране, место и текст попадают в ссылку', () => {
+  const app = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8'), b = { window: {} };
+  assert.match(app, /app\.innerHTML = illus\(html\); app\.insertAdjacentHTML\('beforeend', REP\)/);
+  vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', 'report.js'), 'utf8'), b); const { Report } = b.window, p = { c: 'evv', n: '1.27', name: 'Вопрос & схема' };
+  const u = new URL(Report.dm('https://t.me/x', p, 'a+b')); assert.equal(u.searchParams.get('text'), 'Вопрос & схема\nhttps://katsiubalex.github.io/Seshat/exam/?c=evv&q=1.27\n\na+b');
+  const css = Report.css(fs.readFileSync(path.join(dir, 'css', 'app.css'), 'utf8'));
+  assert.ok(css.includes('.shot{font:') && css.includes('.shot,.li{') && css.includes('.fbody{') && !/(^|[\s,}])body[\s,{:]/.test(css) && !css.includes('@font-face'));
 });

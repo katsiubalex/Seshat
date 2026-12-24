@@ -61,5 +61,6 @@
   };
   /* рисунок без номеров и легенды: сцена или учебная схема */
   root.Figures.V = V;
+  Object.assign(root.Figures.h, { sand, soil, dig, guy, call, level, bt, strip, wheel, pipe, men, pit, mark, bar, flow });
   root.Figures.pic = id => V[id] ? root.Figures.frame(V[id][0], V[id][1], 130) : root.Figures.svg(id, { bare: 1 });
 })(window);

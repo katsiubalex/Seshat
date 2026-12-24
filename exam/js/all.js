@@ -21,7 +21,7 @@
   }
   function steps() {
     const my = run, p = { demo: 'step', q: S.q };
-    frame('Страница вопроса', { demo: 'q', q: S.q });
+    frame('Страница вопроса', { demo: 'q', q: S.q }); if (!Lesson.has(course(), course().q.find(q => q.n === S.q))) return;
     const f = frame('Шаг 1', { ...p, step: 0 }); f.loading = 'eager';
     /* число и вид шагов знает само приложение: их сообщает первая рамка */
     const wait = setInterval(() => {

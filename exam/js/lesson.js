@@ -2,6 +2,8 @@
 (function (root) {
   const MAX = 8, same = (e, c, n) => e.c === c && e.n === n; /* восемь записей помещаются в одно значение облака Telegram, предел 4096 знаков */
   root.Lesson = {
+    /* урок есть у вопросов курса с пометкой les и у любого вопроса с полным уроком; в остальных курсах уроки снова появятся вместе с тренажёрами */
+    has: (c, q) => !!(c.les || q && q.l),
     find: (l, c, n) => l.find(e => same(e, c, n)) || null,
     last: (l, c) => l.find(e => e.c === c) || null,
     drop: (l, c, n) => l.filter(e => !same(e, c, n)),

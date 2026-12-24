@@ -189,6 +189,12 @@ test('вторая попытка: подсказка есть у каждого
   assert.equal(X.hint({ k: 'O', o: ['а', 'б', 'в'] }, {}, ['а', 'в', 'б']), 'Начало верное, шагов на своём месте: 1. Продолжите с этого места.');
 });
 
+test('строительное производство: верный вариант не выдаёт себя длиной', () => {
+  const x = D.courses.find(c => c.id === 'osp').q.flatMap(q => q.x).filter(x => x.k === 'Q');
+  const long = x.filter(x => x.o.slice(1).every(o => o.length < x.o[0].length)).length;
+  assert.ok(long / x.length < .4, `верный самый длинный в ${long} из ${x.length}`);   // при случайной длине было бы около четверти
+});
+
 test('календарь даты экзамена: сетка с понедельника, високосный год, переход через год', () => {
   const b = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', 'dates.js'), 'utf8'), b);
   const X = b.window.Dates, g = X.grid(2027, 0);

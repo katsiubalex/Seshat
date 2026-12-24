@@ -6,10 +6,13 @@
   const foot = (html, cls = '') => api.foot(`<div class="foot ${cls}" ${cls ? 'role="status"' : ''}><div>${html}</div></div>`);
   const say = (ok, h, t, b) => { if (b === NEXT) api.passed(); api.hap(ok ? 'success' : 'error'); foot(`<h3>${h}</h3><p>${esc(t)}</p>${b}`, ok ? 'ok' : 'bad'); };
   const NEXT = btn('a="next"', 'Дальше'), par = a => (a || []).map(t => `<p>${esc(t)}</p>`).join('');
+  /* три вида, которые нельзя спутать (RULES.md, «Вид»): вопрос со знаком «?», вариант ответа с буквой, слово в словаре без рамки */
+  const ask = (h, tag = 'p') => `<${tag} class="ask"><i aria-hidden="true">?</i><span>${h}</span></${tag}>`, letter = i => `<i class="lt1" aria-hidden="true">${'АБВГДЕЖЗ'[i]}</i>`;
+  const flow = a => `<ol class="qa">${a.map((x, i) => { const q = x[0].endsWith('?'); return `<li class="${q ? 'qn' : ''}"><i aria-hidden="true">${q ? '?' : i + 1}</i><b>${esc(x[0])}</b>${q ? '<i class="to" aria-hidden="true">→</i>' : ''}<span>${esc(x[1])}</span></li>`; }).join('')}</ol>`;
   /* слова урока: в объяснении открыты, в тренажёре свёрнуты, если слово не новое */
-  const list = t => `<ul class="qa">${t.map(x => `<li><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join('')}</ul>`;
+  const list = t => `<dl class="gl">${t.map(x => `<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>`;
   const words = () => s.k === 'text' ? s.t ? `<h2>Новые слова</h2>${list(s.t)}` : '' : api.words.length ? `<details class="wd" ${s.t ? 'open' : ''}><summary>${s.t ? 'Новые слова' : 'Слова урока'}</summary>${list(s.t || api.words)}</details>` : '';
-  const top = (h, k) => `${k ? `<p class="kick">${k}</p>` : ''}<h1>${esc(h)}</h1>${s.v ? api.pic(s.v) : ''}${LEARN[s.k] ? words() : ''}`;
+  const top = (h, k, q) => `${k ? `<p class="kick">${k}</p>` : ''}${q ? ask(esc(h), 'h1') : `<h1>${esc(h)}</h1>`}${s.v ? api.pic(s.v) : ''}${LEARN[s.k] ? words() : ''}`;
   const LEARN = { sort: 1, find: 1, lab: 1, shift: 1 };
   const max = c => Math.max(...(c.ms || [c.m]).map(m => Lab.plan(m, days(c, m), c.w, 'seq').T));
   const days = (c, m) => c.all ? c.w.map(() => c.all / m) : c.d;
@@ -24,19 +27,19 @@
   const V = {
     text() {
       const c = s.chart;
-      api.show(`${top(s.h)}<div class="read">${par(s.p)}</div>${s.flow ? `<ol class="qa">${s.flow.map(x => `<li><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join('')}</ol>` : ''}${c ? `<div class="card site">${Lab.site(c.d, c.w)}</div>` : ''}${c && c.crews ? `<div class="stat"></div><div class="card pic"></div>${slide(c.m, 1)}<p class="sum" role="status"></p>` : c ? c.modes.map(m => { const p = Lab.plan(c.m, c.d, c.w, m); return `<div class="card stack"><h3>${Lab.MODE[m]}: ${p.T} дн.</h3>${Lab.svg(p, c.d, c.w, max(c))}</div>`; }).join('') : ''}${s.g ? `<div class="card">${api.figure(s.g)}</div>` : ''}${words()}${s.key ? `<p class="key">${esc(s.key)}</p>` : ''}`); if (c && c.crews) slid(c, c.m, 1); foot(NEXT);
+      api.show(`${top(s.h)}<div class="read">${par(s.p)}</div>${s.flow ? flow(s.flow) : ''}${c ? `<div class="card site">${Lab.site(c.d, c.w)}</div>` : ''}${c && c.crews ? `<div class="stat"></div><div class="card pic"></div>${slide(c.m, 1)}<p class="sum" role="status"></p>` : c ? c.modes.map(m => { const p = Lab.plan(c.m, c.d, c.w, m); return `<div class="card stack"><h3>${Lab.MODE[m]}: ${p.T} дн.</h3>${Lab.svg(p, c.d, c.w, max(c))}</div>`; }).join('') : ''}${s.g ? `<div class="card">${api.figure(s.g)}</div>` : ''}${words()}${s.key ? `<p class="key">${esc(s.key)}</p>` : ''}`); if (c && c.crews) slid(c, c.m, 1); foot(NEXT);
     },
     pick() {
       S.o = api.shuf(s.o);
-      api.show(`${top(s.q, 'Ситуация')}<div class="card read">${par(s.p)}</div>${words()}<div class="opts">${S.o.map((o, i) => `<button class="opt" data-b="pick" data-v="${i}">${esc(o[0])}</button>`).join('')}</div>`); foot(btn('a="next"', 'Выберите решение', 1));
+      api.show(`${top(s.q, 'Вопрос', 1)}<div class="card read"><p class="kick">Ситуация</p>${par(s.p)}</div>${words()}<div class="opts">${S.o.map((o, i) => `<button class="opt" data-b="pick" data-v="${i}">${letter(i)}<span>${esc(o[0])}</span></button>`).join('')}</div>`); foot(btn('a="next"', 'Выберите решение', 1));
     },
     sort() {
       S.q = api.shuf(s.i.map((_, i) => i)); S.n = 0;
-      api.show(`${top(s.h, 'Тренажёр')}<p class="mut">${esc(s.p)}</p><p class="sm mut left"></p><div class="card item"></div><div class="opts bins">${s.b.map((b, i) => `<button class="opt" data-b="bin" data-v="${i}">${esc(b)}</button>`).join('')}</div>`); one();
+      api.show(`${top(s.h, 'Тренажёр')}<p class="mut">${esc(s.p)}</p><p class="sm mut left"></p><div class="card item"></div><div class="opts bins">${s.b.map((b, i) => `<button class="opt" data-b="bin" data-v="${i}">${letter(i)}<span>${esc(b)}</span></button>`).join('')}</div>`); one();
     },
     find() {
       S.sel = new Set();
-      api.show(`${top(s.h, 'Найдите нарушения')}<p>${esc(s.p)}</p><div class="opts">${s.i.map((x, i) => `<button class="opt mk" data-b="mark" data-v="${i}" aria-pressed="false"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></i><span>${esc(x[0])}<b class="sm vd" hidden></b><span class="sm why" hidden>${esc(x[2])}</span></span></button>`).join('')}</div>`); foot(btn('b="found"', 'Проверить', 1));
+      api.show(`${top(s.h, 'Найдите нарушения')}${ask(esc(s.p))}<div class="opts">${s.i.map((x, i) => `<button class="opt mk" data-b="mark" data-v="${i}" aria-pressed="false"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></i><span>${esc(x[0])}<b class="sm vd" hidden></b><span class="sm why" hidden>${esc(x[2])}</span></span></button>`).join('')}</div>`); foot(btn('b="found"', 'Проверить', 1));
     },
     lab() {
       Object.assign(S, { t: 0, m: s.m, mode: s.crews ? 1 : s.modes[0] });
@@ -44,20 +47,20 @@
     },
     shift() {
       S.off = s.w.map((_, j) => j ? s.from[j - 1] : 0);
-      api.show(`${top(s.h, 'Тренажёр')}<div class="card"><p>${esc(s.p)}</p><div class="site"></div></div><div class="stat"></div><div class="card pic"></div><div class="ctl stack"></div>`); ctl(); foot(btn('b="take"', 'Проверить график'));
+      api.show(`${top(s.h, 'Тренажёр')}<div class="card">${ask(esc(s.p))}<div class="site"></div></div><div class="stat"></div><div class="card pic"></div><div class="ctl stack"></div>`); ctl(); foot(btn('b="take"', 'Проверить график'));
     },
     test() { api.show(`${top('Проверка')}<div class="read">${par(['Объяснений больше не будет. Дальше задания на понимание: новые ситуации, которых в уроке не было.', 'После ошибки будет подсказка и вторая попытка. Такое задание вернётся в конце. Решите его верно, и ошибка снимется.'])}</div>`); foot(btn('a="next"', 'Начать проверку')); },
     tell() {
-      api.show(`${top('Ответьте на билет', 'По памяти')}<p>${esc(api.title)}</p><p class="mut">Проговорите ответ вслух или набросайте тезисы. Потом сравните с планом. Текст никуда не отправляется и не сохраняется.</p><textarea class="inp" rows="7" aria-label="Ваш ответ" placeholder="Мои тезисы"></textarea>`); foot(btn('b="open"', 'Сравнить с планом'));
+      api.show(`${top('Ответьте на билет', 'По памяти')}${ask(esc(api.title))}<p class="mut">Проговорите ответ вслух или набросайте тезисы. Потом сравните с планом. Текст никуда не отправляется и не сохраняется.</p><textarea class="inp" rows="7" aria-label="Ваш ответ" placeholder="Мои тезисы"></textarea>`); foot(btn('b="open"', 'Сравнить с планом'));
     }
   };
   function one() {
-    const i = S.q[0]; $('.left').textContent = `Осталось: ${S.q.length}`; $('.item').innerHTML = `<p>${esc(s.i[i][0])}</p>`; S.lock = 0;
+    const i = S.q[0]; $('.left').textContent = `Осталось: ${S.q.length}`; $('.item').innerHTML = ask(esc(s.i[i][0])); S.lock = 0;
     box.querySelectorAll('.bins .opt').forEach(b => b.classList.remove('ok', 'bad')); foot(btn('a="next"', 'Выберите, куда отнести', 1));
   }
   function goal() {
     const q = s.q[S.t]; if (q.at) S.m = q.at; S.ok = 0; if (s.crews) { S.mode = 1; $('.ctl').innerHTML = slide(S.m, 1); }
-    $('.goal').innerHTML = `<p class="sm mut">Задача ${S.t + 1} из ${s.q.length}</p><p>${esc(q.q)}</p><div class="site"></div>`; ctl(); foot(btn('b="take"', 'Принять решение'));
+    $('.goal').innerHTML = `<p class="sm mut">Задача ${S.t + 1} из ${s.q.length}</p>${ask(esc(q.q))}<div class="site"></div>`; ctl(); foot(btn('b="take"', 'Принять решение'));
   }
   const now = () => { const d = S.off ? s.d : days(s, S.m); return [Lab.plan(S.off ? s.m : S.m, d, s.w, S.mode, S.off), d]; };
   function ctl() {
@@ -104,5 +107,5 @@
     chk(v, b) { S.chk[v] = !S.chk[v]; b.setAttribute('aria-pressed', S.chk[v]); api.hap('sel'); },
     told() { api.missed(api.plan.map((_, i) => i).filter(i => !S.chk[i])); }
   };
-  root.Teach = { KINDS: Object.keys(V), verdict, list: (t, e) => { api = api || {}; api.esc = e; return list(t); }, get: () => [s, api, S], set: a => { [s, api, S] = a; box = api.box; }, render(step, a) { s = step; api = a; S = {}; box = a.box; V[s.k](); }, act(k, v, b) { H[k](v, b); } };
+  root.Teach = { ask, letter, KINDS: Object.keys(V), verdict, list: (t, e) => { api = api || {}; api.esc = e; return list(t); }, get: () => [s, api, S], set: a => { [s, api, S] = a; box = api.box; }, render(step, a) { s = step; api = a; S = {}; box = a.box; V[s.k](); }, act(k, v, b) { H[k](v, b); } };
 })(window);

@@ -1,4 +1,4 @@
-/* «Не согласны или нашли ошибку?»: снимок экрана, текст поправки и отправка автору через бота (bot/server/worker.mjs, адрес /report).
+/* «Не согласны, нашли ошибку или есть предложение?»: снимок экрана, текст поправки и отправка автору через бота (bot/server/worker.mjs, адрес /report).
    Если бот недоступен или приложение открыто в браузере, открывается чат с автором с готовым текстом. */
 (function (root) {
   const API = 'https://seshat-bot.katsiubalex.workers.dev/report', MAX = 700;
@@ -51,7 +51,7 @@
   Report.send = async (init, p, t, img) => {
     const f = new FormData(); f.append('init', init); f.append('c', p.c); f.append('n', p.n || ''); f.append('page', p.name); f.append('text', t); if (img) f.append('photo', img, 'screen.png');
     const s = new AbortController(), k = setTimeout(() => s.abort(), 20000);
-    try { const r = await fetch(API, { method: 'POST', body: f, signal: s.signal }); return r.ok && (await r.json()).ok === true; } catch (e) { return false; } finally { clearTimeout(k); }
+    try { const r = await fetch(API, { method: 'POST', body: f, signal: s.signal }); const j = r.ok && await r.json(); return j && j.ok === true ? j : null; } catch (e) { return null; } finally { clearTimeout(k); }
   };
   /* выбор места: страница прокручивается под рамкой, углы рамки двигаются; done получает обещание снимка или null */
   let cancel = null;
@@ -83,12 +83,16 @@
     app.inert = bot.inert = true; bot.style.visibility = 'hidden'; cancel = () => end(null); addEventListener('keydown', key);
     document.body.append(el); app.style.paddingBottom = el.querySelector('.pb').offsetHeight + 20 + 'px'; draw(); el.querySelector('[data-r=ok]').focus({ preventScroll: true });
   };
+  /* без разрешения бот не сможет написать человеку: Telegram спрашивает его один раз */
+  const allow = tg => new Promise(ok => {
+    try { const u = tg.initDataUnsafe.user; if (u.allows_write_to_pm || !tg.isVersionAtLeast('6.9')) return ok(); tg.requestWriteAccess(() => ok()); setTimeout(ok, 30000); } catch (e) { ok(); }
+  });
   /* o: page, dm, tg, inTg, esc */
   Report.open = o => {
     let shot = Report.shot(), hid = false; const d = document.createElement('dialog'), p = o.page, long = document.documentElement.scrollHeight > innerHeight + 40; let img = null, busy = false, url = '';
     d.className = 'dlg'; d.setAttribute('aria-labelledby', 'rep-h');
     const note = o.inTg ? 'Автор получит текст, снимок и ваше имя в Telegram, чтобы ответить.' : 'Откроется чат с автором в Telegram с готовым текстом.';
-    d.innerHTML = `<div class="stack"><h2 id="rep-h">Что здесь не так?</h2><p class="sm mut">${o.esc(p.name)}</p><textarea class="inp" rows="3" maxlength="${MAX}" aria-label="Поправка" placeholder="Напишите, с чем не согласны и как правильно"></textarea>
+    d.innerHTML = `<div class="stack"><h2 id="rep-h">Что исправить или добавить?</h2><p class="sm mut">${o.esc(p.name)}</p><textarea class="inp" rows="3" maxlength="${MAX}" aria-label="Сообщение" placeholder="Напишите, с чем не согласны или что предлагаете"></textarea>
       <div class="rshot"><span class="sm mut">Готовлю снимок экрана</span></div>${long ? '<button class="btn sec" data-r="pick">Выбрать место на странице</button>' : ''}<p class="sm mut" role="status">${note}</p><div class="cb"><button class="btn sec" data-r="no">Отмена</button><button class="btn" data-r="go" disabled>${o.inTg ? 'Отправить' : 'Открыть чат'}</button></div></div>`;
     const $ = s => d.querySelector(s), ta = $('textarea'), go = $('[data-r=go]'), st = $('[role=status]'), pic = $('.rshot'); ta.value = Report.draft; go.disabled = !ta.value.trim();
     const put = () => {
@@ -107,9 +111,9 @@
     d.onclick = async e => {
       const b = e.target.closest('[data-r]'); if (!b) return e.target === d && !busy && d.close(); if (b.dataset.r === 'no') return d.close(); if (busy) return; if (b.dataset.r === 'pick') return pick();
       if (mode === 'chat') return chat();
-      busy = true; go.disabled = true; go.textContent = 'Отправляю'; await shot;
+      busy = true; go.disabled = true; go.textContent = 'Отправляю'; await shot; await allow(o.tg);
       const ok = await Report.send(o.tg.initData, p, ta.value.trim(), img); busy = false; if (!d.isConnected) return;
-      if (ok) { Report.draft = ''; ta.hidden = true; const k = $('[data-r=pick]'); if (k) k.remove(); st.textContent = 'Ответ автора придёт в чат с ботом.'; $('h2').textContent = 'Замечание отправлено'; go.remove(); $('[data-r=no]').textContent = 'Закрыть'; return; }
+      if (ok) { Report.draft = ''; ta.hidden = true; const k = $('[data-r=pick]'); if (k) k.remove(); st.textContent = ok.chat === false ? 'Чтобы получить ответ, откройте чат с @seshat_exam_bot и нажмите «Старт».' : 'Ответ придёт в чат с ботом.'; $('h2').textContent = ok.n ? `Заявка #${ok.n} принята` : 'Заявка отправлена'; go.remove(); $('[data-r=no]').textContent = 'Закрыть'; return; }
       mode = 'chat'; go.disabled = false; go.textContent = 'Открыть чат'; st.textContent = 'Отправить через бота не получилось. Напишите автору в чат: текст уже готов.';
     };
     d.onclose = () => { if (hid || d.open) return; if (url) URL.revokeObjectURL(url); d.remove(); }; document.body.append(d); d.showModal(); ta.focus();

@@ -1,5 +1,5 @@
 /* Чат бота @seshat_exam_bot: приветствие с выбором экзамена и настройка новостей. Запуск: README.md рядом.
-   Секрет BOT_TOKEN обязателен. Хранилище SUBS: номер чата → '1' (новости включены) или '0' (отключены).
+   Секрет BOT_TOKEN обязателен. Хранилище SUBS: номер чата → '1' (новости включены) или '0' (отключены); там же номера заявок.
    Секрет OWNER: номер чата владельца. Только ему доступны рассылка и /stats, ему же приходят замечания из приложения. */
 const SITE = 'https://katsiubalex.github.io/Seshat/';
 const COURSES = [['opv', 'Природные воды'], ['osv', 'Сточные воды'], ['evv', 'Эксплуатация ВиВ'], ['rvv', 'Региональные вопросы'], ['eco', 'Экономика'], ['osp', 'Организация стройки']];
@@ -40,7 +40,7 @@ async function people(env) {
   const all = []; let cursor;
   do {
     const p = await env.SUBS.list({ cursor });
-    for (const k of p.keys) all.push({ id: k.name, on: (k.metadata?.v ?? await env.SUBS.get(k.name)) === '1' });
+    for (const k of p.keys) if (/^\d+$/.test(k.name)) all.push({ id: k.name, on: (k.metadata?.v ?? await env.SUBS.get(k.name)) === '1' });
     cursor = p.list_complete ? null : p.cursor;
   } while (cursor);
   return all;
@@ -90,10 +90,10 @@ export async function person(init, token, now = Date.now()) {
   try { const u = JSON.parse(p.get('user')); return Number.isSafeInteger(u.id) ? u : null; } catch (e) { return null; }
 }
 const safe = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const last = new Map();   // защита от частых нажатий, в хранилище ничего не пишется
+const last = new Map();   // защита от частых нажатий
 async function report(req, env) {
-  const say = (ok, status = 200) => Response.json({ ok }, { status, headers: { 'access-control-allow-origin': '*' } });
-  if (!env.OWNER) return say(false, 503);
+  const say = (ok, status = 200, more) => Response.json({ ok, ...more }, { status, headers: { 'access-control-allow-origin': '*' } });
+  if (!env.OWNER || !env.SUBS) return say(false, 503);
   if (Number(req.headers.get('content-length')) > 9e6) return say(false, 413);
   let f; try { f = await req.formData(); } catch (e) { return say(false, 400); }
   const get = (k, n) => String(f.get(k) || '').trim().slice(0, n), u = await person(String(f.get('init') || ''), env.BOT_TOKEN), text = get('text', 700);
@@ -101,21 +101,60 @@ async function report(req, env) {
   if (!text) return say(false, 400);
   if (Date.now() - (last.get(u.id) || 0) < 5000) return say(false, 429);
   last.set(u.id, Date.now());
-  /* номер отправителя спрятан в ссылке: по нему бот перешлёт ваш ответ */
-  const link = `${SITE}exam/?${new URLSearchParams({ c: get('c', 8), q: get('n', 12), u: u.id })}`, name = [u.first_name, u.last_name].filter(Boolean).join(' ').slice(0, 80) + (u.username ? ` @${u.username}` : '');
-  const html = `<b>Замечание</b>\n<a href="${safe(link)}">${safe(get('page', 180)) || 'Открыть'}</a>\n\n${safe(text)}\n\n${safe(name)}`, chat_id = env.OWNER.trim(), photo = f.get('photo');
+  const n = await nextTicket(env), link = `${SITE}exam/?${new URLSearchParams({ c: get('c', 8), q: get('n', 12) })}`, place = `<a href="${safe(link)}">${safe(get('page', 180)) || 'Открыть'}</a>\n\n${safe(text)}`, photo = f.get('photo');
+  const toOwner = { chat_id: env.OWNER.trim(), parse_mode: 'HTML', reply_markup: ticketButton(n, u.id, 'a', 0) }, html = `<b>Заявка #${n}</b>\n${place}\n\n${safe(fullName(u))}`;
+  let r = { ok: false }, file = null;
   if (photo && typeof photo !== 'string') {
-    const b = new FormData(); b.append('chat_id', chat_id); b.append('parse_mode', 'HTML'); b.append('caption', html); b.append('photo', photo, 'screen.png');
-    const r = await (await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendPhoto`, { method: 'POST', body: b })).json(); if (r.ok) return say(true);
+    const b = new FormData(); for (const [k, v] of Object.entries(toOwner)) b.append(k, typeof v === 'string' ? v : JSON.stringify(v)); b.append('caption', html); b.append('photo', photo, 'screen.png');
+    r = await (await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendPhoto`, { method: 'POST', body: b })).json(); if (r.ok) file = r.result?.photo?.at(-1)?.file_id;
   }
-  const ok = !!(await call(env, 'sendMessage', { chat_id, parse_mode: 'HTML', text: html })).ok; if (!ok) last.delete(u.id);
-  return say(ok, ok ? 200 : 502);
+  if (!r.ok) r = await call(env, 'sendMessage', { ...toOwner, text: html });
+  if (!r.ok) { last.delete(u.id); return say(false, 502); }
+  /* заявка уже у владельца: сбой хранилища или подтверждения не должен вызвать повторную отправку */
+  try { await env.SUBS.put('n', String(n)); await env.SUBS.put('a:' + u.id, String(n)); } catch (e) { console.error(e.name); }
+  const mine = r.result?.message_id || 0, copy = { chat_id: u.id, parse_mode: 'HTML', reply_markup: ticketButton(n, u.id, 'u', mine) }, note = `<b>Заявка #${n} принята</b>\n${place}\n\nОтвет придёт в этот чат.`;
+  let c = file ? await call(env, 'sendPhoto', { ...copy, photo: file, caption: note }) : { ok: false };
+  if (!c.ok) c = await call(env, 'sendMessage', { ...copy, text: note });
+  if (c.ok && mine) await call(env, 'editMessageReplyMarkup', { chat_id: env.OWNER.trim(), message_id: mine, reply_markup: ticketButton(n, u.id, 'a', c.result?.message_id || 0) });
+  return say(true, 200, { n, chat: !!c.ok });
 }
-/* владелец отвечает на замечание через «Ответить», ответ уходит автору замечания */
-const sender = m => { for (const e of m?.from?.is_bot ? m.caption_entities || m.entities || [] : []) if (e.type === 'text_link' && e.url.startsWith(SITE + 'exam/')) { const u = new URL(e.url).searchParams.get('u'); if (/^\d+$/.test(u || '')) return Number(u); } return null; };
-async function answer(m, to, env) {
-  const r = m.text ? await call(env, 'sendMessage', { chat_id: to, text: `Ответ на ваше замечание:\n\n${m.text}`.slice(0, 4096) }) : await call(env, 'copyMessage', { chat_id: to, from_chat_id: m.chat.id, message_id: m.message_id });
-  return call(env, 'sendMessage', { chat_id: m.chat.id, reply_parameters: { message_id: m.message_id }, text: r.ok ? 'Ответ отправлен.' : 'Ответ не доставлен: человек не открывал чат с ботом или заблокировал его.' });
+
+/* Заявки. Всё нужное для переписки записано в кнопке под сообщением: tk:номер:отправитель:чья сторона (a владелец, u отправитель):номер парного сообщения в чате собеседника.
+   В хранилище лежат только счётчик n, последняя заявка человека a:<чат> и отметка о решённой заявке t:<номер>:<чат>. Тексты и снимки не хранятся.
+   Хранилище может около минуты отдавать старое значение, поэтому свежее дублируется в памяти. */
+let top = 0; const closed = new Set();
+async function nextTicket(env) { return top = Math.max(top, Number(await env.SUBS.get('n')) || 0) + 1; }
+const fullName = u => [u.first_name, u.last_name].filter(Boolean).join(' ').slice(0, 80) + (u.username ? ` @${u.username}` : '');
+const ticketButton = (n, u, side, peer, done) => ({ inline_keyboard: [[{ text: done ? `Заявка #${n} решена` : 'Заявка решена', callback_data: `tk:${n}:${u}:${side}:${peer}` }]] });
+const parse = (s, from, env) => { const [, n, u, side, peer] = /^tk:(\d+):(\d+):([au]):(\d+)$/.exec(s || '') || []; return n && (side === 'a' ? isOwner(from, env) : String(from) === u) ? { n, u, side, peer: Number(peer) } : null; };
+const ticketOf = (m, from, env) => { for (const b of (m?.from?.is_bot && m.reply_markup?.inline_keyboard || []).flat()) { const t = parse(b.callback_data, from, env); if (t) return t; } return null; };
+const isClosed = async (t, env) => closed.has(`t:${t.n}:${t.u}`) || await env.SUBS.get(`t:${t.n}:${t.u}`) !== null;
+const other = (t, env) => t.side === 'a' ? { chat: t.u, side: 'u' } : { chat: env.OWNER.trim(), side: 'a' };
+const quote = id => id ? { reply_parameters: { message_id: id, allow_sending_without_reply: true } } : {};
+
+async function relay(m, t, env) {
+  const say = (text, k) => call(env, 'sendMessage', { chat_id: m.chat.id, ...quote(m.message_id), text, reply_markup: k });
+  if (await isClosed(t, env)) return say(`Заявка #${t.n} уже решена, сообщение не передано.${t.side === 'u' ? ' Если вопрос остался, отправьте новую заявку из приложения.' : ''}`);
+  const to = other(t, env), head = t.side === 'a' ? `<b>Ответ на замечание #${t.n}</b>` : `<b>Заявка #${t.n}: ответ</b>\n${safe(fullName(m.from))}`;
+  const base = { chat_id: to.chat, parse_mode: 'HTML', ...quote(t.peer), reply_markup: ticketButton(t.n, t.u, to.side, m.message_id) }, copy = { ...base, from_chat_id: m.chat.id, message_id: m.message_id };
+  let r;
+  if (m.text) r = await call(env, 'sendMessage', { ...base, text: `${head}\n\n${safe(m.text.slice(0, 3900))}` });
+  else if (m.photo || m.video || m.document || m.audio || m.voice || m.animation) r = await call(env, 'copyMessage', { ...copy, caption: `${head}\n\n${safe((m.caption || '').slice(0, 850))}` });
+  else { r = await call(env, 'sendMessage', { ...base, text: head }); if (r.ok) r = await call(env, 'copyMessage', copy); }   // у стикера и видеокружка подписи нет
+  if (!r.ok) return say(t.side === 'a' ? 'Ответ не доставлен: человек не открывал чат с ботом или заблокировал его.' : 'Передать не получилось. Попробуйте ещё раз позже.');
+  if (t.side === 'a') try { await env.SUBS.put('a:' + t.u, t.n); } catch (e) { console.error(e.name); }
+  return say(`Передано по заявке #${t.n}.`, ticketButton(t.n, t.u, t.side, r.result?.message_id || 0));
+}
+
+/* любая сторона заканчивает общение, вторая получает сообщение об этом */
+async function finish(q, t, env) {
+  const chat_id = q.message.chat.id, was = await isClosed(t, env), to = other(t, env), key = `t:${t.n}:${t.u}`;
+  if (!was) { await env.SUBS.put(key, '1'); closed.add(key); }
+  await call(env, 'editMessageReplyMarkup', { chat_id, message_id: q.message.message_id, reply_markup: ticketButton(t.n, t.u, t.side, t.peer, true) });
+  if (was) return;
+  await call(env, 'sendMessage', { chat_id, text: `Заявка #${t.n} решена. Переписка по ней закончена.` });
+  if (t.peer) await call(env, 'editMessageReplyMarkup', { chat_id: to.chat, message_id: t.peer, reply_markup: ticketButton(t.n, t.u, to.side, q.message.message_id, true) });
+  return call(env, 'sendMessage', { chat_id: to.chat, ...quote(t.peer), text: `Заявка #${t.n} решена: ${t.side === 'a' ? 'её закрыл автор приложения. Если вопрос остался, отправьте новую заявку из приложения.' : 'её закрыл отправитель.'}` });
 }
 
 async function onMessage(m, env) {
@@ -128,9 +167,16 @@ async function onMessage(m, env) {
     return call(env, 'sendMessage', { chat_id: id, ...settings(false) });
   }
   if (cmd === '/stats' && !env.OWNER) return call(env, 'sendMessage', { chat_id: id, text: `Номер этого чата: ${id}` });
+  if (env.SUBS && env.OWNER && !cmd.startsWith('/')) {
+    const t = ticketOf(m.reply_to_message, id, env); if (t) return relay(m, t, env);
+    /* отправитель часто пишет без «Ответить»: сообщение идёт в его последнюю заявку, пока она не решена */
+    const n = !isOwner(id, env) && await env.SUBS.get('a:' + id), open = n && { n, u: String(id), side: 'u', peer: 0 };
+    if (open && !await isClosed(open, env)) return relay(m, open, env);
+  }
   if (isOwner(id, env)) {
     if (cmd === '/stats') return stats(id, env);
-    const to = sender(m.reply_to_message); if (to) return answer(m, to, env);
+    /* ответ на сообщение бота не из заявки не должен превратиться в рассылку */
+    if (m.reply_to_message?.from?.is_bot && !cmd.startsWith('/')) return call(env, 'sendMessage', { chat_id: id, text: 'Это сообщение не из заявки, ответ никому не передан.' });
     if (env.SUBS && !cmd.startsWith('/')) return offer(m, env);
   }
   if (cmd !== '/start') return call(env, 'sendMessage', { chat_id: id, text: 'Выберите экзамен, и откроется приложение. Вопросы и ошибки: @katsiubalex_DM', reply_markup: keyboard });
@@ -145,6 +191,7 @@ async function onButton(q, env) {
   await call(env, 'answerCallbackQuery', { callback_query_id: q.id });
   if (!env.SUBS || !q.message) return;
   if (/^send:(no|\d+:\d+:\d+)$/.test(q.data) && isOwner(q.from.id, env)) return broadcast(q, env);
+  const t = env.OWNER && parse(q.data, q.from.id, env); if (t) return finish(q, t, env);
   if (!/^news:[01]$/.test(q.data)) return;
   const v = q.data.slice(5), id = q.message.chat.id;
   await mark(env, id, v);

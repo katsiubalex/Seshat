@@ -103,21 +103,24 @@ const signed = (user, date = Math.floor(Date.now() / 1000)) => {
   const p = { auth_date: String(date), query_id: 'x', user: JSON.stringify(user) }, key = crypto.createHmac('sha256', 'WebAppData').update('t').digest();
   return new URLSearchParams({ ...p, hash: crypto.createHmac('sha256', key).update(Object.keys(p).sort().map(k => `${k}=${p[k]}`).join('\n')).digest('hex') }).toString();
 };
-async function report(fields, { owner = '7', ok = () => true } = {}) {
+/* Telegram с номерами сообщений: одна и та же подмена для /report и /hook */
+const tele = () => { let id = 100; return (m, b) => ({ ok: true, result: { message_id: ++id, ...(m === 'sendPhoto' ? { photo: [{ file_id: 's' }, { file_id: 'big' }] } : {}) } }); };
+async function report(fields, { owner = '7', subs = store(), reply = tele() } = {}) {
   const w = await load(), calls = [], real = globalThis.fetch, f = new FormData(); for (const [k, v] of Object.entries(fields)) f.append(k, v);
-  globalThis.fetch = async (u, o) => { const m = u.split('/').pop(), b = typeof o.body === 'string' ? JSON.parse(o.body) : Object.fromEntries(o.body); calls.push([m, b]); return Response.json({ ok: ok(m) }); };
-  try { const r = await w.default.fetch(new Request('https://w.test/report', { method: 'POST', body: f }), { BOT_TOKEN: 't', OWNER: owner }); return { status: r.status, cors: r.headers.get('access-control-allow-origin'), calls }; } finally { globalThis.fetch = real; }
+  globalThis.fetch = async (u, o) => { const m = u.split('/').pop(), b = typeof o.body === 'string' ? JSON.parse(o.body) : Object.fromEntries(o.body); if (typeof b.reply_markup === 'string') b.reply_markup = JSON.parse(b.reply_markup); calls.push([m, b]); return Response.json(reply(m, b)); };
+  try { const r = await w.default.fetch(new Request('https://w.test/report', { method: 'POST', body: f }), { BOT_TOKEN: 't', OWNER: owner, SUBS: subs || undefined }); return { status: r.status, cors: r.headers.get('access-control-allow-origin'), json: await r.json(), calls }; } finally { globalThis.fetch = real; }
 }
+const data = b => b.reply_markup.inline_keyboard[0][0].callback_data;
 const png = () => new Blob([new Uint8Array(4)], { type: 'image/png' });
 
 test('замечание из приложения приходит владельцу со снимком, местом и именем', async () => {
   const r = await report({ init: signed({ id: 101, first_name: '<Аня>', username: 'anya' }), c: 'osp', n: '11', page: 'Вопрос 11. урок, шаг 5', text: 'a < b', photo: png() }), [[m, b]] = r.calls;
   assert.equal(r.status, 200); assert.equal(r.cors, '*'); assert.equal(m, 'sendPhoto'); assert.equal(b.chat_id, '7'); assert.equal(b.photo.size, 4);
-  assert.ok(b.caption.includes('Вопрос 11. урок, шаг 5') && b.caption.includes('a &lt; b') && b.caption.includes('&lt;Аня&gt; @anya') && b.caption.includes('c=osp&amp;q=11&amp;u=101'), b.caption);
+  assert.ok(b.caption.includes('Вопрос 11. урок, шаг 5') && b.caption.includes('a &lt; b') && b.caption.includes('&lt;Аня&gt; @anya') && b.caption.includes('c=osp&amp;q=11'), b.caption);
   const long = (await report({ init: signed({ id: 102, first_name: 'я'.repeat(200), username: 'u'.repeat(32) }), c: 'osp', n: '11', page: 'п'.repeat(900), text: 'т'.repeat(3000), photo: png() })).calls[0][1].caption;
   assert.ok(long.replace(/<[^>]+>/g, '').length <= 1024);          // предел подписи Telegram
-  const t = await report({ init: signed({ id: 103 }), c: 'osp', page: 'x', text: 'y', photo: png() }, { ok: m => m !== 'sendPhoto' });
-  assert.deepEqual(t.calls.map(c => c[0]), ['sendPhoto', 'sendMessage']); assert.equal(t.status, 200);
+  const t = await report({ init: signed({ id: 103 }), c: 'osp', page: 'x', text: 'y', photo: png() }, { reply: m => ({ ok: m !== 'sendPhoto' }) });
+  assert.deepEqual(t.calls.map(c => c[0]), ['sendPhoto', 'sendMessage', 'sendMessage']); assert.equal(t.status, 200);
 });
 
 test('замечание без подписи Telegram, с чужой или старой подписью не принимается', async () => {
@@ -125,16 +128,44 @@ test('замечание без подписи Telegram, с чужой или с
   for (const init of ['', good.replace('104', '105'), old]) { const r = await report({ init, page: 'x', text: 'y' }); assert.equal(r.status, 403); assert.equal(r.calls.length, 0); }
   assert.equal((await report({ init: good, page: 'x', text: ' ' })).status, 400);
   assert.equal((await report({ init: good, page: 'x', text: 'y' }, { owner: '' })).status, 503);
+  assert.equal((await report({ init: good, page: 'x', text: 'y' }, { subs: null })).status, 503);
   assert.equal((await report({ init: good, page: 'x', text: 'y' })).status, 200);
   assert.equal((await report({ init: good, page: 'x', text: 'y' })).status, 429);
 });
 
-test('ответ владельца на замечание уходит отправителю, чужой ответ и обычное сообщение нет', async () => {
-  const subs = store(), re = { from: { is_bot: true }, caption_entities: [{ type: 'text_link', url: 'https://katsiubalex.github.io/Seshat/exam/?c=osp&q=11&u=101' }] };
-  const m = (o = {}) => ({ ...msg('Спасибо, исправил'), message_id: 5, reply_to_message: re, ...o });
-  const a = (await run(m(), { subs, owner: '7' })).calls;
-  assert.equal(a[0][1].chat_id, 101); assert.match(a[0][1].text, /Спасибо, исправил/); assert.match(a[1][1].text, /Ответ отправлен/);
-  assert.match((await run(m(), { subs, owner: '7', reply: (x, b) => b.chat_id === 101 ? { ok: false } : null })).calls[1][1].text, /не доставлен/);
-  assert.ok((await run(m({ reply_to_message: undefined }), { subs, owner: '7' })).calls.every(c => c[1].chat_id === 7));
-  assert.ok((await run(m(), { subs, owner: '8' })).calls.every(c => c[1].chat_id === 7));
+test('заявка: номер, подтверждение отправителю, ответы в обе стороны, закрытие', async () => {
+  const subs = store(), reply = tele(), opt = { subs, owner: '7', reply }; subs.s.set('n', '500'); subs.s.set('201', '1');
+  const r = await report({ init: signed({ id: 201, first_name: 'Аня' }), c: 'osp', n: '11', page: 'Вопрос 11', text: 'Здесь ошибка', photo: png() }, opt), [own, ack, link] = r.calls;
+  assert.deepEqual(r.json, { ok: true, n: 501, chat: true }); assert.match(own[1].caption, /Заявка #501/);
+  assert.equal(ack[0], 'sendPhoto'); assert.equal(ack[1].chat_id, 201); assert.equal(ack[1].photo, 'big'); assert.match(ack[1].caption, /Заявка #501 принята[^]*Здесь ошибка/);
+  assert.equal(data(ack[1]), 'tk:501:201:u:101'); assert.equal(link[0], 'editMessageReplyMarkup'); assert.equal(data(link[1]), 'tk:501:201:a:102');
+  const say = (from, id, text, on, more = {}) => run({ text, message_id: id, chat: { id: from, type: 'private' }, from: { id: from, first_name: 'Аня' }, reply_to_message: on && { from: { is_bot: true }, reply_markup: on.reply_markup }, ...more }, opt).then(x => x.calls);
+  const a = await say(7, 40, 'Где <именно>?', link[1]);
+  assert.equal(a[0][1].chat_id, '201'); assert.match(a[0][1].text, /Ответ на замечание #501[^]*Где &lt;именно&gt;\?/); assert.equal(a[0][1].reply_parameters.message_id, 102); assert.match(a[1][1].text, /Передано по заявке #501/);
+  const b = await say(201, 50, 'В пункте 3', a[0][1]);
+  assert.equal(b[0][1].chat_id, '7'); assert.match(b[0][1].text, /Заявка #501: ответ[^]*Аня[^]*В пункте 3/); assert.equal(b[0][1].reply_parameters.message_id, 40);
+  assert.equal((await say(201, 51, 'И ещё', null))[0][1].chat_id, '7');                       // без «Ответить» попадает в последнюю заявку
+  const pic = await say(201, 52, undefined, a[0][1], { photo: [{}], caption: 'фото' }); assert.equal(pic[0][0], 'copyMessage'); assert.match(pic[0][1].caption, /#501[^]*фото/);
+  assert.ok((await say(202, 60, 'чужой', a[0][1])).every(c => c[1].chat_id === 202));          // чужая кнопка не действует
+  assert.match((await say(7, 41, 'Новость', null))[0][1].text, /Получателей: 1\./);              // записи заявок не считаются подписчиками
+  assert.match((await say(7, 42, 'мимо', { reply_markup: undefined }))[0][1].text, /никому не передан/);
+  const press = (from, d) => run({ id: 'q', data: d, from: { id: from }, message: { message_id: 70, chat: { id: from } } }, opt).then(x => x.calls.slice(1));
+  assert.equal((await press(202, data(b[0][1]))).length, 0); assert.ok(!subs.s.has('t:501:201'));
+  const end = await press(201, data(a[0][1])), texts = end.filter(c => c[0] === 'sendMessage').map(c => [String(c[1].chat_id), c[1].text]);
+  assert.deepEqual(texts.map(t => t[0]), ['201', '7']); assert.ok(texts.every(t => /Заявка #501 решена/.test(t[1])));
+  assert.deepEqual((await press(7, data(b[0][1]))).map(c => c[0]), ['editMessageReplyMarkup']);  // второе закрытие никого не беспокоит
+  for (const [from, on] of [[7, b[0][1]], [201, a[0][1]]]) { const c = await say(from, 80, 'ещё', on); assert.equal(c.length, 1); assert.equal(c[0][1].chat_id, from); assert.match(c[0][1].text, /уже решена/); }
+  assert.match((await say(201, 81, 'привет', null))[0][1].text, /Выберите экзамен/);
+  assert.equal((await report({ init: signed({ id: 203 }), page: 'x', text: 'y' }, opt)).json.n, 502);
+});
+
+test('владелец может проверить заявку на себе: стороны не путаются', async () => {
+  const opt = { subs: store(), owner: '7', reply: tele() }, r = await report({ init: signed({ id: 7, first_name: 'Я' }), page: 'x', text: 'y' }, opt), own = r.calls[2][1], ack = r.calls[1][1];
+  const say = on => run({ text: 'ответ', message_id: 5, chat: { id: 7, type: 'private' }, from: { id: 7 }, reply_to_message: { from: { is_bot: true }, reply_markup: on.reply_markup } }, opt).then(x => x.calls[0][1].text);
+  assert.match(await say(own), /Ответ на замечание/); assert.match(await say(ack), /: ответ/);
+});
+
+test('отправитель не открывал чат с ботом: заявка принята, приложение об этом знает', async () => {
+  const t = tele(), r = await report({ init: signed({ id: 301 }), page: 'x', text: 'y' }, { reply: (m, b) => b.chat_id === 301 ? { ok: false, error_code: 403 } : t(m, b) });
+  assert.equal(r.status, 200); assert.equal(r.json.chat, false); assert.equal(r.calls.length, 2);
 });

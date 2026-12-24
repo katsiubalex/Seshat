@@ -236,21 +236,32 @@
   }
   function check() {
     const { x } = A; if (A.done) return; let ok = false, ans = '';
+    const num = document.getElementById('num'), v = num ? parseFloat(num.value.replace(/\s/g, '').replace(',', '.')) : 0;
+    if (!A.tried && !A.s.again && L.mode !== 'test' && Lesson.wrong(x, x.k === 'N' ? v : x.k === 'O' ? A.seq.map(i => A.o[i]) : A.o && A.o[A.sel])) return second(v);
     if (x.k === 'Q') { ok = A.o[A.sel] === x.o[0]; ans = x.o[0]; app.querySelectorAll('.opt').forEach((b, i) => b.classList.add(A.o[i] === x.o[0] ? 'ok' : i === A.sel ? 'bad' : 'off')); }
     if (x.k === 'T') { ok = A.o[A.sel] === x.a; ans = x.a ? 'Утверждение верно' : 'Утверждение неверно'; app.querySelectorAll('.opt').forEach((b, i) => b.classList.add(A.o[i] === x.a ? 'ok' : i === A.sel ? 'bad' : 'off')); }
     if (x.k === 'O') { const t = A.seq.map(i => A.o[i]); ok = t.join('|') === x.o.join('|'); ans = x.o.join(' → '); app.querySelectorAll('.seq .opt').forEach((b, i) => b.classList.add(t[i] === x.o[i] ? 'ok' : 'bad')); }
-    if (x.k === 'N') { const v = parseFloat(document.getElementById('num').value.replace(/\s/g, '').replace(',', '.')); ok = Math.abs(v - x.a) <= Math.abs(x.a) * x.d / 100 + 1e-9; ans = `${fmt(x.a, 2)} ${x.u}`; document.getElementById('num').blur(); }
+    if (x.k === 'N') { ok = Lesson.near(x, v); ans = `${fmt(x.a, 2)} ${x.u}`; num.blur(); }
     if (x.k === 'P') { ok = !A.miss; ans = 'Все пары на месте'; }
     result(ok, ans);
   }
+  /* вторая попытка: подсказка без ответа; ошибка всё равно засчитана, задание вернётся */
+  function second(v) {
+    const { s, x } = A, seq = A.seq.map(i => A.o[i]); A.tried = true; hap('error');
+    if (x.k === 'Q') { const b = app.querySelectorAll('.opt')[A.sel]; b.classList.remove('sel'); b.classList.add('bad'); b.disabled = true; A.sel = null; }
+    if (x.k === 'O') { A.seq = A.seq.slice(0, Lesson.prefix(x, seq)); drawO(); }
+    if (x.k === 'N') { document.getElementById('num').blur(); const d = app.querySelector('details'); if (d) d.open = true; }
+    bot.innerHTML = `<div class="foot bad" role="status"><div><h3>Неверно, попробуйте ещё раз</h3><p>${nb(Lesson.hint(x, s.q, x.k === 'N' ? v : seq))}</p><div class="cb"><button class="btn sec" data-a="give">Показать ответ</button><button class="btn" data-a="check" disabled>Проверить</button></div></div></div>`;
+    app.style.paddingBottom = bot.firstElementChild.offsetHeight + 20 + 'px';
+  }
   function result(ok, ans) {
-    const { s, x } = A; A.done = true; hap(ok ? 'success' : 'error');
-    if (!ok) { L.bad[s.q.n] = (L.bad[s.q.n] || 0) | s.bit; }
+    const { s, x } = A, late = ok && A.tried, miss = !ok || A.tried; A.done = true; hap(ok ? 'success' : 'error');
+    if (miss) { L.bad[s.q.n] = (L.bad[s.q.n] || 0) | s.bit; }
     if (L.mode === 'test') { if (ok) L.right++; L.log.push([s.q.n, ok]); }
-    else if (!ok && !s.again && !(L.a && L.a.includes(L.i))) { L.steps.push({ ...s, again: 1 }); if (L.a) L.a.push(L.i); }
+    else if (miss && !s.again && !(L.a && L.a.includes(L.i))) { L.steps.push({ ...s, again: 1 }); if (L.a) L.a.push(L.i); }
     keep(L.i + 1);
     const e = x.e || (ok ? '' : x.k === 'P' ? '' : `Правильно: ${ans}.`), pre = !ok && x.e && x.k !== 'N' && x.k !== 'P' && !x.g ? `Правильно: ${ans}. ` : '';
-    bot.innerHTML = `<div class="foot ${ok ? 'ok' : 'bad'}" role="status"><div><h3>${ok ? 'Верно' : x.k === 'P' ? 'Собрано с ошибкой' : 'Неверно'}</h3>${pre || e ? `<p>${esc(pre + e)}</p>` : ''}<p class="sm mut">${esc(srcLine(s.q))}</p><button class="btn" data-a="next">Дальше</button></div></div>`;
+    bot.innerHTML = `<div class="foot ${ok ? 'ok' : 'bad'}" role="status"><div><h3>${late ? 'Верно со второй попытки' : ok ? 'Верно' : x.k === 'P' ? 'Собрано с ошибкой' : 'Неверно'}</h3>${pre || e ? `<p>${esc(pre + e)}</p>` : ''}${late ? '<p>В конце задание повторится.</p>' : ''}<p class="sm mut">${esc(srcLine(s.q))}</p><button class="btn" data-a="next">Дальше</button></div></div>`;
     app.style.paddingBottom = bot.firstElementChild.offsetHeight + 20 + 'px';
     const g = app.querySelector('.gap'), num = document.getElementById('num'); if (g) { g.textContent = x.o[0]; g.classList.add('on'); }
     if (num) { num.setAttribute('value', num.value); num.disabled = true; }
@@ -339,7 +350,7 @@
   const act = {
     tab: v => { tab = v; view = null; render(); }, courses: dlgCourses, date: dlgDate, prev: () => { if (L.i) { L.i--; vL(); } }, q: v => { view = { t: 'q', n: v }; render(); }, back, quit,
     home: () => { view = null; render(); }, learn: () => startLesson(Q(cur(), view.n)), nextq: v => startLesson(Q(cur(), v)), anew: () => { Store.saveGo(Lesson.drop(Store.s.go.l, cur().id, view.n)); startLesson(Q(cur(), view.n)); }, tell: () => { const n = view.n; startTicket([n], 'Пересказ'); view.from = { t: 'q', n }; },
-    next: () => { L.i++; keep(L.i); vL(); }, check, review: startReview, test: startTest, open: () => { E.open = true; const f = view.from; vE(); view.from = f; }, grade,
+    next: () => { L.i++; keep(L.i); vL(); }, check, give: check, review: startReview, test: startTest, open: () => { E.open = true; const f = view.from; vE(); view.from = f; }, grade,
     ticket: (v, b) => startTicket(v.split(','), b.dataset.t), rnd: () => { const i = Math.random() * 16 | 0; startTicket(TICKETS[i], 'Билет ' + (i + 1)); }, rndn: (v, b) => startTicket(shuf(cur().q.filter(q => q.n.startsWith(b.dataset.p))).slice(0, +v).map(q => q.n), 'Случайные вопросы'),
     chk: (v, b) => { E.chk[v] = !E.chk[v]; b.setAttribute('aria-pressed', !!E.chk[v]); hap('sel'); },
     theme: v => { ts().theme = v; Store.saveMeta(); theme(); vMe(); }, src: () => { view = { t: 'src' }; render(); }, reset: () => ask('Удалить прогресс этого курса? Вернуть его нельзя.', () => { Store.reset(cur().id); render(); }),

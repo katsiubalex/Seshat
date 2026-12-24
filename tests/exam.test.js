@@ -241,13 +241,21 @@ test('полный урок: тренажёр графика считает ве
   assert.equal(T(6, [4, 4, 4], 'two'), '20,24');
   assert.equal(X.plan(3, [4, 6, 2], w, 'flow').s[0].join(), '0,4,18');   // быструю засыпку держит последний участок
   assert.equal(X.plan(3, [4, 4, 4], w, 0, [0, 2, 8]).clash.length, 3);
+  /* ползунок: края совпадают с методами, труд не меняется, лишний комплект срок не сокращает */
+  assert.deepEqual([1, 2, 3].map(n => T(3, [4, 4, 4], n)), ['36,6', '24,12', '12,18']);
+  assert.deepEqual([1, 2, 3, 4, 5, 6].map(n => T(6, [4, 4, 4], n)), ['72,6', '36,12', '24,18', '24,24', '24,30', '12,36']);
+  for (const n of [1, 2, 3]) { const p = X.plan(3, [4, 4, 4], w, n); assert.equal(p.men.reduce((a, b) => a + b), 144); assert.equal(p.work, 144); }
+  /* исходные данные участка видны в условии каждого тренажёра */
+  for (const t of ['4 дн.', '6 чел.', 'не больше 6 человек']) assert.ok(X.site([4, 4, 4], w).includes(t), t);
   let n = 0;
   for (const q of D.courses.flatMap(c => c.q).filter(q => q.l)) for (const s of q.l.s) {
     if (s.k === 'lab') for (const t of s.q) {
       const d = m => s.all ? s.w.map(() => s.all / m) : s.d, ok = (mode, m) => !X.judge(t, X.plan(m, d(m), s.w, mode), mode, m);
-      const all = s.modes.flatMap(mode => (t.at ? [t.at] : s.ms).filter(m => ok(mode, m)));
+      const modes = s.crews ? Array.from({ length: t.at }, (_, i) => i + 1) : s.modes;
+      if (s.crews) assert.ok(!ok(1, t.at) || s.q.indexOf(t) > 0, `${q.n}: решено до начала`);
+      const all = modes.flatMap(mode => (t.at ? [t.at] : s.ms).filter(m => ok(mode, m)));
       assert.ok(all.length, `${q.n}: ${t.q}`); n++;
-      assert.ok(all.length < s.modes.length * (t.at ? 1 : s.ms.length), `${q.n}: подходит любой ответ`);
+      assert.ok(all.length < modes.length * (t.at ? 1 : s.ms.length), `${q.n}: подходит любой ответ`);
     }
     if (s.k === 'shift') {
       const f = X.plan(s.m, s.d, s.w, 'flow'); assert.equal(f.T, s.T, q.n + ': цель равна кратчайшему сроку'); n++;

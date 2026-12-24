@@ -14,10 +14,17 @@
   const max = c => Math.max(...(c.ms || [c.m]).map(m => Lab.plan(m, days(c, m), c.w, 'seq').T));
   const days = (c, m) => c.all ? c.w.map(() => c.all / m) : c.d;
   const stat = p => `<div class="st2"><p><b class="num">${p.T}</b><span>дней срок</span></p><p><b class="num">${p.R}</b><span>человек сразу</span></p></div>`;
+  /* ползунок по целым комплектам бригад: доли бригады не бывает */
+  const slide = (m, n) => `<label class="stack crews"><span class="row"><span class="g">Участков в работе одновременно</span><b class="num"></b></span><input type="range" data-r="crews" min="1" max="${m}" step="1" value="${n}"><span class="ends sm mut"><span>Последовательно</span><span>Параллельно</span></span></label>`;
+  const slid = (c, m, n) => {
+    const full = Lab.plan(m, c.d, c.w, m), p = Lab.plan(m, c.d, c.w, n), i = $('.crews input'); i.setAttribute('aria-valuetext', `${n} из ${m}, срок ${p.T} дн., людей сразу ${p.R}`);
+    $('.crews b').textContent = `${n} из ${m}`; $('.stat').innerHTML = stat(p); $('.pic').innerHTML = Lab.svg(p, c.d, c.w, m * full.T, full.R);
+    if ($('.sum')) $('.sum').textContent = `${p.T} дн. × ${api.fmt(p.work / p.T)} чел. в среднем = ${p.work} человеко-дня`;
+  };
   const V = {
     text() {
       const c = s.chart;
-      api.show(`${top(s.h)}<div class="read">${par(s.p)}</div>${s.flow ? `<ol class="qa">${s.flow.map(x => `<li><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join('')}</ol>` : ''}${c ? c.modes.map(m => { const p = Lab.plan(c.m, c.d, c.w, m); return `<div class="card stack"><h3>${Lab.MODE[m]}: ${p.T} дн.</h3>${Lab.svg(p, c.d, c.w, max(c))}</div>`; }).join('') : ''}${s.g ? `<div class="card">${api.figure(s.g)}</div>` : ''}${words()}${s.key ? `<p class="key">${esc(s.key)}</p>` : ''}`); foot(NEXT);
+      api.show(`${top(s.h)}<div class="read">${par(s.p)}</div>${s.flow ? `<ol class="qa">${s.flow.map(x => `<li><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join('')}</ol>` : ''}${c ? `<div class="card site">${Lab.site(c.d, c.w)}</div>` : ''}${c && c.crews ? `<div class="stat"></div><div class="card pic"></div>${slide(c.m, 1)}<p class="sum" role="status"></p>` : c ? c.modes.map(m => { const p = Lab.plan(c.m, c.d, c.w, m); return `<div class="card stack"><h3>${Lab.MODE[m]}: ${p.T} дн.</h3>${Lab.svg(p, c.d, c.w, max(c))}</div>`; }).join('') : ''}${s.g ? `<div class="card">${api.figure(s.g)}</div>` : ''}${words()}${s.key ? `<p class="key">${esc(s.key)}</p>` : ''}`); if (c && c.crews) slid(c, c.m, 1); foot(NEXT);
     },
     pick() {
       S.o = api.shuf(s.o);
@@ -32,12 +39,12 @@
       api.show(`${top(s.h, 'Найдите нарушения')}<p>${esc(s.p)}</p><div class="opts">${s.i.map((x, i) => `<button class="opt mk" data-b="mark" data-v="${i}" aria-pressed="false"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></i><span>${esc(x[0])}<b class="sm vd" hidden></b><span class="sm why" hidden>${esc(x[2])}</span></span></button>`).join('')}</div>`); foot(btn('b="found"', 'Проверить', 1));
     },
     lab() {
-      Object.assign(S, { t: 0, m: s.m, mode: s.modes[0] });
+      Object.assign(S, { t: 0, m: s.m, mode: s.crews ? 1 : s.modes[0] });
       api.show(`${top(s.h, 'Тренажёр')}<div class="card goal"></div><div class="stat"></div><div class="card pic"></div><div class="ctl stack"></div>`); goal();
     },
     shift() {
       S.off = s.w.map((_, j) => j ? s.from[j - 1] : 0);
-      api.show(`${top(s.h, 'Тренажёр')}<div class="card"><p>${esc(s.p)}</p></div><div class="stat"></div><div class="card pic"></div><div class="ctl stack"></div>`); ctl(); foot(btn('b="take"', 'Проверить график'));
+      api.show(`${top(s.h, 'Тренажёр')}<div class="card"><p>${esc(s.p)}</p><div class="site"></div></div><div class="stat"></div><div class="card pic"></div><div class="ctl stack"></div>`); ctl(); foot(btn('b="take"', 'Проверить график'));
     },
     test() { api.show(`${top('Проверка')}<div class="read">${par(['Объяснений больше не будет. Дальше задания на понимание: новые ситуации, которых в уроке не было.', 'После ошибки будет подсказка и вторая попытка. Такое задание вернётся в конце. Решите его верно, и ошибка снимется.'])}</div>`); foot(btn('a="next"', 'Начать проверку')); },
     tell() {
@@ -49,11 +56,13 @@
     box.querySelectorAll('.bins .opt').forEach(b => b.classList.remove('ok', 'bad')); foot(btn('a="next"', 'Выберите, куда отнести', 1));
   }
   function goal() {
-    const q = s.q[S.t]; if (q.at) S.m = q.at; S.ok = 0;
-    $('.goal').innerHTML = `<p class="sm mut">Задача ${S.t + 1} из ${s.q.length}</p><p>${esc(q.q)}</p>`; ctl(); foot(btn('b="take"', 'Принять решение'));
+    const q = s.q[S.t]; if (q.at) S.m = q.at; S.ok = 0; if (s.crews) { S.mode = 1; $('.ctl').innerHTML = slide(S.m, 1); }
+    $('.goal').innerHTML = `<p class="sm mut">Задача ${S.t + 1} из ${s.q.length}</p><p>${esc(q.q)}</p><div class="site"></div>`; ctl(); foot(btn('b="take"', 'Принять решение'));
   }
   const now = () => { const d = S.off ? s.d : days(s, S.m); return [Lab.plan(S.off ? s.m : S.m, d, s.w, S.mode, S.off), d]; };
   function ctl() {
+    $('.site').innerHTML = Lab.site(now()[1], s.w, s.all && 'одной захватке');
+    if (s.crews) return slid(s, S.m, S.mode);
     const [p, d] = now(), q = s.q && s.q[S.t]; let h = '';
     const step = (t, v, b, a) => `<div class="row stp"><span class="g">${esc(t)}</span><button class="chip" data-b="${b}" data-v="${a}:-1" aria-label="Меньше">−</button><b class="num">${v}</b><button class="chip" data-b="${b}" data-v="${a}:1" aria-label="Больше">+</button></div>`;
     if (S.off) h = '<div class="st2">' + s.w.slice(1).map((w, j) => step(`${w[0]}, после дня`, S.off[j + 1], 'off', j + 1)).join('') + '</div>';
@@ -79,6 +88,7 @@
       say(hit === n && !extra, `Найдено ${hit} из ${n}`, extra ? `Лишних отметок: ${extra}. Пояснения стоят под каждой записью.` : 'Пояснения стоят под каждой записью.', NEXT); scrollTo(0, 0);
     },
     mode(v) { S.mode = v; api.hap('sel'); ctl(); again(); },
+    crews(v) { if (s.k === 'text') return slid(s.chart, s.chart.m, +v); S.mode = +v; ctl(); again(); },
     m(v) { const l = s.ms, i = l.indexOf(S.m) + +v.split(':')[1]; if (l[i]) { S.m = l[i]; ctl(); again(); } },
     off(v) { const [j, a] = v.split(':').map(Number), n = S.off[j] + a; if (n >= 0 && n + s.m * s.d[j] <= s.max) { S.off[j] = n; ctl(); again(); } },
     take() {

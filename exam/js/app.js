@@ -258,14 +258,14 @@
     let b = '';
     if (x.g) b += `<div class="card">${Figures.svg(x.g, { only: x.i })}</div>`;
     if (x.c) b += `<div class="card gapc"><p>${esc(x.c[0])}<span class="gap">&nbsp;</span>${esc(x.c[1])}</p></div>`;
-    if (x.k === 'Q') { A.o = shuf(x.o); b += `<div class="opts">${A.o.map((o, i) => `<button class="opt" data-a="sel" data-v="${i}">${esc(o)}</button>`).join('')}</div>`; }
+    if (x.k === 'Q') { A.o = shuf(x.o); b += `<div class="opts">${A.o.map((o, i) => `<button class="opt" data-a="sel" data-v="${i}">${Teach.letter(i)}<span>${esc(o)}</span></button>`).join('')}</div>`; }
     if (x.k === 'T') { A.o = [true, false]; b += `<div class="opts two">${['Верно', 'Неверно'].map((o, i) => `<button class="opt" style="justify-content:center;font-size:16px" data-a="sel" data-v="${i}">${o}</button>`).join('')}</div>`; }
     if (x.k === 'O') { do A.o = shuf(x.o); while (A.o.join() === x.o.join()); b += '<div class="seq" aria-label="Ваш порядок"></div><div class="opts pool"></div>'; }
     if (x.k === 'P') { A.l = shuf(x.o.map(p => p[0])); A.r = shuf(x.o.map(p => p[1])); b += `<div class="opts two">${A.l.map((l, i) => `<button class="opt" data-a="pl" data-v="${i}">${esc(l)}</button><button class="opt" data-a="pr" data-v="${i}">${esc(A.r[i])}</button>`).join('')}</div>`; }
     if (x.given) b += `<div class="card list">${x.given.map(g => `<p class="row" style="min-height:42px"><span class="g">${g[0]}</span><b class="num">${g[1]}</b></p>`).join('')}</div>`;
     if (x.r && L.mode !== 'test') b += `<details><summary class="sm" style="min-height:36px;cursor:pointer">Как считать</summary><div class="card stack">${how(x.r)}</div></details>`;
     if (x.k === 'N') b += `${x.fm ? `<details class="sm"><summary style="min-height:36px;cursor:pointer">Показать формулу</summary><p class="fm">${x.fm}</p></details>` : ''}<div class="row"><input class="inp num" id="num" style="flex:1;font-size:20px" inputmode="decimal" autocomplete="off" aria-label="Ответ" placeholder="Ответ"><span>${x.u}</span></div>`;
-    show(`<div class="stack">${bar}${L.mode !== 'lesson' ? `<p class="sm mut">${full(s.q.n)}</p>` : ''}<h1>${nb(x.q)}</h1>${x.g ? '' : illX(s.c, s.q, x)}${b}</div>`, x.k === 'P' ? '' : '<div class="foot"><div><button class="btn" data-a="check" disabled>Проверить</button></div></div>');
+    show(`<div class="stack">${bar}${L.mode !== 'lesson' ? `<p class="sm mut">${full(s.q.n)}</p>` : ''}${Teach.ask(nb(x.q), 'h1')}${x.g ? '' : illX(s.c, s.q, x)}${b}</div>`, x.k === 'P' ? '' : '<div class="foot"><div><button class="btn" data-a="check" disabled>Проверить</button></div></div>');
     if (x.k === 'O') drawO();
   }
   const ready = v => { const b = bot.querySelector('[data-a=check]'); if (b) b.disabled = !v; };

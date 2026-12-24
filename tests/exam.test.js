@@ -379,3 +379,15 @@ test('рисунки: оси графиков подписаны, надписи
   }
   assert.throws(() => Figures.h.axes({ x: 0, y: 0, x2: 1, y2: 1, xl: 'дни' }));
 });
+
+test('вопрос, вариант ответа и новое слово оформлены по-разному', () => {
+  const [teach, app, css] = ['js/teach.js', 'js/app.js', 'css/app.css'].map(f => fs.readFileSync(path.join(dir, f), 'utf8')), b = { window: {} };
+  vm.runInNewContext(teach, b); const { Teach } = b.window;
+  const gl = Teach.list([['Захватка', 'Часть объекта']], s => s);
+  assert.ok(gl.startsWith('<dl class="gl">') && !/class="(qa|opt|card)/.test(gl), 'слова: словарь, а не карточки');
+  assert.match(Teach.ask('Что выбрать?', 'h1'), /^<h1 class="ask"><i aria-hidden="true">\?<\/i>/);
+  assert.match(Teach.letter(1), />Б</);
+  for (const [s, t] of [[teach, 'data-b="pick" data-v="${i}">${letter(i)}'], [teach, 'data-b="bin" data-v="${i}">${letter(i)}'], [app, 'data-a="sel" data-v="${i}">${Teach.letter(i)}']]) assert.ok(s.includes(t), t);
+  assert.ok( app.includes("Teach.ask(nb(x.q), 'h1')"));
+  assert.ok(!/\.gl\{[^}]*border:/.test(css), 'у словаря нет рамки, как у кнопки');
+});

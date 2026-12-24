@@ -333,3 +333,12 @@ test('страница вопроса: фото, схема, урок, глос�
   const s = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8'), v = s.slice(s.indexOf('function vQ()')), at = ['photo(p, 1)', 'pics.join', 'Урок с тренажёром', 'Глоссарий урока', '<h2>Конспект', 'План ответа', 'q.z.map', '<h3>Источники'].map(x => v.indexOf(x));
   assert.ok(at.every((x, i) => x > (i ? at[i - 1] : 0)), at.join());
 });
+
+test('кнопка замечания есть на каждом экране, место и текст попадают в ссылку', () => {
+  const app = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8'), b = { window: {} };
+  assert.match(app, /app\.innerHTML = illus\(html\); app\.insertAdjacentHTML\('beforeend', REP\)/);
+  vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', 'report.js'), 'utf8'), b); const { Report } = b.window, p = { c: 'evv', n: '1.27', name: 'Вопрос & схема' };
+  const u = new URL(Report.dm('https://t.me/x', p, 'a+b')); assert.equal(u.searchParams.get('text'), 'Вопрос & схема\nhttps://katsiubalex.github.io/Seshat/exam/?c=evv&q=1.27\n\na+b');
+  const css = Report.css(fs.readFileSync(path.join(dir, 'css', 'app.css'), 'utf8'));
+  assert.ok(css.includes('.shot{font:') && css.includes('.shot,.li{') && css.includes('.fbody{') && !/(^|[\s,}])body[\s,{:]/.test(css) && !css.includes('@font-face'));
+});

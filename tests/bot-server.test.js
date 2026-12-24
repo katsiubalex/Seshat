@@ -97,3 +97,44 @@ test('число пользователей видит только владел
   assert.ok(!/Пользователей/.test((await run(msg('/stats'), { subs, owner: '9' })).calls[0][1].text));
   assert.equal((await run(msg('/stats'), { subs })).calls[0][1].text, 'Номер этого чата: 7');
 });
+
+const crypto = require('node:crypto');
+const signed = (user, date = Math.floor(Date.now() / 1000)) => {
+  const p = { auth_date: String(date), query_id: 'x', user: JSON.stringify(user) }, key = crypto.createHmac('sha256', 'WebAppData').update('t').digest();
+  return new URLSearchParams({ ...p, hash: crypto.createHmac('sha256', key).update(Object.keys(p).sort().map(k => `${k}=${p[k]}`).join('\n')).digest('hex') }).toString();
+};
+async function report(fields, { owner = '7', ok = () => true } = {}) {
+  const w = await load(), calls = [], real = globalThis.fetch, f = new FormData(); for (const [k, v] of Object.entries(fields)) f.append(k, v);
+  globalThis.fetch = async (u, o) => { const m = u.split('/').pop(), b = typeof o.body === 'string' ? JSON.parse(o.body) : Object.fromEntries(o.body); calls.push([m, b]); return Response.json({ ok: ok(m) }); };
+  try { const r = await w.default.fetch(new Request('https://w.test/report', { method: 'POST', body: f }), { BOT_TOKEN: 't', OWNER: owner }); return { status: r.status, cors: r.headers.get('access-control-allow-origin'), calls }; } finally { globalThis.fetch = real; }
+}
+const png = () => new Blob([new Uint8Array(4)], { type: 'image/png' });
+
+test('замечание из приложения приходит владельцу со снимком, местом и именем', async () => {
+  const r = await report({ init: signed({ id: 101, first_name: '<Аня>', username: 'anya' }), c: 'osp', n: '11', page: 'Вопрос 11. урок, шаг 5', text: 'a < b', photo: png() }), [[m, b]] = r.calls;
+  assert.equal(r.status, 200); assert.equal(r.cors, '*'); assert.equal(m, 'sendPhoto'); assert.equal(b.chat_id, '7'); assert.equal(b.photo.size, 4);
+  assert.ok(b.caption.includes('Вопрос 11. урок, шаг 5') && b.caption.includes('a &lt; b') && b.caption.includes('&lt;Аня&gt; @anya') && b.caption.includes('c=osp&amp;q=11&amp;u=101'), b.caption);
+  const long = (await report({ init: signed({ id: 102, first_name: 'я'.repeat(200), username: 'u'.repeat(32) }), c: 'osp', n: '11', page: 'п'.repeat(900), text: 'т'.repeat(3000), photo: png() })).calls[0][1].caption;
+  assert.ok(long.replace(/<[^>]+>/g, '').length <= 1024);          // предел подписи Telegram
+  const t = await report({ init: signed({ id: 103 }), c: 'osp', page: 'x', text: 'y', photo: png() }, { ok: m => m !== 'sendPhoto' });
+  assert.deepEqual(t.calls.map(c => c[0]), ['sendPhoto', 'sendMessage']); assert.equal(t.status, 200);
+});
+
+test('замечание без подписи Telegram, с чужой или старой подписью не принимается', async () => {
+  const good = signed({ id: 104, first_name: 'А' }), old = signed({ id: 104 }, Math.floor(Date.now() / 1000) - 3 * 86400);
+  for (const init of ['', good.replace('104', '105'), old]) { const r = await report({ init, page: 'x', text: 'y' }); assert.equal(r.status, 403); assert.equal(r.calls.length, 0); }
+  assert.equal((await report({ init: good, page: 'x', text: ' ' })).status, 400);
+  assert.equal((await report({ init: good, page: 'x', text: 'y' }, { owner: '' })).status, 503);
+  assert.equal((await report({ init: good, page: 'x', text: 'y' })).status, 200);
+  assert.equal((await report({ init: good, page: 'x', text: 'y' })).status, 429);
+});
+
+test('ответ владельца на замечание уходит отправителю, чужой ответ и обычное сообщение нет', async () => {
+  const subs = store(), re = { from: { is_bot: true }, caption_entities: [{ type: 'text_link', url: 'https://katsiubalex.github.io/Seshat/exam/?c=osp&q=11&u=101' }] };
+  const m = (o = {}) => ({ ...msg('Спасибо, исправил'), message_id: 5, reply_to_message: re, ...o });
+  const a = (await run(m(), { subs, owner: '7' })).calls;
+  assert.equal(a[0][1].chat_id, 101); assert.match(a[0][1].text, /Спасибо, исправил/); assert.match(a[1][1].text, /Ответ отправлен/);
+  assert.match((await run(m(), { subs, owner: '7', reply: (x, b) => b.chat_id === 101 ? { ok: false } : null })).calls[1][1].text, /не доставлен/);
+  assert.ok((await run(m({ reply_to_message: undefined }), { subs, owner: '7' })).calls.every(c => c[1].chat_id === 7));
+  assert.ok((await run(m(), { subs, owner: '8' })).calls.every(c => c[1].chat_id === 7));
+});

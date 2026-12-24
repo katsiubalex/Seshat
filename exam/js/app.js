@@ -384,6 +384,7 @@
     ask('Закончить? Прогресс этого занятия не сохранится.', () => { L = null; view = null; render(); });
   }
   function back() {
+    if (Report.stop()) return;
     if (L) return L.i ? act.prev() : quit();
     clearInterval(timer); view = view && view.from ? view.from : null; render();
   }

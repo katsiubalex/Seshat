@@ -334,6 +334,14 @@ test('страница вопроса: фото, схема, урок, глос�
   assert.ok(at.every((x, i) => x > (i ? at[i - 1] : 0)), at.join());
 });
 
+test('рамка снимка: угол двигается, рамка не выходит за поле и не схлопывается', () => {
+  const b = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', 'report.js'), 'utf8'), b); const { frame } = b.window.Report, f = { l: 8, t: 8, r: 8, b: 8 };
+  assert.deepEqual({ ...frame(f, -1, -1, 50, 30, 375, 600) }, { l: 58, t: 38, r: 8, b: 8 });
+  assert.deepEqual({ ...frame(f, 1, 1, -50, -30, 375, 600) }, { l: 8, t: 8, r: 58, b: 38 });
+  assert.deepEqual({ ...frame(f, -1, 1, -99, 99, 375, 600) }, { l: 0, t: 8, r: 8, b: 0 });
+  assert.deepEqual({ ...frame(f, 1, -1, -999, 999, 375, 600) }, { l: 8, t: 520, r: 295, b: 8 });
+});
+
 test('кнопка замечания есть на каждом экране, место и текст попадают в ссылку', () => {
   const app = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8'), b = { window: {} };
   assert.match(app, /app\.innerHTML = illus\(html\); app\.insertAdjacentHTML\('beforeend', REP\)/);

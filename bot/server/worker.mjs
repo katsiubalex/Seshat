@@ -57,12 +57,22 @@ async function onButton(q, env) {
   await call(env, 'editMessageText', { chat_id: id, message_id: q.message.message_id, ...settings(v === '1') });
 }
 
+/* готовый пост: в любом чате или канале набрать @seshat_exam_bot и пробел. Кнопка ведёт в чат, а не сразу в приложение */
+export const post = {
+  type: 'photo', id: 'post', photo_url: SITE + 'bot/post.jpg', thumbnail_url: SITE + 'bot/post.jpg', photo_width: 1280, photo_height: 720,
+  title: 'Сешат: экзамен', description: 'Пост с кнопкой на бота',
+  caption: `Приложение для подготовки к экзаменам и зачётам по водоснабжению и водоотведению.
+
+Внутри 6 курсов и 295 вопросов. К каждому есть план ответа, схема и короткий урок с заданиями. Открывается прямо в Telegram.`,
+  reply_markup: { inline_keyboard: [[{ text: 'Учиться', url: 'https://t.me/seshat_exam_bot?start=post' }]] }
+};
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), secret = await sign(env.BOT_TOKEN);
     /* повторный вызов безвреден: адрес всегда свой */
     if (req.method === 'GET' && url.pathname === '/setup') {
-      const r = await call(env, 'setWebhook', { url: url.origin + '/hook', secret_token: secret, allowed_updates: ['message', 'callback_query'] });
+      const r = await call(env, 'setWebhook', { url: url.origin + '/hook', secret_token: secret, allowed_updates: ['message', 'callback_query', 'inline_query'] });
       /* команда /settings добавляет пункт «Настройки» в профиль бота */
       const k = await call(env, 'setMyCommands', { commands: [{ command: 'start', description: 'Выбрать экзамен' }, { command: 'settings', description: 'Новости бота' }] });
       return Response.json({ ok: r.ok && k.ok, webhook: r.description, commands: k.ok });
@@ -70,7 +80,8 @@ export default {
     if (req.method !== 'POST' || url.pathname !== '/hook') return new Response('Not found', { status: 404 });
     if (req.headers.get('x-telegram-bot-api-secret-token') !== secret) return new Response('Forbidden', { status: 403 });
     /* ошибку не возвращаем: иначе Telegram будет повторять то же сообщение */
-    try { const u = await req.json(); if (u.message) await onMessage(u.message, env); else if (u.callback_query) await onButton(u.callback_query, env); } catch (e) { console.error(e.name); }
+    try { const u = await req.json(); if (u.message) await onMessage(u.message, env); else if (u.callback_query) await onButton(u.callback_query, env);
+      else if (u.inline_query) await call(env, 'answerInlineQuery', { inline_query_id: u.inline_query.id, cache_time: 60, results: [post] }); } catch (e) { console.error(e.name); }
     return new Response('ok');
   }
 };

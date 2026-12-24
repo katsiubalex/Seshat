@@ -11,7 +11,7 @@ async function run(update, { subs, key, photoOk = true } = {}) {
   const w = await load(), calls = [], real = globalThis.fetch, env = { BOT_TOKEN: 't', SUBS: subs };
   globalThis.fetch = async (u, o) => { const m = u.split('/').pop(); calls.push([m, JSON.parse(o.body)]); return Response.json({ ok: m !== 'sendPhoto' || photoOk }); };
   try {
-    const r = await w.default.fetch(new Request('https://w.test/hook', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': key ?? await w.sign('t') }, body: JSON.stringify(update.data ? { callback_query: update } : { message: update }) }), env);
+    const r = await w.default.fetch(new Request('https://w.test/hook', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': key ?? await w.sign('t') }, body: JSON.stringify('query' in update ? { inline_query: update } : update.data ? { callback_query: update } : { message: update }) }), env);
     return { status: r.status, calls };
   } finally { globalThis.fetch = real; }
 }
@@ -54,4 +54,13 @@ test('новости: включаются на «Старт», отключаю
   await press('news:1'); assert.equal(subs.s.get('7'), '1');
   await press('news:x'); assert.equal(subs.s.get('7'), '1');
   await run(msg('/stop'), { subs }); assert.equal(subs.s.get('7'), '0');
+});
+
+test('пост по имени бота: картинка на месте, кнопка ведёт в чат, а не в приложение', async () => {
+  const [[m, b]] = (await run({ id: 'i', query: '' })).calls, r = b.results[0];
+  assert.equal(m, 'answerInlineQuery'); assert.equal(b.inline_query_id, 'i');
+  assert.ok(fs.existsSync(path.join(__dirname, '..', r.photo_url.split('/Seshat/')[1])));
+  const k = r.reply_markup.inline_keyboard[0][0];
+  assert.equal(k.url, 'https://t.me/seshat_exam_bot?start=post'); assert.ok(!k.web_app);
+  assert.ok(r.caption.length < 1024);
 });

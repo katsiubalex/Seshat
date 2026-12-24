@@ -292,3 +292,10 @@ test('полный урок объясняет слово раньше, чем �
   const l = D.courses.find(c => c.id === 'osp').q.find(q => q.n === '3').l.s, at = l.findIndex(s => (s.t || []).some(t => t[0] === 'Акт на скрытые работы'));
   assert.ok(at >= 0 && at < l.findIndex(s => s.k === 'sort'));
 });
+
+test('после проверки нарушений отметка ученика отличается от пропуска и лишней отметки', () => {
+  const b = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', 'teach.js'), 'utf8'), b);
+  const v = b.window.Teach.verdict, r = [v(1, true), v(1, false), v(0, true), v(0, false)];
+  assert.equal(r.map(x => x[0]).join(), 'ok,bad,bad,');
+  assert.equal(new Set(r.map(x => x[1])).size, 4);
+});

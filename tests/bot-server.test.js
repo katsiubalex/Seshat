@@ -17,7 +17,7 @@ async function run(update, { subs, key, photoOk = true, owner, reply = () => nul
 }
 const msg = (text, type = 'private') => ({ text, chat: { id: 7, type }, from: { first_name: 'Аня' } });
 
-const store = () => { const s = new Map(); return { s, get: async k => s.get(k) ?? null, put: async (k, v) => { s.set(k, v); }, delete: async k => { s.delete(k); }, list: async () => ({ keys: [...s.keys()].map(name => ({ name })), list_complete: true }) }; };
+const store = () => { const s = new Map(); return { s, get: async k => s.get(k) ?? null, put: async (k, v) => { s.set(k, v); }, delete: async k => { s.delete(k); }, list: async ({ prefix = '' } = {}) => ({ keys: [...s.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }) }; };
 
 test('на /start бот присылает картинку и кнопку каждого курса приложения', async () => {
   const { calls } = await run(msg('/start post')), [m, b] = calls[0], root = path.join(__dirname, '..');
@@ -138,6 +138,7 @@ test('заявка: номер, подтверждение отправител�
   const r = await report({ init: signed({ id: 201, first_name: 'Аня' }), c: 'osp', n: '11', page: 'Вопрос 11', text: 'Здесь ошибка', photo: png() }, opt), [own, ack, link] = r.calls;
   assert.deepEqual(r.json, { ok: true, n: 501, chat: true }); assert.match(own[1].caption, /Заявка #501/);
   assert.equal(ack[0], 'sendPhoto'); assert.equal(ack[1].chat_id, 201); assert.equal(ack[1].photo, 'big'); assert.match(ack[1].caption, /Заявка #501 принята[^]*Здесь ошибка/);
+  for (const c of r.calls) assert.equal(c[1].reply_markup.inline_keyboard[0][0].text, 'Заявка #501 решена');
   assert.equal(data(ack[1]), 'tk:501:201:u:101'); assert.equal(link[0], 'editMessageReplyMarkup'); assert.equal(data(link[1]), 'tk:501:201:a:102');
   const say = (from, id, text, on, more = {}) => run({ text, message_id: id, chat: { id: from, type: 'private' }, from: { id: from, first_name: 'Аня' }, reply_to_message: on && { from: { is_bot: true }, reply_markup: on.reply_markup }, ...more }, opt).then(x => x.calls);
   const a = await say(7, 40, 'Где <именно>?', link[1]);
@@ -151,10 +152,16 @@ test('заявка: номер, подтверждение отправител�
   assert.match((await say(7, 42, 'мимо', { reply_markup: undefined }))[0][1].text, /никому не передан/);
   const press = (from, d) => run({ id: 'q', data: d, from: { id: from }, message: { message_id: 70, chat: { id: from } } }, opt).then(x => x.calls.slice(1));
   assert.equal((await press(202, data(b[0][1]))).length, 0); assert.ok(!subs.s.has('t:501:201'));
-  const end = await press(201, data(a[0][1])), texts = end.filter(c => c[0] === 'sendMessage').map(c => [String(c[1].chat_id), c[1].text]);
+  const live = [...subs.s.keys()].filter(k => k.startsWith('m:501:201:')).map(k => k.slice(10));
+  assert.ok(live.length >= 10 && live.includes('a:101') && live.includes('u:102'), live.join());
+  const end = await press(201, data(a[0][1])), off = end.filter(c => c[0] === 'editMessageReplyMarkup');
+  assert.ok(off.every(c => c[1].reply_markup.inline_keyboard.length === 0));                     // кнопки пропали у обеих сторон со всех сообщений
+  const gone = off.map(c => (String(c[1].chat_id) === '7' ? 'a:' : 'u:') + c[1].message_id); for (const x of live) assert.ok(gone.includes(x), x);
+  const texts = end.filter(c => c[0] === 'sendMessage').map(c => [String(c[1].chat_id), c[1].text]);
   assert.deepEqual(texts.map(t => t[0]), ['201', '7']); assert.ok(texts.every(t => /Заявка #501 решена/.test(t[1])));
   assert.deepEqual((await press(7, data(b[0][1]))).map(c => c[0]), ['editMessageReplyMarkup']);  // второе закрытие никого не беспокоит
   for (const [from, on] of [[7, b[0][1]], [201, a[0][1]]]) { const c = await say(from, 80, 'ещё', on); assert.equal(c.length, 1); assert.equal(c[0][1].chat_id, from); assert.match(c[0][1].text, /уже решена/); }
+  for (const from of [7, 201]) assert.match((await say(from, 82, 'ещё', {}, { reply_to_message: { from: { is_bot: true }, text: 'Заявка #501: ответ' } }))[0][1].text, /#501 уже решена/);   // кнопки уже нет
   assert.match((await say(201, 81, 'привет', null))[0][1].text, /Выберите экзамен/);
   assert.equal((await report({ init: signed({ id: 203 }), page: 'x', text: 'y' }, opt)).json.n, 502);
 });

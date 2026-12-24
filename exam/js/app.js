@@ -351,7 +351,8 @@
     if (e.target.id === 'num') ready(/\d/.test(e.target.value));
   });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'num') { const b = bot.querySelector('[data-a=check]'); if (b && !b.disabled) check(); } });
-  if (Store.inTg) { tg.ready(); tg.expand(); tg.onEvent('themeChanged', theme); tg.BackButton.onClick(back); }
+  /* настройка «Fullscreen» в @BotFather не действует на кнопки в чате, поэтому полный экран запрашиваем сами; на компьютере остаётся окно */
+  if (Store.inTg) { tg.ready(); tg.expand(); if (/^(ios|android)/.test(tg.platform) && tg.isVersionAtLeast('8.0') && !tg.isFullscreen) tg.requestFullscreen(); tg.onEvent('themeChanged', theme); tg.BackButton.onClick(back); }
   matchMedia('(prefers-color-scheme:dark)').addEventListener('change', theme);
   theme(); Store.load(C.map(c => c.id)).then(() => {
     /* кнопка бота открывает приложение сразу на нужном курсе: ?c=osv */

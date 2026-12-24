@@ -145,6 +145,7 @@
       ${pics.slice(0, up).join('')}
       ${q.l ? `<section class="card stack"><h3>Урок с тренажёром</h3><p>${esc(q.l.h)}</p><p class="mut">После урока вы сможете:</p><ul class="src">${q.l.c.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section><h2>Конспект</h2>` : ''}
       <section class="card stack"><h3>План ответа</h3>${thes(q.th)}</section>
+      ${q.l ? `<section class="stack"><h3>Слова урока</h3>${Teach.list(q.l.s.flatMap(x => x.t || []), nb)}</section>` : ''}
       ${q.f.length ? `<section class="card stack"><h3>${['eco', 'osp'].includes(cur().id) ? 'Порядок' : 'Технологическая схема'}</h3>${q.f.map(flow).join('')}</section>` : ''}
       ${pics.slice(up).join('')}
       ${q.z.map((z, i) => `<section class="card stack sim" data-sim="${z}"></section>`).join('')}
@@ -184,6 +185,12 @@
   /* разбор расчётной задачи: формула, обозначения, пример с другими числами */
   const nb = t => esc(t).replace(/ %/g, '\u00a0%');
   const how = r => `${r[0].split(', затем ').map(t => `<p class="fm">${nb(t)}</p>`).join('')}<ul class="src">${r[1].map(t => `<li>${esc(t)}</li>`).join('')}</ul><h3>Пример</h3><p>${nb(r[2])}.</p>${r[3].map(t => `<p class="num">${esc(t)}</p>`).join('')}`;
+  /* незаконченный урок живёт в памяти вместе с экранами шагов: после выхода он открывается ровно таким, каким его оставили */
+  const paused = {};
+  function stash() {
+    const s = L && L.cur; if (!s) return; L.cur = null; const f = n => { const d = document.createDocumentFragment(); d.append(...n.childNodes); return d; };
+    s.dom = { a: f(app), b: f(bot), A, t: s.l && Teach.get() };
+  }
   function startLesson(q) {
     /* порция из 2–3 пунктов плана, сразу за ней задания именно по этим пунктам */
     const c = cur(), ex = q.x.map((x, i) => pack(c, q, x, 1 << i)), steps = [], n = q.th.length, parts = Math.ceil(n / 3), top = t => Math.max(-1, ...t.x.h);
@@ -197,7 +204,9 @@
     q.z.forEach((z, i) => { steps.push({ z }); steps.push(pack(c, q, drill(z), 1 << (16 + i))); });
     /* полный урок: сначала объяснения и тренажёры, потом проверка и ответ по памяти */
     if (q.l) steps.splice(0, Infinity, ...q.l.s.map(l => ({ l })), { l: { k: 'test', v: 'proverka' } }, ...ex, { l: { k: 'tell', v: 'otvet', a: q.l.a } });
-    const e = Lesson.restore(steps, Lesson.find(Store.s.go.l, c.id, q.n)) || { steps, i: 0, a: [], b: 0 };
+    const g = Lesson.find(Store.s.go.l, c.id, q.n), old = paused[c.id + q.n];
+    if (old && (g ? g.i === old.top && g.k === old.n : !old.top)) { L = old; L.i = L.top; view = { t: 'L' }; return vL(); }
+    const e = Lesson.restore(steps, g) || { steps, i: 0, a: [], b: 0 };
     L = { mode: 'lesson', c, q, steps: e.steps, i: e.i, top: e.i, a: e.a, wrong: 0, n: steps.length, bad: e.b ? { [q.n]: e.b } : {} }; view = { t: 'L' }; vL();
   }
   /* место в уроке: первый шаг, который ещё не пройден; возврат назад его не сдвигает */
@@ -215,11 +224,16 @@
     L = { mode: 'test', c, steps, i: 0, bad: {}, n: 15, right: 0, log: [] }; view = { t: 'L' }; vL();
   }
   function vL() {
-    const s = L.steps[L.i]; if (!s) return finish();
-    const bar = `<div class="lt"><button class="ib" data-a="back" aria-label="Назад">${IC.back}</button><div class="bar"><i style="width:${100 * L.i / L.steps.length}%"></i></div><button class="ib" data-a="quit" aria-label="Закрыть">${IC.x}</button></div>`;
-    if (s.snap) { A = { done: true, x: s.x }; show(s.snap[0], s.snap[1]); app.querySelector('.bar i').style.width = 100 * L.i / L.steps.length + '%'; return; }
+    stash(); const s = L.steps[L.i]; if (!s) return finish(); L.cur = s;
+    /* полоса показывает самое дальнее место: возврат назад его не уменьшает, кнопка под ней ведёт обратно */
+    const old = s.dom, far = Math.max(L.top || 0, L.i), ret = L.mode === 'lesson' && L.i < L.steps.length && far > L.i + (old ? 1 : 0) && far < L.steps.length;
+    const bar = `<div class="lh"><div class="lt"><button class="ib" data-a="back" aria-label="Назад">${IC.back}</button><div class="bar"><i style="width:${100 * far / L.steps.length}%"></i></div><button class="ib" data-a="quit" aria-label="Закрыть">${IC.x}</button></div>${ret ? `<button class="lnk ret" data-a="far">Вернуться к шагу ${far + 1}</button>` : ''}</div>`;
+    if (old) { /* шаг уже открывали: возвращаем его экран с ответами и начатой работой */
+      s.dom = null; app.replaceChildren(old.a); bot.replaceChildren(old.b); A = old.A; if (old.t) Teach.set(old.t);
+      app.querySelector('.lh').outerHTML = bar; const f = bot.firstElementChild; app.style.paddingBottom = f ? f.offsetHeight + 20 + 'px' : ''; return scrollTo(0, 0);
+    }
     const go = t => `<div class="foot"><div><button class="btn" data-a="next">${t || 'Дальше'}</button></div></div>`;
-    if (s.l) return Teach.render(s.l, { box: app, esc: nb, fmt, shuf, hap, figure, title: L.q.t, plan: L.q.th, pic: ill, show: h => show(`<div class="stack les">${bar}${h}</div>`), foot: h => { bot.innerHTML = h; app.style.paddingBottom = bot.firstElementChild.offsetHeight + 20 + 'px'; }, missed });
+    if (s.l) return Teach.render(s.l, { box: app, esc: nb, fmt, shuf, hap, figure, title: L.q.t, plan: L.q.th, pic: ill, show: h => show(`<div class="stack les">${bar}${h}</div>`), foot: h => { bot.innerHTML = h; app.style.paddingBottom = bot.firstElementChild.offsetHeight + 20 + 'px'; }, missed, passed: () => keep(L.i + 1), words: L.q.l.s.slice(0, L.q.l.s.indexOf(s.l) + 1).flatMap(x => x.t || []) });
     if (s.th) return show(`<div class="stack les">${bar}${L.i === 0 ? `<h1>${esc(L.q.t)}</h1>${(L.q.p || []).slice(0, 1).map(p => photo(p)).join('')}` : ''}${L.i === 0 && (L.q.p || []).length ? '' : illN(L.q.g[L.steps.slice(0, L.i).filter(t => t.th).length % L.q.g.length])}${thes(s.th, s.k)}</div>`, go());
     if (s.r) return show(`<div class="stack les">${bar}<h1>Как считать</h1>${ill(L.q.g[0], 1)}<section class="card stack">${how(s.r)}</section></div>`, go('К задаче'));
     if (s.f) return show(`<div class="stack les">${bar}<h1>Порядок в схеме</h1>${ill(L.q.g[0], 1)}<div class="card">${flow(s.f)}</div></div>`, go());
@@ -285,10 +299,9 @@
     const g = app.querySelector('.gap'), num = document.getElementById('num'); if (g) { g.textContent = x.o[0]; g.classList.add('on'); }
     if (num) { num.setAttribute('value', num.value); num.disabled = true; }
     if (x.k === 'P') app.querySelectorAll('.bad').forEach(b => b.classList.remove('bad'));
-    s.snap = [app.innerHTML, bot.innerHTML]; /* при возврате задание показано решённым */
   }
   function finish() {
-    const l = L, c = l.c; L = null;
+    const l = L, c = l.c; L = null; if (l.q) delete paused[c.id + l.q.n];
     if (l.mode === 'lesson') {
       const w = l.bad[l.q.n] || 0; Store.saveGo(Lesson.drop(Store.s.go.l, c.id, l.q.n)); Store.done(c.id, l.q.n, w); const next = c.u.flatMap(u => u.q).find(n => !(Store.rec(c.id, n) || [0])[0]); view = { t: 'end', n: l.q.n }; hap('success');
       return show(`<div class="stack" style="padding-top:6vh">${hero(icon(uIcon(c, l.q.n)))}<h1>${w ? l.q.l ? 'Вопрос пройден, есть что повторить' : 'Вопрос пройден, есть ошибки' : 'Вопрос пройден'}</h1><p>${w ? `Он уже в повторении: там будут задания, где вы ошиблись${l.q.l ? ' или не назвали пункт плана' : ''}.` : 'Повторение завтра.'}</p><p class="mut">Пройдено ${doneN(c)} из ${c.q.length}. Сегодня: ${ts().today}.</p><button class="btn sec" data-a="tell">Пересказать ответ вслух</button></div>`,
@@ -359,7 +372,7 @@
     d.onclose = () => d.remove(); document.body.append(d); d.showModal();
   } };
   function quit() {
-    if (L.mode === 'lesson') { view = { t: 'q', n: L.q.n }; L = null; return render(); } /* место уже сохранено, спрашивать не о чем */
+    if (L.mode === 'lesson') { stash(); paused[L.c.id + L.q.n] = L; view = { t: 'q', n: L.q.n }; L = null; return render(); } /* место уже сохранено, спрашивать не о чем */
     ask('Закончить? Прогресс этого занятия не сохранится.', () => { L = null; view = null; render(); });
   }
   function back() {
@@ -368,7 +381,7 @@
   }
   const act = {
     tab: v => { tab = v; view = null; render(); }, courses: dlgCourses, date: dlgDate, prev: () => { if (L.i) { L.i--; vL(); } }, q: v => { view = { t: 'q', n: v }; render(); }, back, quit,
-    home: () => { view = null; render(); }, learn: () => startLesson(Q(cur(), view.n)), nextq: v => startLesson(Q(cur(), v)), anew: () => { Store.saveGo(Lesson.drop(Store.s.go.l, cur().id, view.n)); startLesson(Q(cur(), view.n)); }, tell: () => { const n = view.n; startTicket([n], 'Пересказ'); view.from = { t: 'q', n }; },
+    home: () => { view = null; render(); }, learn: () => startLesson(Q(cur(), view.n)), nextq: v => startLesson(Q(cur(), v)), far: () => { L.i = L.top; vL(); }, anew: () => { delete paused[cur().id + view.n]; Store.saveGo(Lesson.drop(Store.s.go.l, cur().id, view.n)); startLesson(Q(cur(), view.n)); }, tell: () => { const n = view.n; startTicket([n], 'Пересказ'); view.from = { t: 'q', n }; },
     next: () => { L.i++; keep(L.i); vL(); }, check, give: check, review: startReview, test: startTest, open: () => { E.open = true; const f = view.from; vE(); view.from = f; }, grade,
     ticket: (v, b) => startTicket(v.split(','), b.dataset.t), rnd: () => { const i = Math.random() * 16 | 0; startTicket(TICKETS[i], 'Билет ' + (i + 1)); }, rndn: (v, b) => startTicket(shuf(cur().q.filter(q => q.n.startsWith(b.dataset.p))).slice(0, +v).map(q => q.n), 'Случайные вопросы'),
     chk: (v, b) => { E.chk[v] = !E.chk[v]; b.setAttribute('aria-pressed', !!E.chk[v]); hap('sel'); },

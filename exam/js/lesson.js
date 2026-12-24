@@ -6,8 +6,12 @@
     last: (l, c) => l.find(e => e.c === c) || null,
     drop: (l, c, n) => l.filter(e => !same(e, c, n)),
     put(l, e) { return [e, ...this.drop(l, e.c, e.n)].slice(0, MAX); },
-    /* задания с ошибкой возвращаются в конец урока; если состав урока изменился, место не восстанавливается */
-    restore: (steps, e) => e && e.k === steps.length && e.a.every(j => steps[j]) ? { steps: [...steps, ...e.a.map(j => ({ ...steps[j], again: 1 }))], i: Math.min(e.i, e.k + e.a.length), a: e.a.slice(), b: e.b } : null,
+    /* задания с ошибкой возвращаются в конец урока; если состав урока изменился, остаётся номер шага и отметки ошибок */
+    restore(steps, e) {
+      if (!e) return null;
+      if (e.k !== steps.length || !e.a.every(j => steps[j])) return { steps, i: Math.min(e.i, steps.length - 1), a: [], b: e.b };
+      return { steps: [...steps, ...e.a.map(j => ({ ...steps[j], again: 1 }))], i: Math.min(e.i, e.k + e.a.length), a: e.a.slice(), b: e.b };
+    },
     /* проверка и подсказка ко второй попытке */
     near: (x, v) => Math.abs(v - x.a) <= Math.abs(x.a) * x.d / 100 + 1e-9,
     prefix: (x, seq) => { let k = 0; while (k < seq.length && seq[k] === x.o[k]) k++; return k; },

@@ -4,20 +4,24 @@
   const $ = q => box.querySelector(q), esc = t => api.esc(t);
   const btn = (b, t, off) => `<button class="btn" data-${b} ${off ? 'disabled' : ''}>${t}</button>`;
   const foot = (html, cls = '') => api.foot(`<div class="foot ${cls}" ${cls ? 'role="status"' : ''}><div>${html}</div></div>`);
-  const say = (ok, h, t, b) => { api.hap(ok ? 'success' : 'error'); foot(`<h3>${h}</h3><p>${esc(t)}</p>${b}`, ok ? 'ok' : 'bad'); };
+  const say = (ok, h, t, b) => { if (b === NEXT) api.passed(); api.hap(ok ? 'success' : 'error'); foot(`<h3>${h}</h3><p>${esc(t)}</p>${b}`, ok ? 'ok' : 'bad'); };
   const NEXT = btn('a="next"', 'Дальше'), par = a => (a || []).map(t => `<p>${esc(t)}</p>`).join('');
-  const top = (h, k) => `${k ? `<p class="kick">${k}</p>` : ''}<h1>${esc(h)}</h1>${s.v ? api.pic(s.v) : ''}`;
+  /* слова урока: в объяснении открыты, в тренажёре свёрнуты, если слово не новое */
+  const list = t => `<ul class="qa">${t.map(x => `<li><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join('')}</ul>`;
+  const words = () => s.k === 'text' ? s.t ? `<h2>Новые слова</h2>${list(s.t)}` : '' : api.words.length ? `<details class="wd" ${s.t ? 'open' : ''}><summary>${s.t ? 'Новые слова' : 'Слова урока'}</summary>${list(s.t || api.words)}</details>` : '';
+  const top = (h, k) => `${k ? `<p class="kick">${k}</p>` : ''}<h1>${esc(h)}</h1>${s.v ? api.pic(s.v) : ''}${LEARN[s.k] ? words() : ''}`;
+  const LEARN = { sort: 1, find: 1, lab: 1, shift: 1 };
   const max = c => Math.max(...(c.ms || [c.m]).map(m => Lab.plan(m, days(c, m), c.w, 'seq').T));
   const days = (c, m) => c.all ? c.w.map(() => c.all / m) : c.d;
   const stat = p => `<div class="st2"><p><b class="num">${p.T}</b><span>дней срок</span></p><p><b class="num">${p.R}</b><span>человек сразу</span></p></div>`;
   const V = {
     text() {
       const c = s.chart;
-      api.show(`${top(s.h)}<div class="read">${par(s.p)}</div>${s.flow ? `<ol class="qa">${s.flow.map(x => `<li><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join('')}</ol>` : ''}${c ? c.modes.map(m => { const p = Lab.plan(c.m, c.d, c.w, m); return `<div class="card stack"><h3>${Lab.MODE[m]}: ${p.T} дн.</h3>${Lab.svg(p, c.d, c.w, max(c))}</div>`; }).join('') : ''}${s.g ? `<div class="card">${api.figure(s.g)}</div>` : ''}${s.key ? `<p class="key">${esc(s.key)}</p>` : ''}`); foot(NEXT);
+      api.show(`${top(s.h)}<div class="read">${par(s.p)}</div>${s.flow ? `<ol class="qa">${s.flow.map(x => `<li><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join('')}</ol>` : ''}${c ? c.modes.map(m => { const p = Lab.plan(c.m, c.d, c.w, m); return `<div class="card stack"><h3>${Lab.MODE[m]}: ${p.T} дн.</h3>${Lab.svg(p, c.d, c.w, max(c))}</div>`; }).join('') : ''}${s.g ? `<div class="card">${api.figure(s.g)}</div>` : ''}${words()}${s.key ? `<p class="key">${esc(s.key)}</p>` : ''}`); foot(NEXT);
     },
     pick() {
       S.o = api.shuf(s.o);
-      api.show(`${top(s.q, 'Ситуация')}<div class="card read">${par(s.p)}</div><div class="opts">${S.o.map((o, i) => `<button class="opt" data-b="pick" data-v="${i}">${esc(o[0])}</button>`).join('')}</div>`); foot(btn('a="next"', 'Выберите решение', 1));
+      api.show(`${top(s.q, 'Ситуация')}<div class="card read">${par(s.p)}</div>${words()}<div class="opts">${S.o.map((o, i) => `<button class="opt" data-b="pick" data-v="${i}">${esc(o[0])}</button>`).join('')}</div>`); foot(btn('a="next"', 'Выберите решение', 1));
     },
     sort() {
       S.q = api.shuf(s.i.map((_, i) => i)); S.n = 0;
@@ -86,5 +90,5 @@
     chk(v, b) { S.chk[v] = !S.chk[v]; b.setAttribute('aria-pressed', S.chk[v]); api.hap('sel'); },
     told() { api.missed(api.plan.map((_, i) => i).filter(i => !S.chk[i])); }
   };
-  root.Teach = { KINDS: Object.keys(V), render(step, a) { s = step; api = a; S = {}; box = a.box; V[s.k](); }, act(k, v, b) { H[k](v, b); } };
+  root.Teach = { KINDS: Object.keys(V), list: (t, e) => { api = api || {}; api.esc = e; return list(t); }, get: () => [s, api, S], set: a => { [s, api, S] = a; box = api.box; }, render(step, a) { s = step; api = a; S = {}; box = a.box; V[s.k](); }, act(k, v, b) { H[k](v, b); } };
 })(window);

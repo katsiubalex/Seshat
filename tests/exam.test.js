@@ -411,6 +411,6 @@ test('обзор вёрстки: экраны открываются по адр
   assert.equal((await load('?demo=step&q=1')).demo, true); assert.deepEqual(keys, []);
   assert.equal((await load('?c=osp')).demo, false); assert.ok(keys.includes('sx_p_osp'));
   const all = fs.readFileSync(path.join(dir, 'js', 'all.js'), 'utf8'), app = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8');
-  const ver = require('../version.json').version, page = fs.readFileSync(path.join(dir, 'all.html'), 'utf8'); if (ver) assert.ok(!page.match(/\?v=[\d.]+/g).some(v => v !== '?v=' + ver), 'версия файлов в all.html');
+  const ver = require('../version.json').v, page = fs.readFileSync(path.join(dir, 'all.html'), 'utf8'); assert.ok(!page.match(/\?v=[\d.]+/g).some(v => v !== '?v=' + ver), 'версия файлов в all.html');
   for (const [, k] of all.match(/SCR = \{([^}]*)\}/)[1].matchAll(/(\w+):/g)) assert.ok(app.includes(`'${k}'`), 'нет экрана ' + k);
 });

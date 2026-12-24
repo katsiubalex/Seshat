@@ -21,6 +21,8 @@ h1,h2,h3{font-family:Unb,Golos,sans-serif;font-weight:600;line-height:1.25;lette
 h1{font-size:var(--fs4)}h2{font-size:var(--fs3)}h3{font-size:var(--fs2)}
 .num{font-family:JBM,monospace;font-variant-numeric:tabular-nums}
 .mut{color:var(--mut)}.sm{font-size:var(--fs1)}
+/* в полном экране шапка Telegram прозрачная: закрываем текст, который прокручивается под ней */
+body::before{content:"";position:fixed;inset:0 0 auto;height:var(--sat);background:var(--bg);z-index:4}
 #app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:calc(var(--sat) + 12px) 16px calc(var(--sab) + 92px)}
 .stack{display:grid;gap:16px}.stack>*{min-width:0}
 .card{background:var(--sf);border:1px solid var(--line);border-radius:var(--r);padding:16px}

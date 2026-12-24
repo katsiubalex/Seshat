@@ -112,6 +112,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:var(--sat);backgrou
 .fs{fill:var(--waste);fill-opacity:.42}.fg{fill:var(--mut);fill-opacity:.13}.fd{fill:var(--acs);stroke:var(--mut)}
 .fa{fill:none;stroke:var(--sup);stroke-width:2}.fah{fill:var(--sup)}.fdot{fill:var(--ink)}.fsand{fill:var(--gold)}.fgr{fill:none;stroke:var(--mut)}.fbub{fill:var(--sf);stroke:var(--blue)}
 .fbody{fill:var(--sf);stroke:var(--ink);stroke-width:2}.fcem{fill:var(--gold);fill-opacity:.4}.fcur1,.fcur2{fill:none;stroke:var(--waste);stroke-width:3}.fcur2{stroke:var(--sup)}.fx{font:500 11px Golos,sans-serif;fill:var(--ink)}
+.fx.fnum{font:500 10.5px JBM,monospace}.fx.fcap{font:600 9.5px Unb,Golos,sans-serif}.fax{fill:none;stroke:var(--ink);stroke-width:1.4}.fdet .fl,.fdet .fbody{stroke-width:1.5}.fdet .ft{stroke-width:1}.fbar{fill:var(--mut);fill-opacity:.3;stroke:var(--ink);stroke-width:1.2}.fmen{fill:var(--mut);fill-opacity:.34;stroke:var(--ink);stroke-width:1.2;stroke-linejoin:miter}
+.fk0{fill:var(--gold)}.fk1{fill:var(--blue)}.fk2{fill:var(--waste)}.fk0,.fk1,.fk2{fill-opacity:.88;stroke:var(--sf);stroke-width:1}.fx.fkt{font-size:13px;fill:var(--onk)}.fn0,.fn1,.fn2{fill:none;stroke:var(--gold);stroke-width:2.6;stroke-linejoin:round}.fn1{stroke:var(--blue)}.fn2{stroke:var(--waste)}
 .pin{cursor:pointer}.pin circle{fill:var(--ac)}.pin text{fill:var(--aci);font:600 11px JBM,monospace;text-anchor:middle;pointer-events:none}
 .pin.sel circle{fill:var(--gold);r:13px}
 /* модель */

@@ -10,7 +10,7 @@
   const radial = (sl, extra) => W('M20 60H320V122L196 144L182 170H158L144 144L20 122Z') + S(sl) +
     L('M20 44V122L144 144L158 170H182L196 144L320 122V44') + L('M36 60V74H20M304 60V74H320') + L('M150 52V96M190 52V96') + A('M170 200V108') + A('M196 92H262') + A('M144 92H78') + A('M14 68H2') + A('M326 68H338') + L('M60 36H280') + T('M96 36L100 126M244 36L240 126M70 124L130 135M270 124L210 135') + extra;
   /* надпись: слова шрифтом текста, числа моноширинным, заголовок части рисунка шрифтом заголовков */
-  const tx = (x, y, s, a, z) => `<text class="fx${/^[\d\s.,–−+×:%≤≥]+$/.test(s) ? ' fnum' : ''}" x="${x}" y="${y}"${a ? ` text-anchor="${a}"` : ''}${z ? ` style="font-size:${z}px"` : ''}>${s}</text>`;
+  const tx = (x, y, s, a, z) => `<text class="fx${/^[\d\s.,–−+×:%≤≥]+$/.test(s) ? ' fnum' : ''}" x="${x}" y="${y}"${a ? ` text-anchor="${a}"` : ''}${z ? ` style="font-size:${z * 1.25}px"` : ''}>${s}</text>`;
   const cap = (x, y, s, a) => `<text class="fx fcap" x="${x}" y="${y}"${a ? ` text-anchor="${a}"` : ''}>${s}</text>`;
   /* оси графика: обе всегда подписаны. o: x, y начало; x2, y2 концы стрелок; xl, yl подписи; xt, yt деления [место, число]; y0 высота горизонтальной оси, если она не внизу; ly высота подписи xl */
   const axes = o => {
@@ -87,7 +87,7 @@
   const hatch = s => s.replace(/<(path|rect|circle) class="(fw|fg|fs|fcem|fbt)"([^>]*)\/>/g, (m, e, c, r) => `${m}<${e} class="hf" fill="url(#${HT[c]})"${r}/>`)
     .replace(/<path class="fl" d="([^"]+)"\/>/g, (m, d) => { const a = d.split(/(?=M)/), w = a.filter(vessel), l = a.filter(q => !vessel(q)); return w.map(wall).join('') + (l.length ? `<path class="fl" d="${l.join('')}"/>` : ''); });
   /* лист: тонкая линия обреза и основная рамка, слева поле для подшивки, как в ГОСТ 2.104 */
-  const sheet = (t, s, h) => `<svg class="fig" viewBox="-13 -4 357 ${h + 8}" role="img" aria-label="${t}">${s}<path class="fcut" d="M-12.500 -3.500H343.500V${h + 3.5}H-12.500Z"/><path class="ffr" d="M0 0H340V${h}H0Z"/></svg>`;
+  const sheet = (t, s, h) => `<svg class="fig" viewBox="0 0 340 ${h}" role="img" aria-label="${t}">${s}</svg>`;
   /* графики и схемы связей: закраска здесь не материал, поэтому вместо воды и грунта общая косая штриховка и нет стенок */
   const PLAIN = new Set('a2 a20 o4 phases r20 e4 e5 e6 e7 e8 e11 e12 e15 e16 e18 e19 e20 e21 e22 e23 e24 e25 e29 e30 e32 e33 e35 e36 e37 e38 e39 e40 e41 e42 e43 e44 e46 e47 os4 os9 os11 os15 os16 os17 os34 os35 os39 os58 os61 os62 os63 os68 op1 op2 op3 op4 op5 op6 op7'.split(' '));
   const plain = s => s.replace(/<(path|rect|circle) class="(fw|fg|fs|fcem)"([^>]*)\/>/g, (m, e, c, r) => `${m}<${e} class="hf" fill="url(#hd)"${r}/>`);

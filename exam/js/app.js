@@ -406,6 +406,24 @@
     [l, r].forEach(b => { b.classList.remove('sel'); b.classList.add(ok ? 'ok' : 'bad'); if (!ok) setTimeout(() => b.classList.remove('bad'), 600); });
     A.left = A.right = null; if (!ok) { A.miss++; hap('error'); } else { hap('sel'); if (app.querySelectorAll('[data-a=pl].ok').length === A.x.o.length) check(); }
   }
+  /* обзор вёрстки: all.html открывает экран по адресу ?demo=<экран>&step=<шаг>&ans=ok|bad, без прокликивания урока */
+  function demo(u) {
+    const c = cur(), v = u.get('demo'), root = document.documentElement; ts().theme = u.get('theme') || 'auto'; theme(); root.className = 'kind-' + c.k;
+    c.q.slice(0, 6).forEach((q, i) => { Store.s.p[c.id].q[q.n] = [1, 1, Store.day() + (i > 3 ? 3 : 0), 0]; });
+    if (v === 'step') {
+      Store.s.p[c.id].q = {}; view = null; startLesson(Q(c, u.get('q'))); root.dataset.steps = L.steps.map(s => s.l ? s.l.k : s.x ? 'x' + s.x.k : Object.keys(s)[0]).join();
+      const n = +u.get('step') || 0; if (n) { L.i = L.top = n; vL(); }
+      const a = u.get('ans'), x = a && A && L && A.x; if (!x) return;
+      if (x.k === 'Q' || x.k === 'T') { const r = x.k === 'Q' ? x.o[0] : x.a; act.sel(A.o.findIndex(o => (o === r) === (a === 'ok'))); check(); }
+      if (x.k === 'O') { const o = a === 'ok' ? x.o : x.o.slice().reverse(); A.seq = o.map(t => A.o.indexOf(t)); drawO(); check(); }
+      if (x.k === 'N') { document.getElementById('num').value = String(a === 'ok' ? x.a : x.a * 3 + 1).replace('.', ','); check(); }
+      return;
+    }
+    if (v === 'review' || v === 'test') return act[v]();
+    if (v === 'ticket' || v === 'plan') { startTicket(c.q.slice(0, 2).map(q => q.n), 'Случайные вопросы'); return v === 'plan' ? act.open() : 0; }
+    if (['path', 'rev', 'exam', 'me'].includes(v)) tab = v; if (v === 'src') view = { t: 'src' };
+    render(); if (v === 'courses') dlgCourses(); if (v === 'date') dlgDate(c.id); if (v === 'report') act.report();
+  }
   document.addEventListener('click', e => {
     const p = e.target.closest('.pin'); if (p && p.closest('.figbox')) return act.pin(p.dataset.pin, p);
     const a = e.target.closest('a[href^=http]'); if (a && Store.inTg) { e.preventDefault(); return a.href.startsWith('https://t.me/') ? tg.openTelegramLink(a.href) : tg.openLink(a.href); }
@@ -426,6 +444,7 @@
     const u = new URLSearchParams(location.search), c = u.get('c'); if (C.some(x => x.id === c) && ts().c !== c) { ts().c = c; Store.saveMeta(); }
     /* ссылка из замечания открывает сам вопрос: ?c=osp&q=11 */
     if (u.get('q') && Q(cur(), u.get('q'))) view = { t: 'q', n: u.get('q') };
+    if (Store.demo) return demo(u);
     theme(); render();
   });
 })();

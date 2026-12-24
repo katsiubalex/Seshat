@@ -392,15 +392,25 @@ test('вопрос, вариант ответа и новое слово офо�
   assert.ok(!/\.gl\{[^}]*border:/.test(css), 'у словаря нет рамки, как у кнопки');
 });
 
-test('рисунки похожи на чертёж: рамка, штриховка материалов, у людей нет крупного пунктира', () => {
+test('рисунки похожи на чертёж: шрифт, штриховка материалов, нет рамки, у людей нет крупного пунктира', () => {
   const css = fs.readFileSync(path.join(dir, 'css', 'app.css'), 'utf8');
-  for (const id of Object.keys(Figures.F)) assert.ok(Figures.svg(id).includes('class="ffr"'), id + ': нет рамки');
+  assert.match(css, /\.fx\{font:400 14px Gost,/); assert.ok(fs.existsSync(path.join(dir, 'fonts', 'opengost-LICENSE.txt')));
   for (const id of Object.keys(Figures.V)) {
-    const s = Figures.pic(id); assert.ok(s.includes('class="ffr"'), id + ': нет рамки');
+    const s = Figures.pic(id); assert.ok(!s.includes('ffr') && s.includes('viewBox="0 0 340 '), id + ': рамка');
     for (const m of s.matchAll(/<g [^>]*class="fdet">.*?<\/g>/g)) assert.ok(!m[0].includes('stroke-dasharray'), id + ': крупный пунктир на мелкой фигуре');
   }
   assert.ok(Figures.svg('hset').includes('url(#hw)') && Figures.svg('hset').includes('class="fwh"'), 'вода и стенка заштрихованы');
   assert.ok(Figures.svg('e4').includes('url(#hw)') === false, 'на графике нет штриховки воды');
   assert.ok(Figures.pic('osnovanie').includes('class="fgh"'));
   assert.ok(+css.match(/\.fgh\{[^}]*stroke-dasharray:([\d.]+)/)[1] < 3);
+});
+
+test('обзор вёрстки: экраны открываются по адресу, прогресс не читается и не пишется', async () => {
+  const keys = [], ls = { setItem: k => keys.push(k), getItem: k => { keys.push(k); return null; }, removeItem() { } };
+  const load = async search => { const w = { location: { search }, localStorage: ls }; vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', 'store.js'), 'utf8'), { window: w, setTimeout, clearTimeout }); await w.Store.load(['osp']); w.Store.done('osp', '1', 0); return w.Store; };
+  assert.equal((await load('?demo=step&q=1')).demo, true); assert.deepEqual(keys, []);
+  assert.equal((await load('?c=osp')).demo, false); assert.ok(keys.includes('sx_p_osp'));
+  const all = fs.readFileSync(path.join(dir, 'js', 'all.js'), 'utf8'), app = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8');
+  const ver = require('../version.json').version, page = fs.readFileSync(path.join(dir, 'all.html'), 'utf8'); if (ver) assert.ok(!page.match(/\?v=[\d.]+/g).some(v => v !== '?v=' + ver), 'версия файлов в all.html');
+  for (const [, k] of all.match(/SCR = \{([^}]*)\}/)[1].matchAll(/(\w+):/g)) assert.ok(app.includes(`'${k}'`), 'нет экрана ' + k);
 });

@@ -136,18 +136,17 @@
   const illX = (c, q, x) => { const g = Lesson.pic(q, x, Figures); return g ? ill(g, 1) : (q.p || []).length ? photo(q.p[0]) : hero(icon(uIcon(c, q.n)), 1); };
   function vQ() {
     const c = cur(), q = Q(c, view.n), r = Store.rec(c.id, q.n), g = Lesson.find(Store.s.go.l, c.id, q.n);
-    /* без фото первая схема стоит сразу под вопросом, чтобы страница не начиналась со сплошного текста */
-    const pics = q.g.map(g => `<section class="card stack"><h3>${Figures.F[g].t}</h3>${figure(g)}</section>`), up = (q.p || []).length ? 0 : 1;
+    /* порядок страницы задан заказчиком (RULES.md): фото, схема, урок, глоссарий, конспект */
+    const pics = q.g.map(g => `<section class="card stack"><h3>${Figures.F[g].t}</h3>${figure(g)}</section>`);
     show(`<div class="stack"><div class="lt"><button class="ib" data-a="back" aria-label="Назад">${IC.back}</button><span class="mut">${full(q.n)}</span></div>
       <h1>${esc(q.t)}</h1>${r && r[0] ? `<p class="sm mut">${r[2] <= Store.day() ? 'Пора повторить' : `Повторение через ${r[2] - Store.day()} ${plural(r[2] - Store.day(), 'день', 'дня', 'дней')}`}</p>` : ''}
       ${g ? `<p class="sm mut">Урок начат, ${Lesson.step(g)}. <button class="lnk" data-a="anew">Начать заново</button></p>` : ''}
       ${(q.p || []).map(p => photo(p, 1)).join('')}
-      ${pics.slice(0, up).join('')}
-      ${q.l ? `<section class="card stack"><h3>Урок с тренажёром</h3><p>${esc(q.l.h)}</p><p class="mut">После урока вы сможете:</p><ul class="src">${q.l.c.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section><h2>Конспект</h2>` : ''}
+      ${pics.join('')}
+      ${q.l ? `<section class="card stack"><h3>Урок с тренажёром</h3><p>${esc(q.l.h)}</p><p class="mut">После урока вы сможете:</p><ul class="src">${q.l.c.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
+      ${q.l ? `<section class="stack"><h3>Глоссарий урока</h3>${Teach.list(q.l.s.flatMap(x => x.t || []), nb)}</section><h2>Конспект</h2>` : ''}
       <section class="card stack"><h3>План ответа</h3>${thes(q.th)}</section>
-      ${q.l ? `<section class="stack"><h3>Слова урока</h3>${Teach.list(q.l.s.flatMap(x => x.t || []), nb)}</section>` : ''}
       ${q.f.length && !q.fd ? `<section class="card stack"><h3>${['eco', 'osp'].includes(cur().id) ? 'Порядок' : 'Технологическая схема'}</h3>${q.f.map(flow).join('')}</section>` : ''}
-      ${pics.slice(up).join('')}
       ${q.z.map((z, i) => `<section class="card stack sim" data-sim="${z}"></section>`).join('')}
       <section class="card stack" style="gap:8px"><h3>Источники</h3><ul class="src sm">${srcs(q)}</ul></section></div>`,
       `<div class="foot"><div style="grid-template-columns:1fr 1.4fr"><button class="btn sec" data-a="tell">Пересказ</button><button class="btn" data-a="learn">${g ? 'Продолжить урок' : r && r[0] ? 'Повторить урок' : 'Начать урок'}</button></div></div>`);

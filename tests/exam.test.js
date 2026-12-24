@@ -362,3 +362,20 @@ test('кнопка замечания есть на каждом экране, �
   const css = Report.css(fs.readFileSync(path.join(dir, 'css', 'app.css'), 'utf8'));
   assert.ok(css.includes('.shot{font:') && css.includes('.shot,.li{') && css.includes('.fbody{') && !/(^|[\s,}])body[\s,{:]/.test(css) && !css.includes('@font-face'));
 });
+
+test('рисунки: оси графиков подписаны, надписи не налезают друг на друга и на номера', () => {
+  const at = (s, k) => +(s.match(new RegExp(` ${k}="([-\\d.]+)"`)) || [])[1];
+  for (const [id, f] of Object.entries(Figures.F)) {
+    /* две стрелки из одной точки вверх и вправо — это оси, их рисует только axes() */
+    for (const m of f.s.matchAll(/class="fa" d="M(\d+) (\d+)V(\d+)"/g)) if (+m[3] < +m[2]) assert.ok(!f.s.includes(`class="fa" d="M${m[1]} ${m[2]}H`), id + ': оси без подписей');
+    const t = [...f.s.matchAll(/<text([^>]*)>([^<]*)</g)].filter(m => !/translate/.test(f.s)).map(m => {
+      const w = m[2].length * (m[1].includes('fcap') ? 6.6 : 5.2), x = at(m[1], 'x'), a = (m[1].match(/anchor="(\w+)"/) || [])[1];
+      return { t: m[2], x: a === 'end' ? x - w : a === 'middle' ? x - w / 2 : x, w, y: at(m[1], 'y') - 7, h: 7 };
+    }), p = f.l.map((q, i) => ({ t: `№ ${i + 1}`, x: q[1] - 7, y: q[2] - 7, w: 14, h: 14 })), all = [...t, ...p];
+    all.forEach((a, i) => {
+      assert.ok(a.x > -2 && a.x + a.w < 342 && a.y > -2 && a.y + a.h < 213, `${id}: за краем ${a.t}`);
+      for (const b of all.slice(i + 1)) assert.ok(Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) < 1 || Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) < 1, `${id}: ${a.t} и ${b.t}`);
+    });
+  }
+  assert.throws(() => Figures.h.axes({ x: 0, y: 0, x2: 1, y2: 1, xl: 'дни' }));
+});

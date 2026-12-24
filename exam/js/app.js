@@ -146,7 +146,7 @@
       ${q.l ? `<section class="card stack"><h3>Урок с тренажёром</h3><p>${esc(q.l.h)}</p><p class="mut">После урока вы сможете:</p><ul class="src">${q.l.c.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section><h2>Конспект</h2>` : ''}
       <section class="card stack"><h3>План ответа</h3>${thes(q.th)}</section>
       ${q.l ? `<section class="stack"><h3>Слова урока</h3>${Teach.list(q.l.s.flatMap(x => x.t || []), nb)}</section>` : ''}
-      ${q.f.length ? `<section class="card stack"><h3>${['eco', 'osp'].includes(cur().id) ? 'Порядок' : 'Технологическая схема'}</h3>${q.f.map(flow).join('')}</section>` : ''}
+      ${q.f.length && !q.fd ? `<section class="card stack"><h3>${['eco', 'osp'].includes(cur().id) ? 'Порядок' : 'Технологическая схема'}</h3>${q.f.map(flow).join('')}</section>` : ''}
       ${pics.slice(up).join('')}
       ${q.z.map((z, i) => `<section class="card stack sim" data-sim="${z}"></section>`).join('')}
       <section class="card stack" style="gap:8px"><h3>Источники</h3><ul class="src sm">${srcs(q)}</ul></section></div>`,
@@ -199,8 +199,9 @@
       const len = Math.ceil((n - k) / (parts - p)); steps.push({ th: q.th.slice(k, k + len), k });
       steps.push(...ex.filter(t => !t.x.f && top(t) >= k && top(t) < k + len).sort((a, b) => !a.x.c - !b.x.c || top(a) - top(b)).flatMap(t => t.x.r ? [{ r: t.x.r }, t] : [t])); k += len;
     }
-    q.f.forEach(f => steps.push({ f })); steps.push(...ex.filter(t => t.x.f));
-    q.g.forEach((g, i) => { steps.push({ g }); steps.push(pack(c, q, figTask(g), 1 << (12 + i))); });
+    /* порядок, который уже виден на схеме, отдельным списком не повторяется: вместо него сразу идёт схема */
+    const order = ex.filter(t => t.x.f), figs = q.g.flatMap((g, i) => [{ g }, pack(c, q, figTask(g), 1 << (12 + i))]);
+    steps.push(...(q.fd ? [...figs, ...order] : [...q.f.map(f => ({ f })), ...order, ...figs]));
     q.z.forEach((z, i) => { steps.push({ z }); steps.push(pack(c, q, drill(z), 1 << (16 + i))); });
     /* полный урок: сначала объяснения и тренажёры, потом проверка и ответ по памяти */
     if (q.l) steps.splice(0, Infinity, ...q.l.s.map(l => ({ l })), { l: { k: 'test', v: 'proverka' } }, ...ex, { l: { k: 'tell', v: 'otvet', a: q.l.a } });

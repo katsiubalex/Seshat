@@ -205,7 +205,7 @@
   }
   function vL() {
     const s = L.steps[L.i]; if (!s) return finish();
-    const bar = `<div class="lt"><button class="ib" data-a="prev" aria-label="Предыдущий шаг" ${L.i ? '' : 'disabled'}>${IC.back}</button><div class="bar"><i style="width:${100 * L.i / L.steps.length}%"></i></div><button class="ib" data-a="quit" aria-label="Закрыть">${IC.x}</button></div>`;
+    const bar = `<div class="lt"><button class="ib" data-a="back" aria-label="Назад">${IC.back}</button><div class="bar"><i style="width:${100 * L.i / L.steps.length}%"></i></div><button class="ib" data-a="quit" aria-label="Закрыть">${IC.x}</button></div>`;
     if (s.snap) { A = { done: true, x: s.x }; show(s.snap[0], s.snap[1]); app.querySelector('.bar i').style.width = 100 * L.i / L.steps.length + '%'; return; }
     const go = t => `<div class="foot"><div><button class="btn" data-a="next">${t || 'Дальше'}</button></div></div>`;
     if (s.l) return Teach.render(s.l, { box: app, esc: nb, fmt, shuf, hap, figure, title: L.q.t, plan: L.q.th, show: h => show(`<div class="stack les">${bar}${h}</div>`), foot: h => { bot.innerHTML = h; app.style.paddingBottom = bot.firstElementChild.offsetHeight + 20 + 'px'; }, missed });

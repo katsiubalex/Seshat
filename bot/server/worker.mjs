@@ -64,7 +64,7 @@ export const post = {
   caption: `Приложение для подготовки к экзаменам и зачётам по водоснабжению и водоотведению.
 
 Внутри 6 курсов и 295 вопросов. К каждому есть план ответа, схема и короткий урок с заданиями. Открывается прямо в Telegram.`,
-  reply_markup: { inline_keyboard: [[{ text: 'Учиться', url: 'https://t.me/seshat_exam_bot?start=post' }]] }
+  reply_markup: { inline_keyboard: [[{ text: 'Учиться', url: 'https://t.me/seshat_exam_bot' }]] }
 };
 
 export default {

@@ -61,6 +61,6 @@ test('пост по имени бота: картинка на месте, кн�
   assert.equal(m, 'answerInlineQuery'); assert.equal(b.inline_query_id, 'i');
   assert.ok(fs.existsSync(path.join(__dirname, '..', r.photo_url.split('/Seshat/')[1])));
   const k = r.reply_markup.inline_keyboard[0][0];
-  assert.equal(k.url, 'https://t.me/seshat_exam_bot?start=post'); assert.ok(!k.web_app);
+  assert.equal(k.url, 'https://t.me/seshat_exam_bot'); assert.ok(!k.web_app);
   assert.ok(r.caption.length < 1024);
 });

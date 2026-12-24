@@ -205,6 +205,11 @@ test('строительное производство: верный вариа
   const x = D.courses.find(c => c.id === 'osp').q.flatMap(q => q.x).filter(x => x.k === 'Q');
   const long = x.filter(x => x.o.slice(1).every(o => o.length < x.o[0].length)).length;
   assert.ok(long / x.length < .4, `верный самый длинный в ${long} из ${x.length}`);   // при случайной длине было бы около четверти
+  const L = JSON.parse(fs.readFileSync(path.join(dir, 'content', 'lesson-osp.json'), 'utf8'));
+  for (const q of D.courses.find(c => c.id === 'osp').q.filter(q => L[q.n])) {
+    const y = q.x.filter(x => x.k === 'Q'), k = y.filter(x => x.o.slice(1).every(o => o.length < x.o[0].length)).length;
+    assert.ok(k <= y.length / 2, `вопрос ${q.n}: верный самый длинный в ${k} из ${y.length}`);
+  }
 });
 
 test('календарь даты экзамена: сетка с понедельника, високосный год, переход через год', () => {

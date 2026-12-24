@@ -2,7 +2,7 @@
 (function (root) {
   const { W, L, T, S, G, D, A, dots, grid, tx, cap, axes } = root.Figures.h;
   const c = (x, y, r, k = 'fbody') => `<circle class="${k}" cx="${x}" cy="${y}" r="${r}"/>`;
-  const b = (x, y, w, h, r = 4, k = 'fbody') => `<rect class="${k}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`;
+  const b = (x, y, w, h, r = 4, k = 'fbody') => `<rect class="${k}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r < 9 && h > 20 ? 0 : r}"/>`;
   const rep = (n, f) => [...Array(n)].map((_, i) => f(i)).join('');
   Object.assign(root.Figures.F, {
     scale: { t: 'Крупность примесей', s: L('M20 110H324') + rep(5, i => L(`M${20 + i * 76} 104V116`)) + tx(26, 132, '1 мкм', 'middle') + tx(96, 132, '0,1', 'middle') + tx(172, 132, '0,01', 'middle') + tx(248, 132, '0,001', 'middle') + tx(316, 132, '0,0001', 'middle') +

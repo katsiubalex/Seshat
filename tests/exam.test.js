@@ -391,3 +391,16 @@ test('вопрос, вариант ответа и новое слово офо�
   assert.ok( app.includes("Teach.ask(nb(x.q), 'h1')"));
   assert.ok(!/\.gl\{[^}]*border:/.test(css), 'у словаря нет рамки, как у кнопки');
 });
+
+test('рисунки похожи на чертёж: рамка, штриховка материалов, у людей нет крупного пунктира', () => {
+  const css = fs.readFileSync(path.join(dir, 'css', 'app.css'), 'utf8');
+  for (const id of Object.keys(Figures.F)) assert.ok(Figures.svg(id).includes('class="ffr"'), id + ': нет рамки');
+  for (const id of Object.keys(Figures.V)) {
+    const s = Figures.pic(id); assert.ok(s.includes('class="ffr"'), id + ': нет рамки');
+    for (const m of s.matchAll(/<g [^>]*class="fdet">.*?<\/g>/g)) assert.ok(!m[0].includes('stroke-dasharray'), id + ': крупный пунктир на мелкой фигуре');
+  }
+  assert.ok(Figures.svg('hset').includes('url(#hw)') && Figures.svg('hset').includes('class="fwh"'), 'вода и стенка заштрихованы');
+  assert.ok(Figures.svg('e4').includes('url(#hw)') === false, 'на графике нет штриховки воды');
+  assert.ok(Figures.pic('osnovanie').includes('class="fgh"'));
+  assert.ok(+css.match(/\.fgh\{[^}]*stroke-dasharray:([\d.]+)/)[1] < 3);
+});

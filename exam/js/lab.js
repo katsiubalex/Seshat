@@ -23,7 +23,7 @@
     /* top — людей во всю высоту графика: с общим масштабом одинаковый труд занимает одинаковую площадь */
     svg(p, d, w, max, top) {
       const m = p.s.length, X = 26, k = 306 / max, rh = Math.max(12, Math.min(26, 150 / m)), T0 = 16, H = T0 + m * rh, B = H + 74, st = [1, 2, 4, 5, 10, 20].find(x => max / x <= 9) || 40, mh = top || Math.max(p.R, 1);
-      let o = `<text class="fx" x="4" y="10">участок</text>`;
+      let o = `<text class="fx" x="6" y="12">участок</text>`;
       for (let t = 0; t <= max; t += st) o += `<path class="ft" stroke-opacity=".35" d="M${X + t * k} ${T0}V${B + 4}"/><text class="fx fnum" text-anchor="middle" x="${X + t * k}" y="${B + 16}">${t}</text>`;
       p.s.forEach((r, i) => {
         o += `<text class="fx fnum" x="${X - 8}" text-anchor="end" y="${T0 + i * rh + rh / 2 + 4}">${i + 1}</text>`;
@@ -31,7 +31,8 @@
       });
       o += `<path class="fmen" d="M${X} ${B}${p.men.map((n, t) => `V${(B - 44 * n / mh).toFixed(1)}H${(X + (t + 1) * k).toFixed(1)}`).join('')}V${B}Z"/>`;
       o += `<path class="fax" d="M${X} ${T0}V${B}H336"/><text class="fx" text-anchor="end" x="336" y="${B + 32}">дни</text><text class="fx" x="${X + 6}" y="${H + 20}">людей в день, наибольшее ${p.R}</text>`;
-      return `<svg class="fig" viewBox="0 0 340 ${B + 36}" role="img" aria-label="График: участков ${m}, срок ${p.T} дн., людей не больше ${p.R}">${o}</svg>`;
+      const t = `График: участков ${m}, срок ${p.T} дн., людей не больше ${p.R}`;
+      return root.Figures ? root.Figures.sheet(t, o, B + 38) : `<svg class="fig" viewBox="0 0 340 ${B + 38}" role="img" aria-label="${t}">${o}</svg>`;
     },
     /* условие и обозначения цветов: кто и сколько работает на одном участке; стоит перед графиком в каждом тренажёре */
     site: (d, w, one) => `<b>На ${one || 'одном участке'} по очереди:</b><ul>${w.map((x, j) => `<li><i style="background:${COL[j]}"></i><span class="g">${x[0]}</span><span class="num">${d[j]} дн.</span><span class="num">${x[1]} чел.</span></li>`).join('')}</ul><p>Сразу занято не больше ${Math.max(...w.map(x => x[1]))} человек.</p>`,

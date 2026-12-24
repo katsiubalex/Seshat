@@ -71,14 +71,34 @@
     rotor: { t: 'Биоротор', s: W('M50 110H290V136C290 170 250 180 170 180S50 170 50 136Z') + L('M50 80V136C50 170 90 182 170 182S290 170 290 136V80') + [90, 112, 134, 156, 178, 200, 222, 244].map(x => `<rect class="fbody" x="${x}" y="46" width="7" height="116" rx="3"/>`).join('') + L('M30 100H316') + `<rect class="fbody" x="304" y="88" width="26" height="24" rx="4"/>` + A('M10 140H46') + A('M294 140H334') + A('M150 34C170 20 196 24 206 36'),
       l: [['Диски с биоплёнкой', 134, 66], ['Вал', 66, 100], ['Ванна со стоком', 270, 156], ['Привод', 317, 76], ['Вход стока', 20, 124]] },
   };
-  const frame = (t, s, h) => `<svg class="fig" viewBox="0 0 340 ${h}" role="img" aria-label="${t}"><defs><marker id="ar" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" class="fah"/></marker><marker id="ax" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 1L8 4L0 7Z" class="fdot"/></marker></defs>${s}</svg>`;
+  /* Чертёжный вид всех рисунков. Штриховки по образцу ГОСТ 2.306: вода, грунт, осадок, песок, бетон. Штриховка ложится вторым слоем поверх заливки. */
+  const HT = { fw: 'hw', fg: 'hg', fs: 'hs', fcem: 'hc', fbt: 'hb' };
+  const pat = (id, w, h, s) => `<pattern id="${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${s}</pattern>`;
+  const DEFS = '<defs><marker id="ar" viewBox="0 0 12 6" refX="10" refY="3" markerWidth="9.5" markerHeight="4.75" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L12 3L0 6L2 3Z" class="fah"/></marker><marker id="ax" viewBox="0 0 12 6" refX="11" refY="3" markerWidth="9" markerHeight="4.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L12 3L0 6L2 3Z" class="fdot"/></marker>' +
+    pat('hw', 26, 12, '<path class="hl hlw" d="M1 3H10M13 3H19M8 9H17M20 9H25"/>') + pat('hg', 34, 24, '<path class="hl" d="M3 9L9 3M6 9L12 3M9 9L15 3M20 21L26 15M23 21L29 15M26 21L32 15"/>') +
+    pat('hs', 9, 7, '<path class="hl hls" d="M1 2H4M5.5 5.5H8.5"/>') + pat('hc', 7, 7, '<path class="hl hlc" d="M1 1.5h.9M4.5 3h.9M2.300 5h.9M5.800 6.200h.9"/>') + pat('hb', 6, 6, '<path class="hl hlb" d="M-1 7L7 -1M-1 1L1 -1M5 7L7 5"/>') + pat('hd', 7, 7, '<path class="hl" d="M-1 8L8 -1M-1 1L1 -1M6 8L8 6"/>') + '</defs>';
+  /* стенка сооружения в разрезе: контур с двух сторон и штриховка бетона между ними; так рисуется любой ковш «вниз, дно, вверх» заметного размера */
+  const wall = d => `<path class="fwo" d="${d}"/><path class="fwi" d="${d}"/><path class="fwh" stroke="url(#hb)" d="${d}"/>`;
+  const vessel = d => {
+    if (!/^M[\d.]+ [\d.]+V[\d.]+(?:[HL][\d. ]+)+V[\d.]+$/.test(d)) return false;
+    let X = 0, Y = 0; const P = d.match(/[MLHV][\d. ]+/g).map(q => { const n = q.slice(1).trim().split(' ').map(Number); if (q[0] === 'H') X = n[0]; else if (q[0] === 'V') Y = n[0]; else [X, Y] = n; return [X, Y]; });
+    const s = k => Math.max(...P.map(v => v[k])) - Math.min(...P.map(v => v[k])); return s(0) >= 44 && s(1) >= 40;
+  };
+  const hatch = s => s.replace(/<(path|rect|circle) class="(fw|fg|fs|fcem|fbt)"([^>]*)\/>/g, (m, e, c, r) => `${m}<${e} class="hf" fill="url(#${HT[c]})"${r}/>`)
+    .replace(/<path class="fl" d="([^"]+)"\/>/g, (m, d) => { const a = d.split(/(?=M)/), w = a.filter(vessel), l = a.filter(q => !vessel(q)); return w.map(wall).join('') + (l.length ? `<path class="fl" d="${l.join('')}"/>` : ''); });
+  /* лист: тонкая линия обреза и основная рамка, слева поле для подшивки, как в ГОСТ 2.104 */
+  const sheet = (t, s, h) => `<svg class="fig" viewBox="-13 -4 357 ${h + 8}" role="img" aria-label="${t}">${s}<path class="fcut" d="M-12.500 -3.500H343.500V${h + 3.5}H-12.500Z"/><path class="ffr" d="M0 0H340V${h}H0Z"/></svg>`;
+  /* графики и схемы связей: закраска здесь не материал, поэтому вместо воды и грунта общая косая штриховка и нет стенок */
+  const PLAIN = new Set('a2 a20 o4 phases r20 e4 e5 e6 e7 e8 e11 e12 e15 e16 e18 e19 e20 e21 e22 e23 e24 e25 e29 e30 e32 e33 e35 e36 e37 e38 e39 e40 e41 e42 e43 e44 e46 e47 os4 os9 os11 os15 os16 os17 os34 os35 os39 os58 os61 os62 os63 os68 op1 op2 op3 op4 op5 op6 op7'.split(' '));
+  const plain = s => s.replace(/<(path|rect|circle) class="(fw|fg|fs|fcem)"([^>]*)\/>/g, (m, e, c, r) => `${m}<${e} class="hf" fill="url(#hd)"${r}/>`);
+  const frame = (t, s, h, p) => sheet(t, DEFS + (p ? plain(s) : hatch(s)), h);
   function svg(id, o = {}) {
     const f = F[id]; if (!f) return '';
     const pins = f.l.map((q, i) => {
       if (o.only != null && o.only !== i) return '';
-      return `<g class="pin" data-pin="${i}"><circle cx="${q[1]}" cy="${q[2]}" r="10"/><text x="${q[1]}" y="${q[2] + 4}">${o.only != null ? '?' : i + 1}</text></g>`;
+      return `<g class="pin" data-pin="${i}"><circle cx="${q[1]}" cy="${q[2]}" r="8.5"/><text x="${q[1]}" y="${q[2] + 3.8}">${o.only != null ? '?' : i + 1}</text></g>`;
     }).join('');
-    return frame(f.t, f.s + (o.bare ? '' : pins), 212);
+    return frame(f.t, f.s + (o.bare ? '' : pins), 212, PLAIN.has(id));
   }
-  root.Figures = { F, svg, frame, h: { W, L, T, S, G, D, A, dots, grid, tx, cap, axes } };
+  root.Figures = { F, svg, frame, sheet, wall, h: { W, L, T, S, G, D, A, dots, grid, tx, cap, axes } };
 })(window);

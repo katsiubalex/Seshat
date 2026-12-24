@@ -432,3 +432,20 @@ test('урок показан только там, где он сделан; с�
   assert.equal(Lesson.has({}, { l: {} }), true);
   assert.match(app, /nextq: v => \{[^}]*act\.q\(v\)/); assert.match(app, /pos\[cur\(\)\.id\] = scrollY/);
 });
+
+test('сцены уроков: надписи не налезают друг на друга и не выходят за край', () => {
+  /* ширина знака Gost при размере 14 не больше 6 единиц; меряется с запасом, размер берётся из надписи */
+  const labels = svg => [...svg.matchAll(/<text([^>]*)>([^<]*)</g)].map(([, a, t]) => {
+    const n = k => +(a.match(new RegExp(` ${k}="([-\\d.]+)"`)) || [])[1], z = +(a.match(/font-size[:=]"?([\d.]+)/) || [])[1] || 14, w = t.length * z * 6 / 14, e = (a.match(/anchor[:=]"?(\w+)/) || [])[1];
+    return { t, x: n('x') - (e === 'end' ? w : e === 'middle' ? w / 2 : 0), w, y: n('y') - z * .5, h: z * .5 };
+  });
+  const bad = svg => { const l = labels(svg), o = []; l.forEach((a, i) => { if (!(a.x > -2 && a.x + a.w < 342 && a.y > -1 && a.y + a.h < 131)) o.push('за краем: ' + a.t); for (const b of l.slice(i + 1)) if (Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 1 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 1) o.push(`${a.t} и ${b.t}`); }); return o.join('; '); };
+  assert.ok(bad(Figures.h.tx(180, 24, 'открыто для осмотра только сейчас')), 'проверка видит надпись за краем');
+  assert.ok(bad(Figures.h.tx(20, 24, 'проект') + Figures.h.tx(30, 26, 'грунт')), 'проверка видит наложение');
+  for (const id in Figures.V) assert.equal(bad(Figures.V[id][1]), '', id);
+});
+
+test('страницы не обещают урок к каждому вопросу, пока уроки есть не везде', () => {
+  const { Lesson } = box.window; if (D.courses.every(c => c.q.every(q => Lesson.has(c, q)))) return;
+  for (const f of ['exam/index.html', 'bot/index.html', 'bot/server/worker.mjs']) assert.ok(!/короткий урок|короткие уроки|урок к каждому/i.test(fs.readFileSync(path.join(dir, '..', f), 'utf8')), f);
+});

@@ -11,6 +11,11 @@ export const greeting = subs => `<b>Вытянули билет. Что отве
 
 Какой экзамен сдаёте?`;
 
+/* состояние не показываем: хранилище может около минуты отдавать старое значение, и бот сообщил бы неправду */
+const ask = {
+  text: 'Присылать сюда новости бота?',
+  reply_markup: { inline_keyboard: [[{ text: 'Присылать', callback_data: 'news:1' }, { text: 'Не присылать', callback_data: 'news:0' }]] }
+};
 const settings = on => ({
   text: on ? 'Новости бота включены.' : 'Новости бота отключены.',
   reply_markup: { inline_keyboard: [[{ text: on ? 'Отключить новости' : 'Включить новости', callback_data: on ? 'news:0' : 'news:1' }]] }
@@ -32,8 +37,9 @@ async function onMessage(m, env) {
   const id = m.chat.id, cmd = (m.text || '').split(/[\s@]/)[0];
   if (cmd === '/settings' || cmd === '/stop') {
     if (!env.SUBS) return call(env, 'sendMessage', { chat_id: id, text: 'Рассылки сейчас нет, настраивать нечего.' });
-    if (cmd === '/stop') await env.SUBS.put(String(id), '0');
-    return call(env, 'sendMessage', { chat_id: id, ...settings(cmd !== '/stop' && await env.SUBS.get(String(id)) === '1') });
+    if (cmd === '/settings') return call(env, 'sendMessage', { chat_id: id, ...ask });
+    await env.SUBS.put(String(id), '0');
+    return call(env, 'sendMessage', { chat_id: id, ...settings(false) });
   }
   if (cmd !== '/start') return call(env, 'sendMessage', { chat_id: id, text: 'Выберите экзамен, и откроется приложение. Вопросы и ошибки: @katsiubalex_DM', reply_markup: keyboard });
   const text = greeting(!!env.SUBS), rest = { chat_id: id, parse_mode: 'HTML', reply_markup: keyboard };

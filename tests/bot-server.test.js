@@ -45,7 +45,9 @@ test('новости: включаются на «Старт», отключаю
   assert.ok((await run(msg('/start'), { subs })).calls[0][1].caption.includes('напишу сюда'));
   assert.deepEqual([...subs.s], [['7', '1']]);
   const b = (await run(msg('/settings'), { subs })).calls[0][1];
-  assert.match(b.text, /включены/); assert.equal(b.reply_markup.inline_keyboard[0][0].callback_data, 'news:0');
+  assert.deepEqual(b.reply_markup.inline_keyboard[0].map(x => x.callback_data), ['news:1', 'news:0']);
+  assert.equal(subs.s.get('7'), '1');                  // сама команда ничего не меняет
+  assert.ok(!/отключены|включены/.test(b.text));       // и не утверждает состояние по устаревшему чтению
   const r = await press('news:0');
   assert.deepEqual(r.calls.map(c => c[0]), ['answerCallbackQuery', 'editMessageText']); assert.match(r.calls[1][1].text, /отключены/);
   await run(msg('/start'), { subs }); assert.equal(subs.s.get('7'), '0');

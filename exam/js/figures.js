@@ -89,7 +89,7 @@
   /* лист: тонкая линия обреза и основная рамка, слева поле для подшивки, как в ГОСТ 2.104 */
   const sheet = (t, s, h) => `<svg class="fig" viewBox="0 0 340 ${h}" role="img" aria-label="${t}">${s}</svg>`;
   /* графики и схемы связей: закраска здесь не материал, поэтому вместо воды и грунта общая косая штриховка и нет стенок */
-  const PLAIN = new Set('a2 a20 o4 phases r20 e4 e5 e6 e7 e8 e11 e12 e15 e16 e18 e19 e20 e21 e22 e23 e24 e25 e29 e30 e32 e33 e35 e36 e37 e38 e39 e40 e41 e42 e43 e44 e46 e47 os4 os9 os11 os15 os16 os17 os34 os35 os39 os58 os61 os62 os63 os68 op1 op2 op3 op4 op5 op6 op7'.split(' '));
+  const PLAIN = new Set('os39 os61 o4 phases r20 e4 e5 e7 e11 e15 e16 e18 e21 e23 e24 e29 e30 e33 e36 e37 e38 e39 e40 e41 e42 e43 e44 e46 e47 os35 op1 op2 op3 op4 op5 op6 op7'.split(' '));
   const plain = s => s.replace(/<(path|rect|circle) class="(fw|fg|fs|fcem)"([^>]*)\/>/g, (m, e, c, r) => `${m}<${e} class="hf" fill="url(#hd)"${r}/>`);
   const frame = (t, s, h, p) => sheet(t, DEFS + (p ? plain(s) : hatch(s)), h);
   function svg(id, o = {}) {

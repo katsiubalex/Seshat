@@ -35,6 +35,13 @@ def lessons(cid,qs):
             if s['k'] in ('sort','find','pick') and any(len(x)!=3 for x in s['i' if s['k']!='pick' else 'o']): err.append(f'{w}, шаг {i}: нет пояснения')
             if s['k'] not in ('lab','shift') and 'chart' not in s and s.get('v') not in FIG|SC: err.append(f'{w}, шаг {i}: нет рисунка v')
             if 'g' in s and s['g'] not in FIG: err.append(f'{w}, шаг {i}: нет схемы')
+        # слова урока t: [слово, объяснение, основа]; основа не должна встретиться раньше шага, где слово объяснено
+        seen=''
+        for i,s in enumerate(l['s'],1):
+            for x in s.get('t',[]):
+                if len(x)!=3 or not x[0] or not x[1]: err.append(f'{w}, шаг {i}: слово без объяснения')
+                elif x[2] and re.search(x[2],seen): err.append(f'{w}, шаг {i}: «{x[0]}» встретилось раньше объяснения')
+            seen+=json.dumps({k:v for k,v in s.items() if k not in ('t','v','k')},ensure_ascii=False).lower()
         q['l']=l
 # в объединённом курсе номер вопроса: коллоквиум.номер
 PRE={'k1':'1.','k2':'2.','osp4':'П'}

@@ -159,7 +159,8 @@ test('место в уроке: восстановление, возврат о�
   const r = X.restore(base, e);
   assert.equal(JSON.stringify(r), JSON.stringify({ steps: [...base, { x: 'a', again: 1 }], i: 2, a: [1], b: 1 }));
   assert.equal(X.step(e), 'шаг 3 из 4');
-  assert.equal(X.restore(base.slice(1), e), null);   // состав урока изменился
+  assert.equal(JSON.stringify(X.restore([...base, { x: 'c' }], e)), JSON.stringify({ steps: [...base, { x: 'c' }], i: 2, a: [], b: 1 }));   // состав урока изменился, место осталось
+  assert.equal(X.restore(base.slice(1), e).i, 1);
   assert.equal(X.restore(base, null), null);
   await S.load(ids);
   let l = []; for (let i = 0; i < 12; i++) l = X.put(l, { ...e, n: String(i) });
@@ -275,4 +276,26 @@ test('иллюстрация есть в каждом окне: сцены на�
   const app = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8');
   assert.equal(app.match(/app\.innerHTML = /g).length, 1);          // экраны рисует только show()
   assert.match(app, /app\.innerHTML = illus\(html\)/);
+});
+
+test('полный урок объясняет слово раньше, чем спрашивает, и вопрос 3 знает акт на скрытые работы', () => {
+  let n = 0;
+  for (const c of D.courses) for (const q of c.q) if (q.l) {
+    let seen = '';
+    q.l.s.forEach((s, i) => {
+      for (const [w, d, re] of s.t || []) { n++; assert.ok(w && d, q.n); if (re) assert.ok(!new RegExp(re).test(seen), `${q.n}, шаг ${i + 1}: ${w}`); }
+      seen += JSON.stringify({ ...s, t: 0, v: 0, k: 0 }).toLowerCase();
+    });
+    assert.ok(q.l.s.some(s => s.t), q.n);
+  }
+  assert.ok(n > 20);
+  const l = D.courses.find(c => c.id === 'osp').q.find(q => q.n === '3').l.s, at = l.findIndex(s => (s.t || []).some(t => t[0] === 'Акт на скрытые работы'));
+  assert.ok(at >= 0 && at < l.findIndex(s => s.k === 'sort'));
+});
+
+test('после проверки нарушений отметка ученика отличается от пропуска и лишней отметки', () => {
+  const b = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', 'teach.js'), 'utf8'), b);
+  const v = b.window.Teach.verdict, r = [v(1, true), v(1, false), v(0, true), v(0, false)];
+  assert.equal(r.map(x => x[0]).join(), 'ok,bad,bad,');
+  assert.equal(new Set(r.map(x => x[1])).size, 4);
 });

@@ -4,20 +4,24 @@
   const $ = q => box.querySelector(q), esc = t => api.esc(t);
   const btn = (b, t, off) => `<button class="btn" data-${b} ${off ? 'disabled' : ''}>${t}</button>`;
   const foot = (html, cls = '') => api.foot(`<div class="foot ${cls}" ${cls ? 'role="status"' : ''}><div>${html}</div></div>`);
-  const say = (ok, h, t, b) => { api.hap(ok ? 'success' : 'error'); foot(`<h3>${h}</h3><p>${esc(t)}</p>${b}`, ok ? 'ok' : 'bad'); };
+  const say = (ok, h, t, b) => { if (b === NEXT) api.passed(); api.hap(ok ? 'success' : 'error'); foot(`<h3>${h}</h3><p>${esc(t)}</p>${b}`, ok ? 'ok' : 'bad'); };
   const NEXT = btn('a="next"', 'Дальше'), par = a => (a || []).map(t => `<p>${esc(t)}</p>`).join('');
-  const top = (h, k) => `${k ? `<p class="kick">${k}</p>` : ''}<h1>${esc(h)}</h1>${s.v ? api.pic(s.v) : ''}`;
+  /* слова урока: в объяснении открыты, в тренажёре свёрнуты, если слово не новое */
+  const list = t => `<ul class="qa">${t.map(x => `<li><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join('')}</ul>`;
+  const words = () => s.k === 'text' ? s.t ? `<h2>Новые слова</h2>${list(s.t)}` : '' : api.words.length ? `<details class="wd" ${s.t ? 'open' : ''}><summary>${s.t ? 'Новые слова' : 'Слова урока'}</summary>${list(s.t || api.words)}</details>` : '';
+  const top = (h, k) => `${k ? `<p class="kick">${k}</p>` : ''}<h1>${esc(h)}</h1>${s.v ? api.pic(s.v) : ''}${LEARN[s.k] ? words() : ''}`;
+  const LEARN = { sort: 1, find: 1, lab: 1, shift: 1 };
   const max = c => Math.max(...(c.ms || [c.m]).map(m => Lab.plan(m, days(c, m), c.w, 'seq').T));
   const days = (c, m) => c.all ? c.w.map(() => c.all / m) : c.d;
   const stat = p => `<div class="st2"><p><b class="num">${p.T}</b><span>дней срок</span></p><p><b class="num">${p.R}</b><span>человек сразу</span></p></div>`;
   const V = {
     text() {
       const c = s.chart;
-      api.show(`${top(s.h)}<div class="read">${par(s.p)}</div>${s.flow ? `<ol class="qa">${s.flow.map(x => `<li><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join('')}</ol>` : ''}${c ? c.modes.map(m => { const p = Lab.plan(c.m, c.d, c.w, m); return `<div class="card stack"><h3>${Lab.MODE[m]}: ${p.T} дн.</h3>${Lab.svg(p, c.d, c.w, max(c))}</div>`; }).join('') : ''}${s.g ? `<div class="card">${api.figure(s.g)}</div>` : ''}${s.key ? `<p class="key">${esc(s.key)}</p>` : ''}`); foot(NEXT);
+      api.show(`${top(s.h)}<div class="read">${par(s.p)}</div>${s.flow ? `<ol class="qa">${s.flow.map(x => `<li><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join('')}</ol>` : ''}${c ? c.modes.map(m => { const p = Lab.plan(c.m, c.d, c.w, m); return `<div class="card stack"><h3>${Lab.MODE[m]}: ${p.T} дн.</h3>${Lab.svg(p, c.d, c.w, max(c))}</div>`; }).join('') : ''}${s.g ? `<div class="card">${api.figure(s.g)}</div>` : ''}${words()}${s.key ? `<p class="key">${esc(s.key)}</p>` : ''}`); foot(NEXT);
     },
     pick() {
       S.o = api.shuf(s.o);
-      api.show(`${top(s.q, 'Ситуация')}<div class="card read">${par(s.p)}</div><div class="opts">${S.o.map((o, i) => `<button class="opt" data-b="pick" data-v="${i}">${esc(o[0])}</button>`).join('')}</div>`); foot(btn('a="next"', 'Выберите решение', 1));
+      api.show(`${top(s.q, 'Ситуация')}<div class="card read">${par(s.p)}</div>${words()}<div class="opts">${S.o.map((o, i) => `<button class="opt" data-b="pick" data-v="${i}">${esc(o[0])}</button>`).join('')}</div>`); foot(btn('a="next"', 'Выберите решение', 1));
     },
     sort() {
       S.q = api.shuf(s.i.map((_, i) => i)); S.n = 0;
@@ -25,7 +29,7 @@
     },
     find() {
       S.sel = new Set();
-      api.show(`${top(s.h, 'Найдите нарушения')}<p>${esc(s.p)}</p><div class="opts">${s.i.map((x, i) => `<button class="opt" data-b="mark" data-v="${i}" aria-pressed="false">${esc(x[0])}<span class="sm why" hidden>${esc(x[2])}</span></button>`).join('')}</div>`); foot(btn('b="found"', 'Проверить', 1));
+      api.show(`${top(s.h, 'Найдите нарушения')}<p>${esc(s.p)}</p><div class="opts">${s.i.map((x, i) => `<button class="opt mk" data-b="mark" data-v="${i}" aria-pressed="false"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></i><span>${esc(x[0])}<b class="sm vd" hidden></b><span class="sm why" hidden>${esc(x[2])}</span></span></button>`).join('')}</div>`); foot(btn('b="found"', 'Проверить', 1));
     },
     lab() {
       Object.assign(S, { t: 0, m: s.m, mode: s.modes[0] });
@@ -56,6 +60,7 @@
     else { if (s.modes.length > 1) h = `<div class="chips">${s.modes.map(m => `<button class="chip" data-b="mode" data-v="${m}" aria-pressed="${m === S.mode}">${Lab.MODE[m]}</button>`).join('')}</div>`; if (s.ms && !q.at) h += step(s.all ? `Захваток (по ${api.fmt(s.all / S.m)} дн. каждой бригаде)` : 'Участков', S.m, 'm', 0); }
     $('.stat').innerHTML = stat(p); $('.pic').innerHTML = Lab.svg(p, d, s.w, S.off ? s.max : max(s)); $('.ctl').innerHTML = h;
   }
+  const verdict = (bad, sel) => bad ? sel ? ['ok', 'Вы отметили верно: это нарушение'] : ['bad', 'Вы пропустили: это нарушение'] : sel ? ['bad', 'Вы отметили зря: нарушения нет'] : ['', 'Нарушения нет'];
   const again = () => { if (S.ok) return; foot(btn('b="take"', S.off ? 'Проверить график' : 'Принять решение')); };
   const H = {
     pick(v, b) { const o = S.o[v]; box.querySelectorAll('.opt').forEach(x => { if (x !== b && o[2]) x.classList.add('off'); }); if (S.done) return; b.classList.add(o[2] ? 'ok' : 'bad'); if (o[2]) S.done = 1; say(o[2], o[2] ? 'Верное решение' : 'Почему нет', o[1], o[2] ? NEXT : '<p class="sm mut">Выберите другое решение.</p>'); },
@@ -67,7 +72,10 @@
     mark(v, b) { if (S.done) return; v = +v; S.sel.has(v) ? S.sel.delete(v) : S.sel.add(v); b.classList.toggle('sel', S.sel.has(v)); b.setAttribute('aria-pressed', S.sel.has(v)); api.hap('sel'); foot(btn('b="found"', 'Проверить', !S.sel.size)); },
     found() {
       S.done = 1; const n = s.i.filter(x => x[1]).length, hit = s.i.filter((x, i) => x[1] && S.sel.has(i)).length, extra = S.sel.size - hit;
-      box.querySelectorAll('.opt').forEach((b, i) => { const x = s.i[i]; b.classList.remove('sel'); b.classList.add(x[1] ? 'bad' : S.sel.has(i) ? 'ok' : 'okk'); b.querySelector('.why').hidden = false; });
+      /* цвет говорит, верно ли ответил ученик, галочка остаётся на том, что он отметил */
+      box.querySelectorAll('.opt').forEach((b, i) => {
+        const [c, t] = verdict(s.i[i][1], S.sel.has(i)), d = b.querySelector('.vd'); b.classList.remove('sel'); if (c) b.classList.add(c); d.textContent = t; d.hidden = b.querySelector('.why').hidden = false;
+      });
       say(hit === n && !extra, `Найдено ${hit} из ${n}`, extra ? `Лишних отметок: ${extra}. Пояснения стоят под каждой записью.` : 'Пояснения стоят под каждой записью.', NEXT); scrollTo(0, 0);
     },
     mode(v) { S.mode = v; api.hap('sel'); ctl(); again(); },
@@ -86,5 +94,5 @@
     chk(v, b) { S.chk[v] = !S.chk[v]; b.setAttribute('aria-pressed', S.chk[v]); api.hap('sel'); },
     told() { api.missed(api.plan.map((_, i) => i).filter(i => !S.chk[i])); }
   };
-  root.Teach = { KINDS: Object.keys(V), render(step, a) { s = step; api = a; S = {}; box = a.box; V[s.k](); }, act(k, v, b) { H[k](v, b); } };
+  root.Teach = { KINDS: Object.keys(V), verdict, list: (t, e) => { api = api || {}; api.esc = e; return list(t); }, get: () => [s, api, S], set: a => { [s, api, S] = a; box = api.box; }, render(step, a) { s = step; api = a; S = {}; box = a.box; V[s.k](); }, act(k, v, b) { H[k](v, b); } };
 })(window);

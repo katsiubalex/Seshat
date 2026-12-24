@@ -414,6 +414,7 @@
   });
   document.addEventListener('input', e => {
     if (e.target.id === 'find') { filter = e.target.value; const s = e.target.selectionStart; vPath(); const f = document.getElementById('find'); f.focus(); try { f.setSelectionRange(s, s); } catch (x) { } }
+    if (e.target.dataset.r) Teach.act(e.target.dataset.r, e.target.value);
     if (e.target.id === 'num') ready(/\d/.test(e.target.value));
   });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'num') { const b = bot.querySelector('[data-a=check]'); if (b && !b.disabled) check(); } });

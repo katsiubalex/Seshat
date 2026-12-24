@@ -19,7 +19,7 @@ def look(cid):
     if not g or not k: sys.exit(f'{cid}: в js/modules.js нет модуля {m}')
     return dict(m=m,k=k[1],g=[g[1],g[2]])
 # полные уроки: content/lesson-<курс>.json, номер вопроса -> h вступление, c чему научит, s шаги, a пример ответа
-NEED={'text':['h','p'],'pick':['q','p','o'],'sort':['h','p','b','i'],'find':['h','p','i'],'lab':['h','m','w','modes','q'],'shift':['h','p','m','d','w','from','max','T','why']}
+NEED={'text':['h','p'],'pick':['q','p','o'],'sort':['h','p','b','i'],'find':['h','p','i'],'lab':['h','m','w','q'],'shift':['h','p','m','d','w','from','max','T','why']}
 def lessons(cid,qs):
     f=R/f'content/lesson-{cid}.json'
     if not f.exists(): return
@@ -34,6 +34,7 @@ def lessons(cid,qs):
             if s['k']=='sort' and {x[1] for x in s['i']}!=set(range(len(s['b']))): err.append(f'{w}, шаг {i}: пустая группа')
             if s['k'] in ('sort','find','pick') and any(len(x)!=3 for x in s['i' if s['k']!='pick' else 'o']): err.append(f'{w}, шаг {i}: нет пояснения')
             if s['k'] not in ('lab','shift') and 'chart' not in s and s.get('v') not in FIG|SC: err.append(f'{w}, шаг {i}: нет рисунка v')
+            if s['k']=='lab' and not s.get('modes') and not s.get('crews'): err.append(f'{w}, шаг {i}: нет методов')
             if 'g' in s and s['g'] not in FIG: err.append(f'{w}, шаг {i}: нет схемы')
         # слова урока t: [слово, объяснение, основа]; основа не должна встретиться раньше шага, где слово объяснено
         seen=''

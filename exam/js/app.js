@@ -289,12 +289,13 @@
   }
   function result(ok, ans) {
     const { s, x } = A, late = ok && A.tried, miss = !ok || A.tried; A.done = true; hap(ok ? 'success' : 'error');
-    if (miss) { L.bad[s.q.n] = (L.bad[s.q.n] || 0) | s.bit; }
+    /* верный ответ на повторе в конце занятия снимает ошибку */
+    L.bad[s.q.n] = Lesson.mark(L.bad[s.q.n] || 0, s.bit, miss, s.again); if (miss) (L.err = L.err || {})[s.q.n] = 1;
     if (L.mode === 'test') { if (ok) L.right++; L.log.push([s.q.n, ok]); }
     else if (miss && !s.again && !(L.a && L.a.includes(L.i))) { L.steps.push({ ...s, again: 1 }); if (L.a) L.a.push(L.i); }
     keep(L.i + 1);
     const e = x.e || (ok ? '' : x.k === 'P' ? '' : `Правильно: ${ans}.`), pre = !ok && x.e && x.k !== 'N' && x.k !== 'P' && !x.g ? `Правильно: ${ans}. ` : '';
-    bot.innerHTML = `<div class="foot ${ok ? 'ok' : 'bad'}" role="status"><div><h3>${late ? 'Верно со второй попытки' : ok ? 'Верно' : x.k === 'P' ? 'Собрано с ошибкой' : 'Неверно'}</h3>${pre || e ? `<p>${esc(pre + e)}</p>` : ''}${late ? '<p>В конце задание повторится.</p>' : ''}<p class="sm mut">${esc(srcLine(s.q))}</p><button class="btn" data-a="next">Дальше</button></div></div>`;
+    bot.innerHTML = `<div class="foot ${ok ? 'ok' : 'bad'}" role="status"><div><h3>${late ? 'Верно со второй попытки' : ok ? 'Верно' : x.k === 'P' ? 'Собрано с ошибкой' : 'Неверно'}</h3>${pre || e ? `<p>${esc(pre + e)}</p>` : ''}${late ? '<p>В конце задание повторится. Решите его верно, и ошибка снимется.</p>' : ''}<p class="sm mut">${esc(srcLine(s.q))}</p><button class="btn" data-a="next">Дальше</button></div></div>`;
     app.style.paddingBottom = bot.firstElementChild.offsetHeight + 20 + 'px';
     const g = app.querySelector('.gap'), num = document.getElementById('num'); if (g) { g.textContent = x.o[0]; g.classList.add('on'); }
     if (num) { num.setAttribute('value', num.value); num.disabled = true; }
@@ -303,12 +304,12 @@
   function finish() {
     const l = L, c = l.c; L = null; if (l.q) delete paused[c.id + l.q.n];
     if (l.mode === 'lesson') {
-      const w = l.bad[l.q.n] || 0; Store.saveGo(Lesson.drop(Store.s.go.l, c.id, l.q.n)); Store.done(c.id, l.q.n, w); const next = c.u.flatMap(u => u.q).find(n => !(Store.rec(c.id, n) || [0])[0]); view = { t: 'end', n: l.q.n }; hap('success');
-      return show(`<div class="stack" style="padding-top:6vh">${hero(icon(uIcon(c, l.q.n)))}<h1>${w ? l.q.l ? 'Вопрос пройден, есть что повторить' : 'Вопрос пройден, есть ошибки' : 'Вопрос пройден'}</h1><p>${w ? `Он уже в повторении: там будут задания, где вы ошиблись${l.q.l ? ' или не назвали пункт плана' : ''}.` : 'Повторение завтра.'}</p><p class="mut">Пройдено ${doneN(c)} из ${c.q.length}. Сегодня: ${ts().today}.</p><button class="btn sec" data-a="tell">Пересказать ответ вслух</button></div>`,
+      const w = l.bad[l.q.n] || 0; Store.saveGo(Lesson.drop(Store.s.go.l, c.id, l.q.n)); const fx = !w && l.a.length > 0; Store.done(c.id, l.q.n, w, fx); const next = c.u.flatMap(u => u.q).find(n => !(Store.rec(c.id, n) || [0])[0]); view = { t: 'end', n: l.q.n }; hap('success');
+      return show(`<div class="stack" style="padding-top:6vh">${hero(icon(uIcon(c, l.q.n)))}<h1>${w ? l.q.l ? 'Вопрос пройден, есть что повторить' : 'Вопрос пройден, есть ошибки' : 'Вопрос пройден'}</h1><p>${w ? `Он уже в повторении: там будут задания, где вы ошиблись${l.q.l ? ' или не назвали пункт плана' : ''}.` : fx ? 'Ошибки вы исправили. Повторение завтра.' : 'Повторение завтра.'}</p><p class="mut">Пройдено ${doneN(c)} из ${c.q.length}. Сегодня: ${ts().today}.</p><button class="btn sec" data-a="tell">Пересказать ответ вслух</button></div>`,
         `<div class="foot"><div>${next ? `<button class="btn" data-a="nextq" data-v="${next}">Следующий вопрос</button>` : ''}<button class="btn sec" data-a="home">К курсу</button></div></div>`);
     }
     view = { t: 'end' };
-    if (l.mode === 'review') { l.qs.forEach(q => Store.result(c.id, q.n, !l.bad[q.n], l.bad[q.n] || 0)); Store.tick(); const b = l.qs.filter(q => l.bad[q.n]).length; return show(`<div class="stack" style="padding-top:6vh">${hero(icon(uIcon(c, l.qs[0].n)))}<h1>Повторение закончено</h1><p>Закреплено: ${l.qs.length - b}. ${b ? `Осталось повторить: ${b}.` : 'Ошибок нет.'}</p></div>`, '<div class="foot"><div><button class="btn" data-a="home">Готово</button></div></div>'); }
+    if (l.mode === 'review') { l.qs.forEach(q => Store.result(c.id, q.n, !l.bad[q.n], l.bad[q.n] || 0, !!(l.err || {})[q.n])); Store.tick(); const b = l.qs.filter(q => l.bad[q.n]).length; return show(`<div class="stack" style="padding-top:6vh">${hero(icon(uIcon(c, l.qs[0].n)))}<h1>Повторение закончено</h1><p>Закреплено: ${l.qs.length - b}. ${b ? `Осталось повторить: ${b}.` : 'Ошибок нет.'}</p></div>`, '<div class="foot"><div><button class="btn" data-a="home">Готово</button></div></div>'); }
     l.log.forEach(([n, ok]) => { if (!ok) Store.result(c.id, n, false, l.bad[n]); });
     const badq = l.log.filter(x => !x[1]);
     show(`<div class="stack"><p class="mut" style="padding-top:16px">Результат теста</p><p class="big">${l.right}/${l.n}</p>${badq.length ? `<p>Вопросы с ошибками добавлены в повторение.</p><div class="card list">${badq.map(([n]) => `<button class="li" data-a="q" data-v="${n}"><span class="num">${label(n)}</span><span>${esc(Q(c, n).t)}</span></button>`).join('')}</div>` : '<p>Ошибок нет.</p>'}</div>`, '<div class="foot"><div><button class="btn" data-a="home">Готово</button></div></div>');

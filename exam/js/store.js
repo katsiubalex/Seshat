@@ -38,14 +38,15 @@
     saveGo(l) { st.go = { ts: Date.now(), l }; put('go', st.go); },
     /* запись вопроса: [пройден, ступень, день повторения, маска ошибок] */
     rec(c, n) { return st.p[c].q[n] || null; },
-    result(c, n, ok, wrong = 0) {
-      const r = st.p[c].q[n] || [0, 0, 0, 0];
+    /* fixed: ошибка была, но в конце занятия задание решено верно; интервал начинается заново, повторение завтра, а не сегодня */
+    result(c, n, ok, wrong = 0, fixed = false) {
+      const r = st.p[c].q[n] || [0, 0, 0, 0]; if (fixed) r[1] = 0;
       r[1] = ok ? Math.min(IV.length - 1, r[1] + 1) : 0; r[2] = day() + (ok ? IV[r[1]] : 0); r[3] = wrong;
       st.p[c].q[n] = r; st.p[c].ts = Date.now(); put('p_' + c, st.p[c]);
     },
-    done(c, n, wrong) {
+    done(c, n, wrong, fixed) {
       const f = st.p[c].q[n] || [0, 0, 0, 0]; f[0] = 1; st.p[c].q[n] = f;
-      this.result(c, n, !wrong, wrong); this.tick();
+      this.result(c, n, !wrong, wrong, fixed); this.tick();
     },
     tick() { const d = day(), m = st.meta; if (m.last !== d) { m.streak = m.last === d - 1 ? m.streak + 1 : 1; m.last = d; m.today = 0; } m.today++; this.saveMeta(); },
     due(c) { const d = day(); return Object.entries(st.p[c].q).filter(([, r]) => r[2] <= d).map(([n]) => n); },

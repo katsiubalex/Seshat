@@ -33,7 +33,7 @@ async function onMessage(m, env) {
   }
   if (cmd !== '/start') return call(env, 'sendMessage', { chat_id: id, text: 'Приложение открывается кнопкой ниже. Вопросы и ошибки: @katsiubalex_DM', reply_markup: keyboard });
   const text = greeting(m.from?.first_name, !!env.SUBS), rest = { chat_id: id, parse_mode: 'HTML', reply_markup: keyboard };
-  const r = await call(env, 'sendPhoto', { ...rest, photo: SITE + 'bot/og.png', caption: text });
+  const r = await call(env, 'sendPhoto', { ...rest, photo: SITE + 'bot/start.png', caption: text });
   if (!r.ok) await call(env, 'sendMessage', { ...rest, text });
   if (env.SUBS) await env.SUBS.put(String(id), '1');
 }

@@ -20,6 +20,7 @@ test('на /start бот присылает картинку, имя без ра
   assert.equal(calls.length, 1);
   const [m, b] = calls[0];
   assert.equal(m, 'sendPhoto');
+  assert.ok(require('node:fs').existsSync(path.join(__dirname, '..', b.photo.split('/Seshat/')[1])), b.photo);
   assert.ok(b.caption.includes('Привет, &lt;Аня&gt;!') && !b.caption.includes('/stop') && b.caption.length < 1024);
   assert.ok(b.reply_markup.inline_keyboard[0][0].web_app.url.endsWith('/exam/'));
 });

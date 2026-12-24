@@ -18,6 +18,23 @@ def look(cid):
     m=MOD[cid];g=re.search(rf"^    {m}: \['(.+?)', '(.+?)'\],?$",MJ,re.M);k=re.search(rf"id: '{m}'.*?kind: '(\w+)'",MJ)
     if not g or not k: sys.exit(f'{cid}: в js/modules.js нет модуля {m}')
     return dict(m=m,k=k[1],g=[g[1],g[2]])
+# полные уроки: content/lesson-<курс>.json, номер вопроса -> h вступление, c чему научит, s шаги, a пример ответа
+NEED={'text':['h','p'],'pick':['q','p','o'],'sort':['h','p','b','i'],'find':['h','p','i'],'lab':['h','m','w','modes','q'],'shift':['h','p','m','d','w','from','max','T','why']}
+def lessons(cid,qs):
+    f=R/f'content/lesson-{cid}.json'
+    if not f.exists(): return
+    for n,l in json.loads(f.read_text()).items():
+        q=next((q for q in qs if q['n']==n),None);w=f'{cid} {n} урок'
+        if not q: err.append(f'{w}: нет вопроса');continue
+        if not all(l.get(k) for k in 'hcsa'): err.append(f'{w}: нет h, c, s или a')
+        for i,s in enumerate(l['s'],1):
+            if s.get('k') not in NEED: err.append(f'{w}, шаг {i}: вид {s.get("k")}');continue
+            if any(k not in s for k in NEED[s['k']]): err.append(f'{w}, шаг {i}: не хватает полей')
+            if s['k']=='pick' and [o[2] for o in s['o']].count(1)!=1: err.append(f'{w}, шаг {i}: верное решение не одно')
+            if s['k']=='sort' and {x[1] for x in s['i']}!=set(range(len(s['b']))): err.append(f'{w}, шаг {i}: пустая группа')
+            if s['k'] in ('sort','find','pick') and any(len(x)!=3 for x in s['i' if s['k']!='pick' else 'o']): err.append(f'{w}, шаг {i}: нет пояснения')
+            if 'g' in s and s['g'] not in FIG: err.append(f'{w}, шаг {i}: нет схемы')
+        q['l']=l
 # в объединённом курсе номер вопроса: коллоквиум.номер
 PRE={'k1':'1.','k2':'2.','osp4':'П'}
 FIG=set(re.findall(r'^    (\w+): (?:\{|cards|wheel|line)',''.join((R/f'js/figures{i}.js').read_text() for i in ('','2','3','4','5','6')),re.M))
@@ -73,6 +90,9 @@ for cid,title,short,files,need in C:
                 if 'F' in h: x['f']=1
                 if 'G' in h: x['f']=1
                 if k=='Q':
+                    # «вариант ~ почему он неверен»: пояснение показывается тому, кто его выбрал
+                    pw=[[z.strip() for z in y.split(' ~ ',1)] for y in p[1:]];p=p[:1]+[y[0] for y in pw]
+                    if any(len(y)>1 for y in pw): x['w']={y[0]:y[1] for y in pw if len(y)>1}
                     x['o']=p[1:]
                     if len(p)!=5 or len(set(p[1:]))!=4: err.append(f'{w} вариантов {len(p)-1}')
                 elif k=='T':
@@ -86,6 +106,7 @@ for cid,title,short,files,need in C:
                     x.update(a=float(p[1]),d=float(p[2].replace('%','')),u=p[3])
                 cur['x'].append(x);nex+=1
             else: err.append(f'{w} строка? {l[:50]}')
+    lessons(cid,qs)
     for q in qs:
         if not 4<=len(q['th'])<=8: err.append(f'{cid} {q["n"]} тезисов {len(q["th"])}')
         if len(q['x'])+len(q['z'])<2: err.append(f'{cid} {q["n"]} заданий мало')

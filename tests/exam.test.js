@@ -7,7 +7,7 @@ const vm = require('node:vm');
 
 const dir = path.join(__dirname, '..', 'exam');
 const box = { window: {} };
-for (const f of ['data', 'sims', 'pictos', 'figures', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6', 'figures7', 'figures8', 'figures9', 'lesson']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
+for (const f of ['data', 'sims', 'pictos', 'figures', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6', 'figures7', 'figures8', 'figures9', 'figures10', 'figures11', 'lesson']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
 const { SESHAT_EXAM: D, Sims, Pictos, Figures } = box.window;
 
 test('в курсах 295 вопросов, у каждого есть план ответа, задания и известный источник', () => {
@@ -424,6 +424,14 @@ test('рисунки не повторяются: своя схема у воп�
     }
     for (const q of c.q.filter(q => q.l)) for (const x of q.x.filter(x => x.k === 'Q')) assert.ok(!Figures.pic(x.v).toLowerCase().includes(x.o[0].toLowerCase()), `${q.n}: ${x.v} подсказывает`);
   }
+});
+
+test('схема вопроса нарисована, а не собрана из значков: не больше семи мелких значков, в организации строительства не больше четырёх', () => {
+  for (const c of D.courses) for (const q of c.q) for (const g of q.g || []) {
+    const n = (Figures.F[g].s.match(/<path class="fl" transform=/g) || []).length;
+    assert.ok(n <= (c.id === 'osp' ? 4 : 7), `${c.id} ${q.n}: ${g}, значков ${n}`);
+  }
+  for (const f of fs.readdirSync(path.join(dir, 'js')).filter(f => /^figures/.test(f))) assert.ok(!/^    \w+: (cards|wheel|line)\(/m.test(fs.readFileSync(path.join(dir, 'js', f), 'utf8')), f + ': карточки со значками вместо схемы');
 });
 
 test('урок показан только там, где он сделан; список помнит место, следующий вопрос открывает свою страницу', () => {

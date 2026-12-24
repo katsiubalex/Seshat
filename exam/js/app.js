@@ -42,7 +42,7 @@
   const ILL = /class="(fig|hero|unit|card pic)[ "]|src="\.\/img\//;
   const illus = html => ILL.test(html) ? html : /<\/h1>(<\/div>)?/.test(html) ? html.replace(/<\/h1>(<\/div>)?/, m => m + hero(cIcon(cur()), 1)) : /<div class="stack[^>]*>/.test(html) ? html.replace(/<div class="stack[^>]*>/, m => m + hero(cIcon(cur()), 1)) : html + hero(cIcon(cur()), 1);
   /* замечание автору: кнопка внизу каждого экрана, место называется так, чтобы его можно было найти */
-  const REP = `<button class="rep" data-a="report" aria-haspopup="dialog">${I('<path d="M6 21V4M6 5h12l-3 4 3 4H6"/>')}<span>Не согласны, нашли ошибку или есть предложение?</span></button>`;
+  const REP = `<button class="rep" data-a="report" aria-haspopup="dialog">${I('<path d="M6 21V4M6 5h12l-3 4 3 4H6"/>')}<span>Есть замечание?</span></button>`;
   function where() {
     const c = cur(), q = L ? L.q || L.cur && L.cur.q : view && view.t === 'q' ? Q(c, view.n) : view && view.t === 'E' && E.ns.length === 1 ? Q(c, E.ns[0]) : null;
     const h = [...app.querySelectorAll('h1,h2,h3')].map(e => e.textContent.trim()).find(Boolean) || '', part = L ? { lesson: 'урок', review: 'повторение', test: 'тест' }[L.mode] + (L.i < L.steps.length ? `, шаг ${L.i + 1}` : ', итог') : view ? { q: 'страница вопроса', E: E && E.t, src: 'источники' }[view.t] : { path: 'список вопросов', rev: 'повторение', exam: 'экзамен', me: 'настройки' }[tab];

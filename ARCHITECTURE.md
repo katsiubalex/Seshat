@@ -3,7 +3,7 @@
 Документ для онбординга технических специалистов и агентов. Читать первым, до любой правки кода.
 Правила работы — в [AGENTS.md](AGENTS.md), этапы развития — в [ROADMAP.md](ROADMAP.md), принятые решения — в [docs/decisions/](docs/decisions/).
 
-Актуален для версии **0.67.1** (24.12.2026). Тест `tests/architecture.test.js` проверяет, что каждый файл `js/*.js` описан здесь.
+Актуален для версии **0.69.0** (24.12.2026). Тест `tests/architecture.test.js` проверяет, что каждый файл `js/*.js` описан здесь.
 
 ## 1. Что это
 
@@ -131,7 +131,7 @@ flowchart LR
 | Метрики | `node tools/metrics.js` — числа для месячного отчёта |
 | Источники | закрытый репозиторий [`katsiubalex/Seshat-sources`](https://github.com/katsiubalex/Seshat-sources): полные тексты норм с паспортами, учебники по главам, оригиналы PDF. Порядок чтения: `нормативка/INDEX.md` → `INDEX.md` модуля → паспорт файла → текст. На сайт из него идёт только то, что разрешает `legal_status` документа (ADR-007) |
 
-**Приложение для экзаменов `exam/`** (Telegram Mini App, ADR-015) — отдельная страница; при сборке берёт из `js/modules.js` пиктограммы и вид воды (цвет) курсов, тождественных модулям, в работе с кодом платформы не связана. Содержание — `exam/content/`, сборка — `python3 exam/tools/build.py` в `exam/js/data.js`; экраны — `exam/js/app.js`, прогресс — `exam/js/store.js`, календарь даты экзамена — `exam/js/dates.js`, модели — `exam/js/sims.js`, значки разделов — `exam/js/pictos.js`, схемы — `exam/js/figures.js`, `exam/js/figures2.js`, `exam/js/figures3.js`, `exam/js/figures4.js` и `exam/js/figures5.js`, фотографии — `exam/img/` с авторами и лицензиями в `exam/content/photos.json`. Страница бота для новых пользователей — `bot/` (`bot/index.html`, `bot/landing.css`, `bot/landing.js`): стили и шрифты берёт из `exam/`, темы и пример задания — `bot/topics.js`, сборка — `node exam/tools/landing.js`. Ответ бота на «Старт» — `bot/server/worker.mjs`, работает на Cloudflare Workers отдельно от сайта; о подписчиках хранит только номер чата и отметку о новостях (ADR-016). Кнопки бота открывают `exam/?c=<курс>`.
+**Приложение для экзаменов `exam/`** (Telegram Mini App, ADR-015) — отдельная страница; при сборке берёт из `js/modules.js` пиктограммы и вид воды (цвет) курсов, тождественных модулям, в работе с кодом платформы не связана. Содержание — `exam/content/`, сборка — `python3 exam/tools/build.py` в `exam/js/data.js`; экраны — `exam/js/app.js`, прогресс — `exam/js/store.js`, календарь даты экзамена — `exam/js/dates.js`, место в начатом уроке и подсказки — `exam/js/lesson.js`, модели — `exam/js/sims.js`, значки разделов — `exam/js/pictos.js`, схемы — `exam/js/figures.js`, `exam/js/figures2.js`, `exam/js/figures3.js`, `exam/js/figures4.js` и `exam/js/figures5.js`, фотографии — `exam/img/` с авторами и лицензиями в `exam/content/photos.json`. Страница бота для новых пользователей — `bot/` (`bot/index.html`, `bot/landing.css`, `bot/landing.js`): стили и шрифты берёт из `exam/`, темы и пример задания — `bot/topics.js`, сборка — `node exam/tools/landing.js`. Ответ бота на «Старт» — `bot/server/worker.mjs`, работает на Cloudflare Workers отдельно от сайта; о подписчиках хранит только номер чата и отметку о новостях (ADR-016). Кнопки бота открывают `exam/?c=<курс>`.
 
 ## 4. Модули и их состояние
 

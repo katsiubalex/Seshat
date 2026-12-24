@@ -152,6 +152,43 @@ test('у каждой расчётной задачи есть разбор, в�
   assert.equal(n, 96);
 });
 
+test('место в уроке: восстановление, возврат ошибок, смена состава, не больше восьми записей', async () => {
+  const mem = {}, w = { localStorage: { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = v; }, removeItem: k => { delete mem[k]; } } }, b = { window: w, setTimeout, clearTimeout };
+  for (const f of ['store', 'lesson']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), b);
+  const X = w.Lesson, S = w.Store, ids = D.courses.map(c => c.id), base = [{ th: 1 }, { x: 'a' }, { x: 'b' }], e = { c: 'osv', n: '3', i: 2, k: 3, a: [1], b: 1 };
+  const r = X.restore(base, e);
+  assert.equal(JSON.stringify(r), JSON.stringify({ steps: [...base, { x: 'a', again: 1 }], i: 2, a: [1], b: 1 }));
+  assert.equal(X.step(e), 'шаг 3 из 4');
+  assert.equal(X.restore(base.slice(1), e), null);   // состав урока изменился
+  assert.equal(X.restore(base, null), null);
+  await S.load(ids);
+  let l = []; for (let i = 0; i < 12; i++) l = X.put(l, { ...e, n: String(i) });
+  l = X.put(l, { ...e, n: '7', i: 1 });
+  assert.equal(l.length, 8); assert.equal(X.last(l, 'osv').n, '7'); assert.equal(l.filter(x => x.n === '7').length, 1);
+  S.saveGo(l); assert.ok(mem.sx_go.length < 4096);
+  await S.load(ids); assert.equal(X.find(S.s.go.l, 'osv', '7').i, 1);
+  assert.equal(X.drop(S.s.go.l, 'osv', '7').length, 7);
+  S.reset('osv'); assert.equal(X.last(S.s.go.l, 'osv'), null);
+});
+
+test('вторая попытка: подсказка есть у каждого задания и не содержит ответа', () => {
+  const b = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', 'lesson.js'), 'utf8'), b);
+  const X = b.window.Lesson, w = s => s.toLowerCase().replace(/[^a-zа-яё0-9]+/g, ' ').trim();
+  for (const c of D.courses) for (const q of c.q) for (const x of q.x) {
+    const id = c.id + ' ' + q.n + ' ' + x.q;
+    if (x.k === 'Q') {
+      const h = X.hint(x, q); assert.ok(h && X.wrong(x, x.o[1]) && !X.wrong(x, x.o[0]), id);
+      if (h.startsWith('Пункт')) assert.ok(!w(h.slice(h.indexOf(':'))).includes(w(x.o[0])), id);
+    }
+    if (x.k === 'O') { assert.ok(!X.wrong(x, x.o) && X.wrong(x, x.o.slice().reverse()), id); assert.equal(X.hint(x, q, x.o.slice().reverse()), 'Первый шаг другой.'); }
+    if (x.k === 'N') { assert.ok(!X.wrong(x, x.a) && X.wrong(x, NaN), id); assert.match(X.hint(x, q, x.a * 1.5), /^Формула: ./, id); assert.match(X.hint(x, q, NaN), /^Формула/, id); }
+  }
+  const n = { k: 'N', a: 24, d: 2, fm: 'V = Q·t' };
+  assert.equal(X.hint(n, {}, 0.024), 'Проверьте единицы: ответ отличается в ' + (1000).toLocaleString('ru-RU') + ' раз.');
+  assert.equal(X.hint(n, {}, 30), 'Формула: V = Q·t.');
+  assert.equal(X.hint({ k: 'O', o: ['а', 'б', 'в'] }, {}, ['а', 'в', 'б']), 'Начало верное, шагов на своём месте: 1. Продолжите с этого места.');
+});
+
 test('календарь даты экзамена: сетка с понедельника, високосный год, переход через год', () => {
   const b = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', 'dates.js'), 'utf8'), b);
   const X = b.window.Dates, g = X.grid(2027, 0);

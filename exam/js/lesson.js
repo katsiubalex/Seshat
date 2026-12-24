@@ -1,0 +1,29 @@
+/* Начатые уроки и подсказки: чистые функции без экрана. Запись урока: { c: курс, n: вопрос, i: шаг, k: шагов в уроке без возвратов, a: шаги с ошибкой, b: маска ошибок }. */
+(function (root) {
+  const MAX = 8, same = (e, c, n) => e.c === c && e.n === n; /* восемь записей помещаются в одно значение облака Telegram, предел 4096 знаков */
+  root.Lesson = {
+    find: (l, c, n) => l.find(e => same(e, c, n)) || null,
+    last: (l, c) => l.find(e => e.c === c) || null,
+    drop: (l, c, n) => l.filter(e => !same(e, c, n)),
+    put(l, e) { return [e, ...this.drop(l, e.c, e.n)].slice(0, MAX); },
+    /* задания с ошибкой возвращаются в конец урока; если состав урока изменился, место не восстанавливается */
+    restore: (steps, e) => e && e.k === steps.length && e.a.every(j => steps[j]) ? { steps: [...steps, ...e.a.map(j => ({ ...steps[j], again: 1 }))], i: Math.min(e.i, e.k + e.a.length), a: e.a.slice(), b: e.b } : null,
+    /* проверка и подсказка ко второй попытке */
+    near: (x, v) => Math.abs(v - x.a) <= Math.abs(x.a) * x.d / 100 + 1e-9,
+    prefix: (x, seq) => { let k = 0; while (k < seq.length && seq[k] === x.o[k]) k++; return k; },
+    wrong(x, v) { return x.k === 'Q' ? v !== x.o[0] : x.k === 'O' ? this.prefix(x, v) < x.o.length : x.k === 'N' && !this.near(x, v); },
+    hint(x, q, v) {
+      if (x.k === 'N') {
+        const p = Math.round(Math.log10(v / x.a)), f = x.r ? x.r[0] : x.fm;
+        return p && this.near(x, v / 10 ** p) ? `Проверьте единицы: ответ отличается в ${(10 ** Math.abs(p)).toLocaleString('ru-RU')} раз.` : `Формула: ${f}.`;
+      }
+      if (x.k === 'O') { const k = this.prefix(x, v); return k ? `Начало верное, шагов на своём месте: ${k}. Продолжите с этого места.` : 'Первый шаг другой.'; }
+      if (x.g) return 'Этот вариант не подходит. Сравните отмеченное место с соседними.';
+      if (!(x.h || []).length) return 'Этот вариант не подходит.';
+      /* пункт плана показывается, только если в нём нет готового ответа */
+      const w = s => s.toLowerCase().replace(/[^a-zа-яё0-9]+/g, ' ').trim(), i = x.h[0], t = q.th[i];
+      return x.c || w(t).includes(w(x.o[0])) ? `Вспомните пункт ${i + 1} плана ответа.` : `Пункт ${i + 1} плана: ${t}`;
+    },
+    step: e => `шаг ${Math.min(e.i + 1, e.k + e.a.length)} из ${e.k + e.a.length}`
+  };
+})(window);

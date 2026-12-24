@@ -15,7 +15,7 @@ html{-webkit-text-size-adjust:100%;height:100%}
 body{font:400 var(--fs2)/1.5 Golos,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 button,input,select{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;text-align:left;cursor:pointer;touch-action:manipulation}
-a{color:var(--k);text-underline-offset:3px}
+a,.lnk{color:var(--k);text-underline-offset:3px}.lnk{text-decoration:underline;min-height:44px}.cl{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 h1,h2,h3{font-family:Unb,Golos,sans-serif;font-weight:600;line-height:1.25;letter-spacing:-.01em;text-wrap:balance;overflow-wrap:break-word}
 h1{font-size:var(--fs4)}h2{font-size:var(--fs3)}h3{font-size:var(--fs2)}

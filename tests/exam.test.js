@@ -7,7 +7,7 @@ const vm = require('node:vm');
 
 const dir = path.join(__dirname, '..', 'exam');
 const box = { window: {} };
-for (const f of ['data', 'sims', 'pictos', 'figures', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6', 'figures7', 'lesson']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
+for (const f of ['data', 'sims', 'pictos', 'figures', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6', 'figures7', 'figures8', 'figures9', 'lesson']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
 const { SESHAT_EXAM: D, Sims, Pictos, Figures } = box.window;
 
 test('в курсах 295 вопросов, у каждого есть план ответа, задания и известный источник', () => {
@@ -413,4 +413,22 @@ test('обзор вёрстки: экраны открываются по адр
   const all = fs.readFileSync(path.join(dir, 'js', 'all.js'), 'utf8'), app = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8');
   const ver = require('../version.json').v, page = fs.readFileSync(path.join(dir, 'all.html'), 'utf8'); assert.ok(!page.match(/\?v=[\d.]+/g).some(v => v !== '?v=' + ver), 'версия файлов в all.html');
   for (const [, k] of all.match(/SCR = \{([^}]*)\}/)[1].matchAll(/(\w+):/g)) assert.ok(app.includes(`'${k}'`), 'нет экрана ' + k);
+});
+
+test('рисунки не повторяются: своя схема у вопроса, своя сцена у шага и задания полного урока', () => {
+  for (const c of D.courses) {
+    for (const k of ['g', 'p']) { const seen = {}; for (const q of c.q) for (const g of q[k] || []) { assert.ok(!seen[g], `${c.id}: ${g} в вопросах ${seen[g]} и ${q.n}`); seen[g] = q.n; } }
+    const all = {};
+    for (const q of c.q.filter(q => q.l)) for (const v of [...q.l.s.map(s => s.v).filter(Boolean), ...q.x.map(x => x.v)]) {
+      assert.ok(v && Figures.V[v] || Figures.F[v], `${q.n}: нет рисунка ${v}`); assert.ok(!all[v], `${c.id}: ${v} в вопросах ${all[v]} и ${q.n}`); all[v] = q.n;
+    }
+    for (const q of c.q.filter(q => q.l)) for (const x of q.x.filter(x => x.k === 'Q')) assert.ok(!Figures.pic(x.v).toLowerCase().includes(x.o[0].toLowerCase()), `${q.n}: ${x.v} подсказывает`);
+  }
+});
+
+test('урок показан только там, где он сделан; список помнит место, следующий вопрос открывает свою страницу', () => {
+  const { Lesson } = box.window, app = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8');
+  assert.equal(D.courses.filter(c => c.q.some(q => Lesson.has(c, q))).map(c => c.id).join(), 'osp');
+  assert.equal(Lesson.has({}, { l: {} }), true);
+  assert.match(app, /nextq: v => \{[^}]*act\.q\(v\)/); assert.match(app, /pos\[cur\(\)\.id\] = scrollY/);
 });

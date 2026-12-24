@@ -18,6 +18,8 @@ def look(cid):
     m=MOD[cid];g=re.search(rf"^    {m}: \['(.+?)', '(.+?)'\],?$",MJ,re.M);k=re.search(rf"id: '{m}'.*?kind: '(\w+)'",MJ)
     if not g or not k: sys.exit(f'{cid}: в js/modules.js нет модуля {m}')
     return dict(m=m,k=k[1],g=[g[1],g[2]])
+# курс, где у каждого вопроса есть урок; в остальных урок появляется вместе с записью в lesson-<курс>.json
+LES={'osp'}
 # полные уроки: content/lesson-<курс>.json, номер вопроса -> h вступление, c чему научит, s шаги, a пример ответа
 NEED={'text':['h','p'],'pick':['q','p','o'],'sort':['h','p','b','i'],'find':['h','p','i'],'lab':['h','m','w','q'],'shift':['h','p','m','d','w','from','max','T','why']}
 def lessons(cid,qs):
@@ -43,11 +45,15 @@ def lessons(cid,qs):
                 if len(x)!=3 or not x[0] or not x[1]: err.append(f'{w}, шаг {i}: слово без объяснения')
                 elif x[2] and re.search(x[2],seen): err.append(f'{w}, шаг {i}: «{x[0]}» встретилось раньше объяснения')
             seen+=json.dumps({k:v for k,v in s.items() if k not in ('t','v','k')},ensure_ascii=False).lower()
+        # x: свой рисунок к каждому заданию проверки, по порядку заданий; в приложении он лежит у задания в поле v
+        x=l.pop('x',[])
+        if len(x)!=len(q['x']) or len(set(x))!=len(x) or set(x)-SC: err.append(f'{w}: рисунков к проверке {len(x)}, заданий {len(q["x"])}, нужны свои и без повторов')
+        for y,v in zip(q['x'],x): y['v']=v
         q['l']=l
 # в объединённом курсе номер вопроса: коллоквиум.номер
 PRE={'k1':'1.','k2':'2.','osp4':'П'}
-FIG=set(re.findall(r'^    (\w+): (?:\{|cards|wheel|line)',''.join((R/f'js/figures{i}.js').read_text() for i in ('','2','3','4','5','6')),re.M))
-SC=set(re.findall(r'^    (\w+): \[',(R/'js/figures7.js').read_text(),re.M))
+FIG=set(re.findall(r'^    (\w+): (?:\{|cards|wheel|line|chain)',''.join((R/f'js/figures{i}.js').read_text() for i in ('','2','3','4','5','6','8')),re.M))
+SC=set(re.findall(r'^    (\w+): \[',''.join((R/f'js/figures{i}.js').read_text() for i in (7,9)),re.M))
 PIC=set(re.findall(r'^    (\w+):',(R/'js/pictos.js').read_text(),re.M))
 S=json.loads((R/'content/sources.json').read_text())
 PH=json.loads((R/'content/photos.json').read_text());used=set()
@@ -133,7 +139,7 @@ for cid,title,short,files,need in C:
         if not q['g']: err.append(f'{cid} {q["n"]} нет схемы')
         if not q['s']: err.append(f'{cid} {q["n"]} нет источника')
     if len(qs)!=need or len({q['n'] for q in qs})!=need: err.append(f'{cid}: {len(qs)} вместо {need}')
-    out.append(dict(id=cid,t=title,s=short,**look(cid),u=units,q=qs))
+    out.append(dict(id=cid,t=title,s=short,**look(cid),**({'les':1} if cid in LES else {}),u=units,q=qs))
 for k in FIG-figs: err.append(f'схема {k} не используется')
 for k,p in PH.items():
     if k not in used: err.append(f'фото {k} не используется')

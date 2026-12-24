@@ -33,11 +33,13 @@ def lessons(cid,qs):
             if s['k']=='pick' and [o[2] for o in s['o']].count(1)!=1: err.append(f'{w}, шаг {i}: верное решение не одно')
             if s['k']=='sort' and {x[1] for x in s['i']}!=set(range(len(s['b']))): err.append(f'{w}, шаг {i}: пустая группа')
             if s['k'] in ('sort','find','pick') and any(len(x)!=3 for x in s['i' if s['k']!='pick' else 'o']): err.append(f'{w}, шаг {i}: нет пояснения')
+            if s['k'] not in ('lab','shift') and 'chart' not in s and s.get('v') not in FIG|SC: err.append(f'{w}, шаг {i}: нет рисунка v')
             if 'g' in s and s['g'] not in FIG: err.append(f'{w}, шаг {i}: нет схемы')
         q['l']=l
 # в объединённом курсе номер вопроса: коллоквиум.номер
 PRE={'k1':'1.','k2':'2.','osp4':'П'}
 FIG=set(re.findall(r'^    (\w+): (?:\{|cards|wheel|line)',''.join((R/f'js/figures{i}.js').read_text() for i in ('','2','3','4','5','6')),re.M))
+SC=set(re.findall(r'^    (\w+): \[',(R/'js/figures7.js').read_text(),re.M))
 PIC=set(re.findall(r'^    (\w+):',(R/'js/pictos.js').read_text(),re.M))
 S=json.loads((R/'content/sources.json').read_text())
 PH=json.loads((R/'content/photos.json').read_text());used=set()

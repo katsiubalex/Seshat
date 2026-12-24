@@ -7,7 +7,7 @@ const vm = require('node:vm');
 
 const dir = path.join(__dirname, '..', 'exam');
 const box = { window: {} };
-for (const f of ['data', 'sims', 'pictos', 'figures', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
+for (const f of ['data', 'sims', 'pictos', 'figures', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6', 'figures7', 'lesson']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
 const { SESHAT_EXAM: D, Sims, Pictos, Figures } = box.window;
 
 test('в курсах 295 вопросов, у каждого есть план ответа, задания и известный источник', () => {
@@ -254,4 +254,25 @@ test('полный урок: проверка не повторяет фразы
       if (x.k === 'Q') for (const o of x.o.slice(1)) assert.ok(x.w && x.w[o], `${q.n}: ${o}`);
     }
   }
+});
+
+test('иллюстрация есть в каждом окне: сцены нарисованы, схема к заданию не выдаёт ответ, экран без рисунка невозможен', () => {
+  const { Lesson } = box.window;
+  for (const [id, [t, s]] of Object.entries(Figures.V)) {
+    assert.ok(t && !Figures.F[id], id);
+    assert.ok(!/NaN|undefined/.test(Figures.pic(id)) && s.length > 200, id);
+  }
+  let own = 0, all = 0;
+  for (const c of D.courses) for (const q of c.q) {
+    for (const s of q.l ? q.l.s : []) assert.ok(s.chart || ['lab', 'shift'].includes(s.k) || /<svg class="fig"/.test(Figures.pic(s.v)), `${q.n}: ${s.h || s.q}`);
+    for (const x of q.x) {
+      const g = Lesson.pic(q, x, Figures); all++; if (!g) continue; own++;
+      const t = [...Figures.F[g].s.matchAll(/<text[^>]*>([^<]+)</g)].map(m => m[1].toLowerCase());
+      if (x.k === 'Q') assert.ok(!t.includes(x.o[0].toLowerCase()), `${c.id} ${q.n}: ${x.q}`);
+    }
+  }
+  assert.ok(own / all > .8, `своя схема у ${own} из ${all}`);
+  const app = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8');
+  assert.equal(app.match(/app\.innerHTML = /g).length, 1);          // экраны рисует только show()
+  assert.match(app, /app\.innerHTML = illus\(html\)/);
 });

@@ -6,7 +6,7 @@
   const foot = (html, cls = '') => api.foot(`<div class="foot ${cls}" ${cls ? 'role="status"' : ''}><div>${html}</div></div>`);
   const say = (ok, h, t, b) => { api.hap(ok ? 'success' : 'error'); foot(`<h3>${h}</h3><p>${esc(t)}</p>${b}`, ok ? 'ok' : 'bad'); };
   const NEXT = btn('a="next"', 'Дальше'), par = a => (a || []).map(t => `<p>${esc(t)}</p>`).join('');
-  const top = (h, k) => `${k ? `<p class="kick">${k}</p>` : ''}<h1>${esc(h)}</h1>`;
+  const top = (h, k) => `${k ? `<p class="kick">${k}</p>` : ''}<h1>${esc(h)}</h1>${s.v ? api.pic(s.v) : ''}`;
   const max = c => Math.max(...(c.ms || [c.m]).map(m => Lab.plan(m, days(c, m), c.w, 'seq').T));
   const days = (c, m) => c.all ? c.w.map(() => c.all / m) : c.d;
   const stat = p => `<div class="st2"><p><b class="num">${p.T}</b><span>дней срок</span></p><p><b class="num">${p.R}</b><span>человек сразу</span></p></div>`;

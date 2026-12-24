@@ -38,8 +38,11 @@
     document.querySelector('meta[name=theme-color]').content = bg;
     if (Store.inTg) try { tg.setHeaderColor(bg); tg.setBackgroundColor(bg); tg.setBottomBarColor && tg.isVersionAtLeast('7.10') && tg.setBottomBarColor(bg); } catch (e) { }
   }
+  /* правило 32 AGENTS.md: окна без рисунка нет; если экран не дал своего, ставится пиктограмма курса */
+  const ILL = /class="(fig|hero|unit|card pic)[ "]|src="\.\/img\//;
+  const illus = html => ILL.test(html) ? html : /<\/h1>(<\/div>)?/.test(html) ? html.replace(/<\/h1>(<\/div>)?/, m => m + hero(cIcon(cur()), 1)) : /<div class="stack[^>]*>/.test(html) ? html.replace(/<div class="stack[^>]*>/, m => m + hero(cIcon(cur()), 1)) : html + hero(cIcon(cur()), 1);
   function show(html, foot, keep) {
-    const y = scrollY; app.innerHTML = html; bot.innerHTML = foot || '';
+    const y = scrollY; app.innerHTML = illus(html); bot.innerHTML = foot || '';
     const f = bot.firstElementChild; app.style.paddingBottom = f ? f.offsetHeight + 20 + 'px' : '';
     scrollTo(0, keep ? y : 0);
     if (Store.inTg) try { view ? tg.BackButton.show() : tg.BackButton.hide(); L && L.mode !== 'lesson' ? tg.enableClosingConfirmation() : tg.disableClosingConfirmation(); if (tg.isVersionAtLeast('7.7')) L ? tg.disableVerticalSwipes() : tg.enableVerticalSwipes(); } catch (e) { }
@@ -96,7 +99,7 @@
     const off = () => (y - t0.getFullYear()) * 12 + m - t0.getMonth(), d = document.createElement('dialog'); d.className = 'dlg cal'; d.setAttribute('aria-labelledby', 'cal-h');
     const draw = f => {
       const g = Dates.grid(y, m).map(s => s ? `<button class="cd num" data-d="${s}" ${s < today ? 'disabled' : ''} ${s === today ? 'aria-current="date"' : ''} aria-pressed="${s === sel}" tabindex="${s === foc ? 0 : -1}" aria-label="${Dates.text(s)}, ${Dates.wday(s)}">${+s.slice(8)}</button>` : '<i></i>').join('');
-      d.innerHTML = `<div class="stack"><div><h2 id="cal-h">Дата экзамена</h2><p class="sm mut">${esc(c.t)}</p></div>
+      d.innerHTML = `<div class="stack"><div class="row"><span class="cic">${cIcon(c)}</span><div class="g"><h2 id="cal-h">Дата экзамена</h2><p class="sm mut">${esc(c.t)}</p></div></div>
         <div class="cn"><button class="ib" data-m="-1" aria-label="Предыдущий месяц" ${off() > 0 ? '' : 'disabled'}>${IC.back}</button><b aria-live="polite">${Dates.month(y, m)}</b><button class="ib" data-m="1" aria-label="Следующий месяц" ${off() < MAX ? '' : 'disabled'}>${IC.fwd}</button></div>
         <div class="cg">${['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map(x => `<span class="sm mut" aria-hidden="true">${x}</span>`).join('')}${g}</div>
         <p class="cp" role="status">${sel ? `<b>${Dates.text(sel)}, ${Dates.wday(sel)}</b><span class="sm mut">${planText(c, sel)}</span>` : '<span class="mut">Выберите день</span>'}</p>
@@ -126,16 +129,24 @@
   const uIcon = (c, n) => c.u.find(u => u.q.includes(n)).i;
   const thes = (a, k = 0) => `<ol class="th">${a.map((x, i) => `<li><span>${i + 1 + k}</span><span>${esc(x)}</span></li>`).join('')}</ol>`;
   const figure = id => `<div class="figbox">${Figures.svg(id)}<div class="leg">${Figures.F[id].l.map((x, i) => `<button data-a="pin" data-v="${i}"><span class="n">${i + 1}</span><span>${x[0]}</span></button>`).join('')}</div></div>`;
+  const ill = (id, sm) => `<div class="ill${sm ? ' sm' : ''}">${Figures.pic(id)}</div>`;
+  /* схема с номерами и подписями рядом с объяснением */
+  const illN = id => `<div class="ill">${Figures.svg(id)}<ol class="lgs">${Figures.F[id].l.map((x, i) => `<li><b>${i + 1}</b>${esc(x[0])}</li>`).join('')}</ol></div>`;
+  /* рисунок к заданию: схема вопроса, если её надписи не выдают ответ, иначе фото, иначе пиктограмма раздела */
+  const illX = (c, q, x) => { const g = Lesson.pic(q, x, Figures); return g ? ill(g, 1) : (q.p || []).length ? photo(q.p[0]) : hero(icon(uIcon(c, q.n)), 1); };
   function vQ() {
     const c = cur(), q = Q(c, view.n), r = Store.rec(c.id, q.n), g = Lesson.find(Store.s.go.l, c.id, q.n);
+    /* без фото первая схема стоит сразу под вопросом, чтобы страница не начиналась со сплошного текста */
+    const pics = q.g.map(g => `<section class="card stack"><h3>${Figures.F[g].t}</h3>${figure(g)}</section>`), up = (q.p || []).length ? 0 : 1;
     show(`<div class="stack"><div class="lt"><button class="ib" data-a="back" aria-label="Назад">${IC.back}</button><span class="mut">${full(q.n)}</span></div>
       <h1>${esc(q.t)}</h1>${r && r[0] ? `<p class="sm mut">${r[2] <= Store.day() ? 'Пора повторить' : `Повторение через ${r[2] - Store.day()} ${plural(r[2] - Store.day(), 'день', 'дня', 'дней')}`}</p>` : ''}
       ${g ? `<p class="sm mut">Урок начат, ${Lesson.step(g)}. <button class="lnk" data-a="anew">Начать заново</button></p>` : ''}
       ${(q.p || []).map(p => photo(p, 1)).join('')}
+      ${pics.slice(0, up).join('')}
       ${q.l ? `<section class="card stack"><h3>Урок с тренажёром</h3><p>${esc(q.l.h)}</p><p class="mut">После урока вы сможете:</p><ul class="src">${q.l.c.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section><h2>Конспект</h2>` : ''}
       <section class="card stack"><h3>План ответа</h3>${thes(q.th)}</section>
       ${q.f.length ? `<section class="card stack"><h3>${['eco', 'osp'].includes(cur().id) ? 'Порядок' : 'Технологическая схема'}</h3>${q.f.map(flow).join('')}</section>` : ''}
-      ${q.g.map(g => `<section class="card stack"><h3>${Figures.F[g].t}</h3>${figure(g)}</section>`).join('')}
+      ${pics.slice(up).join('')}
       ${q.z.map((z, i) => `<section class="card stack sim" data-sim="${z}"></section>`).join('')}
       <section class="card stack" style="gap:8px"><h3>Источники</h3><ul class="src sm">${srcs(q)}</ul></section></div>`,
       `<div class="foot"><div style="grid-template-columns:1fr 1.4fr"><button class="btn sec" data-a="tell">Пересказ</button><button class="btn" data-a="learn">${g ? 'Продолжить урок' : r && r[0] ? 'Повторить урок' : 'Начать урок'}</button></div></div>`);
@@ -185,7 +196,7 @@
     q.g.forEach((g, i) => { steps.push({ g }); steps.push(pack(c, q, figTask(g), 1 << (12 + i))); });
     q.z.forEach((z, i) => { steps.push({ z }); steps.push(pack(c, q, drill(z), 1 << (16 + i))); });
     /* полный урок: сначала объяснения и тренажёры, потом проверка и ответ по памяти */
-    if (q.l) steps.splice(0, Infinity, ...q.l.s.map(l => ({ l })), { l: { k: 'test' } }, ...ex, { l: { k: 'tell', a: q.l.a } });
+    if (q.l) steps.splice(0, Infinity, ...q.l.s.map(l => ({ l })), { l: { k: 'test', v: 'proverka' } }, ...ex, { l: { k: 'tell', v: 'otvet', a: q.l.a } });
     const e = Lesson.restore(steps, Lesson.find(Store.s.go.l, c.id, q.n)) || { steps, i: 0, a: [], b: 0 };
     L = { mode: 'lesson', c, q, steps: e.steps, i: e.i, top: e.i, a: e.a, wrong: 0, n: steps.length, bad: e.b ? { [q.n]: e.b } : {} }; view = { t: 'L' }; vL();
   }
@@ -205,13 +216,13 @@
   }
   function vL() {
     const s = L.steps[L.i]; if (!s) return finish();
-    const bar = `<div class="lt"><button class="ib" data-a="prev" aria-label="Предыдущий шаг" ${L.i ? '' : 'disabled'}>${IC.back}</button><div class="bar"><i style="width:${100 * L.i / L.steps.length}%"></i></div><button class="ib" data-a="quit" aria-label="Закрыть">${IC.x}</button></div>`;
+    const bar = `<div class="lt"><button class="ib" data-a="back" aria-label="Назад">${IC.back}</button><div class="bar"><i style="width:${100 * L.i / L.steps.length}%"></i></div><button class="ib" data-a="quit" aria-label="Закрыть">${IC.x}</button></div>`;
     if (s.snap) { A = { done: true, x: s.x }; show(s.snap[0], s.snap[1]); app.querySelector('.bar i').style.width = 100 * L.i / L.steps.length + '%'; return; }
     const go = t => `<div class="foot"><div><button class="btn" data-a="next">${t || 'Дальше'}</button></div></div>`;
-    if (s.l) return Teach.render(s.l, { box: app, esc: nb, fmt, shuf, hap, figure, title: L.q.t, plan: L.q.th, show: h => show(`<div class="stack les">${bar}${h}</div>`), foot: h => { bot.innerHTML = h; app.style.paddingBottom = bot.firstElementChild.offsetHeight + 20 + 'px'; }, missed });
-    if (s.th) return show(`<div class="stack les">${bar}${L.i === 0 ? `<h1>${esc(L.q.t)}</h1>${(L.q.p || []).slice(0, 1).map(p => photo(p)).join('')}` : ''}${thes(s.th, s.k)}</div>`, go());
-    if (s.r) return show(`<div class="stack les">${bar}<h1>Как считать</h1><section class="card stack">${how(s.r)}</section></div>`, go('К задаче'));
-    if (s.f) return show(`<div class="stack les">${bar}<h1>Порядок в схеме</h1><div class="card">${flow(s.f)}</div></div>`, go());
+    if (s.l) return Teach.render(s.l, { box: app, esc: nb, fmt, shuf, hap, figure, title: L.q.t, plan: L.q.th, pic: ill, show: h => show(`<div class="stack les">${bar}${h}</div>`), foot: h => { bot.innerHTML = h; app.style.paddingBottom = bot.firstElementChild.offsetHeight + 20 + 'px'; }, missed });
+    if (s.th) return show(`<div class="stack les">${bar}${L.i === 0 ? `<h1>${esc(L.q.t)}</h1>${(L.q.p || []).slice(0, 1).map(p => photo(p)).join('')}` : ''}${L.i === 0 && (L.q.p || []).length ? '' : illN(L.q.g[L.steps.slice(0, L.i).filter(t => t.th).length % L.q.g.length])}${thes(s.th, s.k)}</div>`, go());
+    if (s.r) return show(`<div class="stack les">${bar}<h1>Как считать</h1>${ill(L.q.g[0], 1)}<section class="card stack">${how(s.r)}</section></div>`, go('К задаче'));
+    if (s.f) return show(`<div class="stack les">${bar}<h1>Порядок в схеме</h1>${ill(L.q.g[0], 1)}<div class="card">${flow(s.f)}</div></div>`, go());
     if (s.g) return show(`<div class="stack les">${bar}<h1>${Figures.F[s.g].t}</h1><p class="mut">Нажимайте на номера и запоминайте элементы.</p><div class="card">${figure(s.g)}</div></div>`, go('Запомнил'));
     if (s.z) { show(`<div class="stack les">${bar}<section class="card stack sim"></section></div>`, go('Пропустить')); return sim(app.querySelector('.sim'), s.z, () => { const b = bot.querySelector('.btn'); if (b) b.textContent = 'Дальше'; }); }
     vEx(s, bar);
@@ -233,7 +244,7 @@
     if (x.given) b += `<div class="card list">${x.given.map(g => `<p class="row" style="min-height:42px"><span class="g">${g[0]}</span><b class="num">${g[1]}</b></p>`).join('')}</div>`;
     if (x.r && L.mode !== 'test') b += `<details><summary class="sm" style="min-height:36px;cursor:pointer">Как считать</summary><div class="card stack">${how(x.r)}</div></details>`;
     if (x.k === 'N') b += `${x.fm ? `<details class="sm"><summary style="min-height:36px;cursor:pointer">Показать формулу</summary><p class="fm">${x.fm}</p></details>` : ''}<div class="row"><input class="inp num" id="num" style="flex:1;font-size:20px" inputmode="decimal" autocomplete="off" aria-label="Ответ" placeholder="Ответ"><span>${x.u}</span></div>`;
-    show(`<div class="stack">${bar}${L.mode !== 'lesson' ? `<p class="sm mut">${full(s.q.n)}</p>` : ''}<h1>${nb(x.q)}</h1>${b}</div>`, x.k === 'P' ? '' : '<div class="foot"><div><button class="btn" data-a="check" disabled>Проверить</button></div></div>');
+    show(`<div class="stack">${bar}${L.mode !== 'lesson' ? `<p class="sm mut">${full(s.q.n)}</p>` : ''}<h1>${nb(x.q)}</h1>${x.g ? '' : illX(s.c, s.q, x)}${b}</div>`, x.k === 'P' ? '' : '<div class="foot"><div><button class="btn" data-a="check" disabled>Проверить</button></div></div>');
     if (x.k === 'O') drawO();
   }
   const ready = v => { const b = bot.querySelector('[data-a=check]'); if (b) b.disabled = !v; };
@@ -314,7 +325,7 @@
       show(`<div class="stack">${head(E.t)}<p class="mut">Ответьте вслух или на бумаге, затем сверьтесь с планом.</p>${E.ns.map(n => `<div class="card"><p class="sm mut tk"><span>${full(n)}</span>${icon(uIcon(c, n))}</p><h2 style="margin-top:6px">${esc(Q(c, n).t)}</h2></div>`).join('')}<p class="big" id="clk" role="timer">${clock()}</p></div>`, '<div class="foot"><div><button class="btn" data-a="open">Сверить с планом</button></div></div>');
       timer = setInterval(() => { const e = document.getElementById('clk'); e ? e.textContent = clock() : clearInterval(timer); }, 1000); return;
     }
-    show(`<div class="stack">${head(E.t)}<p class="mut">Отметьте то, что вы назвали.</p>${E.ns.map(n => { const q = Q(c, n); return `<section class="card"><h3 style="margin-bottom:12px">${esc(q.t)}</h3>${q.th.map((x, i) => `<button class="chk" data-a="chk" data-v="${n}:${i}" aria-pressed="false"><i>${IC.ok}</i><span>${esc(x)}</span></button>`).join('')}</section>`; }).join('')}</div>`, '<div class="foot"><div><button class="btn" data-a="grade">Подвести итог</button></div></div>');
+    show(`<div class="stack">${head(E.t)}<p class="mut">Отметьте то, что вы назвали.</p>${E.ns.map(n => { const q = Q(c, n); return `<section class="card"><h3 style="margin-bottom:12px">${esc(q.t)}</h3>${ill(q.g[0], 1)}${q.th.map((x, i) => `<button class="chk" data-a="chk" data-v="${n}:${i}" aria-pressed="false"><i>${IC.ok}</i><span>${esc(x)}</span></button>`).join('')}</section>`; }).join('')}</div>`, '<div class="foot"><div><button class="btn" data-a="grade">Подвести итог</button></div></div>');
   }
   function grade() {
     const c = cur(), r = E.ns.map(n => { const q = Q(c, n), k = q.th.filter((_, i) => E.chk[n + ':' + i]).length / q.th.length; if (k < .6) Store.result(c.id, n, false, 0); return [n, Math.round(k * 100)]; });
@@ -343,7 +354,7 @@
   }
   const ask = (t, f) => { if (Store.inTg && tg.isVersionAtLeast('6.2')) tg.showConfirm(t, y => y && f()); else {
     const d = document.createElement('dialog'); d.className = 'dlg';
-    d.innerHTML = `<div class="stack"><p>${t}</p><button class="btn" data-y="1">Да</button><button class="btn sec" data-y="">Отмена</button></div>`;
+    d.innerHTML = `<div class="stack">${hero(cIcon(cur()), 1)}<p>${t}</p><button class="btn" data-y="1">Да</button><button class="btn sec" data-y="">Отмена</button></div>`;
     d.onclick = e => { const b = e.target.closest('[data-y]'); if (!b && e.target !== d) return; d.close(); if (b && b.dataset.y) f(); };
     d.onclose = () => d.remove(); document.body.append(d); d.showModal();
   } };

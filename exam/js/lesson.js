@@ -24,6 +24,13 @@
       const w = s => s.toLowerCase().replace(/[^a-zа-яё0-9]+/g, ' ').trim(), i = x.h[0], t = q.th[i];
       return x.c || w(t).includes(w(x.o[0])) ? `Вспомните пункт ${i + 1} плана ответа.` : `Пункт ${i + 1} плана: ${t}`;
     },
+    /* схема к заданию: первая, в надписях которой нет ответа; для заданий на порядок схема сама была бы ответом */
+    pic(q, x, F) {
+      if (x.k === 'O') return null;
+      const w = s => ` ${String(s).toLowerCase().replace(/[^a-zа-яё0-9,]+/g, ' ').trim()} `, a = x.k === 'P' ? x.o.map(p => p[1]) : x.k === 'N' ? [String(x.a).replace('.', ',')] : x.k === 'Q' ? [x.o[0]] : [];
+      const leak = g => [...F.F[g].s.matchAll(/<text[^>]*>([^<]+)<\/text>/g)].map(m => w(m[1])).some(t => t.trim() && a.some(y => w(y).includes(t) || t.includes(w(y))));
+      return q.g.find(g => !leak(g)) || null;
+    },
     step: e => `шаг ${Math.min(e.i + 1, e.k + e.a.length)} из ${e.k + e.a.length}`
   };
 })(window);

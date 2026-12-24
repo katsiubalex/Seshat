@@ -62,13 +62,14 @@
     rotor: { t: 'Биоротор', s: W('M50 110H290V136C290 170 250 180 170 180S50 170 50 136Z') + L('M50 80V136C50 170 90 182 170 182S290 170 290 136V80') + [90, 112, 134, 156, 178, 200, 222, 244].map(x => `<rect class="fbody" x="${x}" y="46" width="7" height="116" rx="3"/>`).join('') + L('M30 100H316') + `<rect class="fbody" x="304" y="88" width="26" height="24" rx="4"/>` + A('M10 140H46') + A('M294 140H334') + A('M150 34C170 20 196 24 206 36'),
       l: [['Диски с биоплёнкой', 134, 66], ['Вал', 66, 100], ['Ванна со стоком', 270, 156], ['Привод', 317, 76], ['Вход стока', 20, 124]] },
   };
+  const frame = (t, s, h) => `<svg class="fig" viewBox="0 0 340 ${h}" role="img" aria-label="${t}"><defs><marker id="ar" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" class="fah"/></marker></defs>${s}</svg>`;
   function svg(id, o = {}) {
     const f = F[id]; if (!f) return '';
     const pins = f.l.map((q, i) => {
       if (o.only != null && o.only !== i) return '';
       return `<g class="pin" data-pin="${i}"><circle cx="${q[1]}" cy="${q[2]}" r="10"/><text x="${q[1]}" y="${q[2] + 4}">${o.only != null ? '?' : i + 1}</text></g>`;
     }).join('');
-    return `<svg class="fig" viewBox="0 0 340 212" role="img" aria-label="${f.t}"><defs><marker id="ar" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" class="fah"/></marker></defs>${f.s}${pins}</svg>`;
+    return frame(f.t, f.s + (o.bare ? '' : pins), 212);
   }
-  root.Figures = { F, svg, h: { W, L, T, S, G, D, A, dots, grid } };
+  root.Figures = { F, svg, frame, h: { W, L, T, S, G, D, A, dots, grid } };
 })(window);

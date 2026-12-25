@@ -25,7 +25,7 @@
     const f = frame('Шаг 1', { ...p, step: 0 }); f.loading = 'eager';
     /* число и вид шагов знает само приложение: их сообщает первая рамка */
     const wait = setInterval(() => {
-      const d = f.contentDocument, l = d && d.documentElement.dataset.steps; if (my !== run) return clearInterval(wait); if (!l) return; clearInterval(wait);
+      const d = f.contentDocument, l = d && d.documentElement && d.documentElement.dataset.steps; if (my !== run) return clearInterval(wait); if (!l) return; clearInterval(wait);
       const a = l.split(','); f.parentNode.querySelector('b').textContent = 'Шаг 1, ' + KIND[a[0]];
       a.forEach((k, i) => {
         const n = `Шаг ${i + 1}, ${KIND[k] || k}`; if (i) frame(n, { ...p, step: i });

@@ -494,3 +494,18 @@ test('запас деталей для рисунков читается, без
   const know = new Set([...names, ...base, 'function', 'var', 'url', 'translate', 'rotate', 'scale']);
   for (const m of s.replace(/\/\*.*?\*\//g, '').replace(/'[^'\n]*'/g, '').matchAll(/(?<![\w.$#-])([a-zA-Z]\w*)\(/g)) assert.ok(know.has(m[1]) || new RegExp(`const ${m[1]} = |[(,] ?${m[1]}[,)]`).test(s) || typeof globalThis[m[1]] === 'function', m[1]);
 });
+
+test('пояснение относится к заданию, документ назван целиком, надписи понятны', () => {
+  const app = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8'), teach = fs.readFileSync(path.join(dir, 'js', 'teach.js'), 'utf8');
+  assert.ok(!/srcLine/.test(app), 'источники вместо пояснения');
+  assert.ok(!/Сюда:/.test(teach) && !/s\.b\[[^`]*toLowerCase/.test(teach), 'надпись после ответа');
+  const doc = /^(?:(?:в|на|по)\s+)?(?:\d+-ФЗ|(?:СП|СНиП|СанПиН|ГОСТ(?: Р)?|МДК|ПП|постановлени[ея])(?: РФ)?(?: №)?\s*[\d.\-/]*)$/i, bare = [];
+  /* сколько заданий с выбором ещё без своего пояснения: число только уменьшается */
+  const max = { opv: 184, osv: 219, evv: 156, rvv: 179, eco: 155, osp: 371 }, none = {};
+  for (const c of D.courses) for (const q of c.q) {
+    for (const x of q.x) if (x.k === 'Q') { if (!x.e) none[c.id] = (none[c.id] || 0) + 1; for (const o of x.o) if (doc.test(o)) bare.push(`${c.id} ${q.n}: ${o}`); }
+    for (const s of q.l ? q.l.s : []) for (const o of [...(s.b || []), ...(s.o || []).map(v => v[0])]) if (typeof o === 'string' && doc.test(o)) bare.push(`${c.id} ${q.n}: ${o}`);
+  }
+  assert.deepEqual(bare, []);
+  for (const [k, n] of Object.entries(none)) assert.ok(n <= (max[k] || 0), `${k}: без пояснения ${n}, было ${max[k]}`);
+});

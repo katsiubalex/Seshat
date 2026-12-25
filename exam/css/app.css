@@ -174,7 +174,7 @@ a.li{color:inherit;text-decoration:none}
 .ask>i,.qn i:first-child{background:var(--k);color:var(--onk)}p.ask{font-size:16px;font-weight:600;line-height:1.45}
 .goal .ask{margin-top:8px}
 .lt1{border:1.5px solid var(--mut);color:var(--mut)}.opt:has(.lt1){display:flex;gap:12px;align-items:flex-start}.opt:has(.lt1)>span{flex:1;min-width:0;padding-top:2px}
-.opt.sel .lt1{background:var(--ac);border-color:var(--ac);color:var(--aci)}.opt.ok .lt1{border-color:var(--ok);color:var(--ok)}.opt.bad .lt1{border-color:var(--bad);color:var(--bad)}
+.opt.sel .lt1{background:var(--ac);border-color:var(--ac);color:var(--aci)}.opt.ok .lt1{background:none;border-color:var(--ok);color:var(--ok)}.opt.bad .lt1{background:none;border-color:var(--bad);color:var(--bad)}
 .qa{list-style:none;padding:0;display:grid;background:var(--sf);border:1px solid var(--line);border-radius:var(--r)}
 .qa li{display:grid;grid-template-columns:26px 1fr;gap:4px 12px;align-items:center;padding:12px 14px}.qa li+li{border-top:1px solid var(--line)}
 .qa i{background:var(--acs)}.qa span{grid-column:2;color:var(--mut)}.qa .qn b{font-weight:500}.qa .qn span{color:var(--ink);font-weight:600}.qa .to{background:none;color:var(--k);font-size:16px}

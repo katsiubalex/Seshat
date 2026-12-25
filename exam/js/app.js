@@ -28,7 +28,6 @@
   const cur = () => C.find(c => c.id === ts().c) || C[0];
   const Q = (c, n) => c.q.find(q => q.n === String(n));
   const srcs = q => q.s.map(([k, d]) => { const s = D.src[k]; return `<li>${s[1] ? `<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>` : esc(s[0])}${d ? ', ' + esc(d) : ''}</li>`; }).join('');
-  const srcLine = q => q.s.map(([k, d]) => D.src[k][0] + (d ? ', ' + d : '')).join('; ');
   /* место в списке вопросов каждого курса: число пикселей или номер вопроса, к которому нужно вернуться */
   const pos = {};
   let tab = 'path', view = null, filter = '', L = null, E = null, timer = 0;
@@ -308,8 +307,9 @@
     if (L.mode === 'test') { if (ok) L.right++; L.log.push([s.q.n, ok]); }
     else if (miss && !s.again && !(L.a && L.a.includes(L.i))) { L.steps.push({ ...s, again: 1 }); if (L.a) L.a.push(L.i); }
     keep(L.i + 1);
-    const e = x.e || (ok ? '' : x.k === 'P' ? '' : `Правильно: ${ans}.`), pre = !ok && x.e && x.k !== 'N' && x.k !== 'P' && !x.g ? `Правильно: ${ans}. ` : '';
-    bot.innerHTML = `<div class="foot ${ok ? 'ok' : 'bad'}" role="status"><div><h3>${late ? 'Верно со второй попытки' : ok ? 'Верно' : x.k === 'P' ? 'Собрано с ошибкой' : 'Неверно'}</h3>${pre || e ? `<p>${esc(pre + e)}</p>` : ''}${late ? '<p>В конце задание повторится. Решите его верно, и ошибка снимется.</p>' : ''}<p class="sm mut">${esc(srcLine(s.q))}</p><button class="btn" data-a="next">Дальше</button></div></div>`;
+    /* пояснение к этому заданию: своё, а если его нет, пункт плана, который задание проверяет; источники сюда не выводятся */
+    const no = !ok && x.k === 'Q' && x.w && x.w[A.o[A.sel]], e = [no && !x.e ? no : '', x.e || (x.h && x.h.length ? s.q.th[x.h[0]] : '')].filter(Boolean).join(' '), pre = !ok && x.k !== 'P' && !(x.e && (x.k === 'N' || x.g)) ? `Правильно: ${ans}. ` : '';
+    bot.innerHTML = `<div class="foot ${ok ? 'ok' : 'bad'}" role="status"><div><h3>${late ? 'Верно со второй попытки' : ok ? 'Верно' : x.k === 'P' ? 'Собрано с ошибкой' : 'Неверно'}</h3>${pre || e ? `<p>${esc(pre + e)}</p>` : ''}${late ? '<p>В конце задание повторится. Решите его верно, и ошибка снимется.</p>' : ''}<button class="btn" data-a="next">Дальше</button></div></div>`;
     app.style.paddingBottom = bot.firstElementChild.offsetHeight + 20 + 'px';
     const g = app.querySelector('.gap'), num = document.getElementById('num'); if (g) { g.textContent = x.o[0]; g.classList.add('on'); }
     if (num) { num.setAttribute('value', num.value); num.disabled = true; }

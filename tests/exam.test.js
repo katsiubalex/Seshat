@@ -524,3 +524,19 @@ test('стрелка «Назад» в тренажёре возвращает �
   Teach.act('one'); assert.match(card(), /вторая/); Teach.act('bin', 1, bins[1]); Teach.act('one'); assert.match(card(), /первая/, 'ошибка вернулась в конце'); assert.equal(passed, 0);
   Teach.act('bin', 0, bins[0]); assert.equal(passed, 1); assert.match(foot, /data-a="next"/);
 });
+
+test('обзор вёрстки: каждая карточка и задача шага открывается по номеру без ответа, у каждой задачи есть решение', () => {
+  const b = { window: {}, scrollTo() {} }; for (const f of ['lab', 'teach']) { vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), b); b.Lab = b.window.Lab; }
+  const { Teach } = b.window; let n = 0;
+  for (const c of D.courses) for (const q of c.q.filter(q => q.l)) for (const s of q.l.s.filter(s => /^(sort|lab|tell)$/.test(s.k))) {
+    const el = {}, one = () => ({ classList: { add() {}, remove() {} }, setAttribute() {}, value: '' }), bins = (s.b || []).map(one); let foot = '';
+    const box = { querySelector: k => el[k] = el[k] || one(), querySelectorAll: k => k.includes('bins') ? bins : [] };
+    Teach.render(s, { box, esc: String, fmt: String, shuf: a => a, hap() {}, show() {}, foot: h => { foot = h; }, passed() {}, pic: () => '', words: [], plan: q.th, title: q.t });
+    for (let i = 0; i < Teach.wins(); i++) {
+      Teach.peek(i); assert.equal(Teach.win(), i, `${c.id} ${q.n}: окно ${i + 1}`); n++;
+      if (s.k === 'sort') { assert.ok(el['.item'].innerHTML.includes(s.i[i][0])); Teach.peek(i, 'ok'); assert.match(foot, /Верно/); Teach.peek(i, 'bad'); assert.match(foot, /Правильный ответ/); assert.equal(Teach.win(), i); }
+      if (s.k === 'lab') { Teach.peek(i, 'ok'); assert.match(foot, /Задача решена/, `${c.id} ${q.n}: задача ${i + 1} без решения`); }
+    }
+  }
+  assert.ok(n > 100);
+});

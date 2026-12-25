@@ -11,3 +11,7 @@ body.all{max-width:none;margin:0;padding:0 20px 40px}
 .all figcaption{font-size:14px;margin-bottom:8px;display:flex;justify-content:space-between;gap:12px}
 .all figcaption>:last-child{flex:none;white-space:nowrap}
 .all iframe{display:block;border:1px solid var(--line);background:var(--bg);height:700px;max-width:100%}
+.all .pg{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;font-size:16px;font-variant-numeric:tabular-nums}
+.all .pg:empty{min-height:44px}
+.all .pg button{font:inherit;font-size:24px;line-height:1;display:grid;place-items:center;padding:0 0 4px;width:56px;min-height:44px;color:var(--ink);background:var(--sf);border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.all .pg button:disabled{opacity:.35;cursor:default}

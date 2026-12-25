@@ -19,6 +19,24 @@
     g.innerHTML = `<figcaption><b>${esc(name)}</b><a href="${esc(url)}" target="_blank">Отдельно</a></figcaption><iframe loading="lazy" title="${esc(name)}" width="${S.w}" src="${esc(url)}"></iframe>`;
     const f = g.firstElementChild.nextElementSibling; f.onload = () => { if (min) fit(f, min); else f.style.height = '720px'; }; out.append(g); return f;
   }
+  /* переключатель окон внутри шага: карточки сортировки, задачи тренажёра, тезисы и план */
+  const WIN = { sort: 'Карточка', lab: 'Задача', tell: 'Окно' };
+  function pager(f, kind, ans) {
+    if (!WIN[kind]) return; const my = run, box = document.createElement('div'); box.className = 'pg'; f.before(box);
+    const wait = setInterval(() => {
+      const w = f.contentWindow, d = f.contentDocument; if (my !== run) return clearInterval(wait); if (!d || !d.documentElement || !d.documentElement.dataset.steps || !w.Teach) return; clearInterval(wait);
+      const n = w.Teach.wins(), link = f.parentNode.querySelector('a'); if (n < 2) return box.remove();
+      box.innerHTML = '<button type="button" data-d="-1" aria-label="Назад">‹</button><span role="status"></span><button type="button" data-d="1" aria-label="Вперёд">›</button>';
+      const [prev, next] = box.querySelectorAll('button'), upd = () => {
+        const i = w.Teach.win(), u = new URL(link.href); box.querySelector('span').textContent = `${WIN[kind]} ${i + 1} из ${n}`; prev.disabled = !i; next.disabled = i === n - 1;
+        u.searchParams.set('card', i); link.href = u;
+      };
+      box.onclick = e => { const b = e.target.closest('button'); if (b) { w.Teach.peek(w.Teach.win() + +b.dataset.d, ans); upd(); } };
+      /* окно можно сменить и в самой рамке, ответив на карточку; после ухода с шага листать нечего */
+      d.addEventListener('click', e => { if (e.target.closest('[data-a]')) { const x = e.target.closest('[data-a]').dataset.a; if (/next|quit|far/.test(x) || !d.querySelector('.item,.goal,textarea,.chk')) return box.remove(); } upd(); });
+      upd();
+    }, 60);
+  }
   function steps() {
     const my = run, p = { demo: 'step', q: S.q };
     frame('Страница вопроса', { demo: 'q', q: S.q }); if (!Lesson.has(course(), course().q.find(q => q.n === S.q))) return;
@@ -26,10 +44,11 @@
     /* число и вид шагов знает само приложение: их сообщает первая рамка */
     const wait = setInterval(() => {
       const d = f.contentDocument, l = d && d.documentElement && d.documentElement.dataset.steps; if (my !== run) return clearInterval(wait); if (!l) return; clearInterval(wait);
-      const a = l.split(','); f.parentNode.querySelector('b').textContent = 'Шаг 1, ' + KIND[a[0]];
+      const a = l.split(','); f.parentNode.querySelector('b').textContent = 'Шаг 1, ' + KIND[a[0]]; pager(f, a[0]);
       a.forEach((k, i) => {
-        const n = `Шаг ${i + 1}, ${KIND[k] || k}`; if (i) frame(n, { ...p, step: i });
+        const n = `Шаг ${i + 1}, ${KIND[k] || k}`; if (i) pager(frame(n, { ...p, step: i }), k);
         if (S.a && /^x[QTON]$/.test(k)) { frame(n + ': верно', { ...p, step: i, ans: 'ok' }); frame(n + ': ошибка', { ...p, step: i, ans: 'bad' }); }
+        if (S.a && WIN[k] && k !== 'tell') for (const [ans, t] of k === 'sort' ? [['ok', 'верно'], ['bad', 'ошибка']] : [['ok', 'верно']]) pager(frame(`${n}: ${t}`, { ...p, step: i, ans }), k, ans);
       });
       frame('Конец урока', { ...p, step: a.length });
     }, 60);

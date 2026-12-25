@@ -418,13 +418,14 @@
     [l, r].forEach(b => { b.classList.remove('sel'); b.classList.add(ok ? 'ok' : 'bad'); if (!ok) setTimeout(() => b.classList.remove('bad'), 600); });
     A.left = A.right = null; if (!ok) { A.miss++; hap('error'); } else { hap('sel'); if (app.querySelectorAll('[data-a=pl].ok').length === A.x.o.length) check(); }
   }
-  /* обзор вёрстки: all.html открывает экран по адресу ?demo=<экран>&step=<шаг>&ans=ok|bad, без прокликивания урока */
+  /* обзор вёрстки: all.html открывает экран по адресу ?demo=<экран>&step=<шаг>&card=<окно внутри шага>&ans=ok|bad, без прокликивания урока */
   function demo(u) {
     const c = cur(), v = u.get('demo'), root = document.documentElement; ts().theme = u.get('theme') || 'auto'; theme(); root.className = 'kind-' + c.k;
     c.q.slice(0, 6).forEach((q, i) => { Store.s.p[c.id].q[q.n] = [1, 1, Store.day() + (i > 3 ? 3 : 0), 0]; });
     if (v === 'step') {
       Store.s.p[c.id].q = {}; view = null; startLesson(Q(c, u.get('q'))); root.dataset.steps = L.steps.map(s => s.l ? s.l.k : s.x ? 'x' + s.x.k : Object.keys(s)[0]).join();
       const n = +u.get('step') || 0; if (n) { L.i = L.top = n; vL(); }
+      if (L && L.cur && L.cur.l && Teach.wins() > 1) return Teach.peek(+u.get('card') || 0, u.get('ans'));
       const a = u.get('ans'), x = a && A && L && A.x; if (!x) return;
       if (x.k === 'Q' || x.k === 'T') { const r = x.k === 'Q' ? x.o[0] : x.a; act.sel(A.o.findIndex(o => (o === r) === (a === 'ok'))); check(); }
       if (x.k === 'O') { const o = a === 'ok' ? x.o : x.o.slice().reverse(); A.seq = o.map(t => A.o.indexOf(t)); drawO(); check(); }

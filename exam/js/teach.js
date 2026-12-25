@@ -119,5 +119,21 @@
     if (s.k === 'sort' && S.at) { S.at--; one(); } else if (s.k === 'lab' && S.t) { hold(); S.t--; goal(); } else if (s.k === 'tell' && S.open) { S.open = 0; V.tell(); } else return false;
     scrollTo(0, 0); return true;
   }
-  root.Teach = { back, ask, letter, KINDS: Object.keys(V), verdict, list: (t, e) => { api = api || {}; api.esc = e; return list(t); }, get: () => [s, api, S], set: a => { [s, api, S] = a; box = api.box; }, render(step, a) { s = step; api = a; S = {}; box = a.box; V[s.k](); }, act(k, v, b) { H[k](v, b); } };
+  /* обзор вёрстки (all.html): окна внутри шага открываются по номеру, без ответа на предыдущие; ans: 'ok' или 'bad' сразу показывает экран после ответа */
+  const wins = () => s.k === 'sort' ? s.i.length : s.k === 'lab' ? s.q.length : s.k === 'tell' ? 2 : 1;
+  const win = () => s.k === 'sort' ? (S.log[S.at] || { i: S.q[0] }).i : s.k === 'lab' ? S.t : S.open ? 1 : 0;
+  function peek(n, ans) {
+    n = Math.max(0, Math.min(wins() - 1, n));
+    if (s.k === 'sort') {
+      Object.assign(S, { q: s.i.map((_, i) => i).slice(n), log: [], at: 0 }); one(); const r = s.i[n][1];
+      if (ans) H.bin(ans === 'ok' ? r : (r + 1) % s.b.length);
+    } else if (s.k === 'lab') {
+      Object.assign(S, { t: n, log: [], m: s.m, mode: s.crews ? 1 : s.modes[0] }); goal();
+      if (ans === 'ok') {
+        const q = s.q[n], ms = s.crews || q.at ? [S.m] : s.ms || [S.m];
+        for (const m of ms) for (const mode of s.crews ? [...Array(m).keys()].map(i => i + 1) : s.modes) if (!S.ok && !Lab.judge(q, Lab.plan(m, days(s, m), s.w, mode), mode, m)) { S.log[n] = { m, mode, ok: 1 }; goal(); }
+      }
+    } else if (s.k === 'tell') { if (n && !S.open) H.open(); else if (!n && S.open) back(); }
+  }
+  root.Teach = { back, wins, win, peek, ask, letter, KINDS: Object.keys(V), verdict, list: (t, e) => { api = api || {}; api.esc = e; return list(t); }, get: () => [s, api, S], set: a => { [s, api, S] = a; box = api.box; }, render(step, a) { s = step; api = a; S = {}; box = a.box; V[s.k](); }, act(k, v, b) { H[k](v, b); } };
 })(window);

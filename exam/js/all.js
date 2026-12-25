@@ -16,13 +16,16 @@
   }
   function frame(name, p, min = 420) {
     const g = document.createElement('figure'), url = './?' + new URLSearchParams({ c: S.c, theme: S.th, ...p });
-    g.innerHTML = `<figcaption><b>${esc(name)}</b><a href="${esc(url)}" target="_blank">Отдельно</a></figcaption><iframe loading="lazy" title="${esc(name)}" width="${S.w}" src="${esc(url)}"></iframe>`;
-    const f = g.firstElementChild.nextElementSibling; f.onload = () => { if (min) fit(f, min); else f.style.height = '720px'; }; out.append(g); return f;
+    g.innerHTML = `<figcaption><b>${esc(name)}</b><span class="act"><button type="button" aria-label="Сбросить: ${esc(name)}">Сбросить</button><a href="${esc(url)}" target="_blank">Отдельно</a></span></figcaption><iframe loading="lazy" title="${esc(name)}" width="${S.w}" src="${esc(url)}"></iframe>`;
+    const f = g.firstElementChild.nextElementSibling; f.onload = () => { if (min) fit(f, min); else f.style.height = '720px'; };
+    /* сброс: рамка заново открывает свой исходный адрес, остальная страница не трогается */
+    g.querySelector('button').onclick = () => { g.querySelector('a').href = url; if (f.pager) f.addEventListener('load', f.pager, { once: true }); f.contentWindow.location.replace(f.src); };
+    out.append(g); return f;
   }
   /* переключатель окон внутри шага: карточки сортировки, задачи тренажёра, тезисы и план */
   const WIN = { sort: 'Карточка', lab: 'Задача', tell: 'Окно' };
   function pager(f, kind, ans) {
-    if (!WIN[kind]) return; const my = run, box = document.createElement('div'); box.className = 'pg'; f.before(box);
+    if (!WIN[kind]) return; const my = run, box = document.createElement('div'); box.className = 'pg'; f.parentNode.querySelector('.pg')?.remove(); f.before(box); f.pager = () => pager(f, kind, ans);
     const wait = setInterval(() => {
       const w = f.contentWindow, d = f.contentDocument; if (my !== run) return clearInterval(wait); if (!d || !d.documentElement || !d.documentElement.dataset.steps || !w.Teach) return; clearInterval(wait);
       const n = w.Teach.wins(), link = f.parentNode.querySelector('a'); if (n < 2) return box.remove();

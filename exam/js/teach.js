@@ -78,7 +78,7 @@
     pick(v, b) { const o = S.o[v]; box.querySelectorAll('.opt').forEach(x => { if (x !== b && o[2]) x.classList.add('off'); }); if (S.done) return; b.classList.add(o[2] ? 'ok' : 'bad'); if (o[2]) S.done = 1; say(o[2], o[2] ? 'Верное решение' : 'Почему нет', o[1], o[2] ? NEXT : '<p class="sm mut">Выберите другое решение.</p>'); },
     bin(v, b) {
       if (S.lock) return; S.lock = 1; const i = S.q.shift(), x = s.i[i], ok = +v === x[1]; b.classList.add(ok ? 'ok' : 'bad'); if (!ok) { S.q.push(i); box.querySelectorAll('.bins .opt')[x[1]].classList.add('ok'); }
-      say(ok, ok ? 'Верно' : `Сюда: ${s.b[x[1]].toLowerCase()}`, x[2], S.q.length ? btn('b="one"', 'Следующее') : NEXT);
+      say(ok, ok ? 'Верно' : `Правильный ответ: ${s.b[x[1]]}`, x[2], S.q.length ? btn('b="one"', 'Следующее') : NEXT);
     },
     one,
     mark(v, b) { if (S.done) return; v = +v; S.sel.has(v) ? S.sel.delete(v) : S.sel.add(v); b.classList.toggle('sel', S.sel.has(v)); b.setAttribute('aria-pressed', S.sel.has(v)); api.hap('sel'); foot(btn('b="found"', 'Проверить', !S.sel.size)); },

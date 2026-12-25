@@ -9,9 +9,13 @@
   /* труба одной толщины со стенками, концы открыты: доводится до сооружения, до воды или до края рисунка */
   const tube = (d, w = 7) => `<path class="fwo" style="stroke-width:${w}" d="${d}"/><path class="fwi" style="stroke-width:${w - 3}" d="${d}"/>`;
   /* разрыв: волнистая линия там, где труба идёт дальше, а рисунок её не показывает */
-  const brk = (x, y, h = 5) => `<path class="fax" d="M${x} ${y - h}q${h * .8} ${h / 2} 0 ${h}t0 ${h}"/>`;
+/* обрыв горизонтальной трубы: tube кончается в X, стенки идут до волны в x и точно на ней заканчиваются; w та же, что у tube */
+  const brk = (X, x, y, w = 7) => { const r = w / 2 - .75, h = r + 5, D = 1.8 * r * (1 - r / h); return `<path class="fwi" style="stroke-width:${w - 3}" d="M${X - 1} ${y}H${X + 1}"/><path fill="none" stroke="var(--ink)" stroke-width="1.5" d="M${X} ${y - r}H${x + D}M${X} ${y + r}H${x - D}"/><path class="fax" stroke-linecap="round" d="M${x} ${y - h}Q${x + h * .9} ${y - h / 2} ${x} ${y}Q${x - h * .9} ${y + h / 2} ${x} ${y + h}"/>`; };
+  /* электричество везде одинаково: золотой провод wire и знак volt (треугольник с молнией), x, y центр знака */
+  const wire = (d, w = 2.4) => `<path fill="none" stroke="var(--gold)" stroke-width="${w}" stroke-linejoin="round" d="${d}"/>`;
+  const volt = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path fill="var(--gold)" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round" d="M0 -11L12 9H-12Z"/><path fill="var(--sf)" d="M2.500 -6L-4 2.500H-.5L-2.500 8L4 .5H.5Z"/></g>`;
   /* X: докуда от стены идёт напорная труба; без X она кончается разрывом */
-  const stn = (x, y, X) => fill(`M${x + 6} ${y}H${x + 94}V${y + 48}H${x + 6}Z`) + W(`M${x + 6} ${y + 26}H${x + 40}V${y + 48}H${x + 6}Z`) + bt(`M${x} ${y}H${x + 6}V${y + 48}H${x + 94}V${y}H${x + 100}V${y + 54}H${x}Z`) + bt(`M${x + 40} ${y + 12}H${x + 44}V${y + 48}H${x + 40}Z`) + L(`M${x} ${y}V${y - 32}H${x + 100}V${y}M${x - 6} ${y - 32}H${x + 106}L${x + 50} ${y - 44}Z`) + b(x + 12, y - 24, 14, 24, 0) + b(x + 40, y - 24, 18, 13, 0) + b(x + 70, y - 24, 18, 13, 0) + level(x + 20, y + 26) + ic('pump', x + 68, y + 38, .9) + L(`M${x + 66} ${y + 29}V${y + 10}H${x + (X || 122)}M${x + 69} ${y + 29}V${y + 13}H${x + (X || 122)}`) + (X ? '' : brk(x + 122, y + 11.5));
+  const stn = (x, y, X) => fill(`M${x + 6} ${y}H${x + 94}V${y + 48}H${x + 6}Z`) + W(`M${x + 6} ${y + 26}H${x + 40}V${y + 48}H${x + 6}Z`) + bt(`M${x} ${y}H${x + 6}V${y + 48}H${x + 94}V${y}H${x + 100}V${y + 54}H${x}Z`) + bt(`M${x + 40} ${y + 12}H${x + 44}V${y + 48}H${x + 40}Z`) + L(`M${x} ${y}V${y - 32}H${x + 100}V${y}M${x - 6} ${y - 32}H${x + 106}L${x + 50} ${y - 44}Z`) + b(x + 12, y - 24, 14, 24, 0) + b(x + 40, y - 24, 18, 13, 0) + b(x + 70, y - 24, 18, 13, 0) + level(x + 20, y + 26) + ic('pump', x + 68, y + 38, .9) + tube(`M${x + 67.5} ${y + 29}V${y + 11.5}H${x + (X || 117)}`, 5) + (X ? '' : brk(x + 116, x + 124, y + 11.5, 5));
   const build = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">` + b(0, -34, 60, 34, 0) + L('M-4 -34H64L30 -46Z') + b(6, -20, 12, 20, 0) + b(26, -24, 12, 10, 0) + b(44, -24, 12, 10, 0) + T('M32 -24v10M50 -24v10') + '</g>';
   /* скорый фильтр: стенки, песок, гравий */
   const filt = (x, y, w = 40, h = 52) => W(`M${x} ${y + 6}H${x + w}V${y + h}H${x}Z`) + sand(`M${x} ${y + h * .45}H${x + w}V${y + h * .8}H${x}Z`) + T(`M${x} ${y + h * .45}H${x + w}M${x} ${y + h * .8}H${x + w}`) + L(`M${x} ${y}V${y + h}H${x + w}V${y}`);
@@ -54,5 +58,5 @@
     genplan: ['Генплан станции: разные сооружения', b(6, 8, 328, 114, 0) + T('M10 12H330V118H10Z') + rep(8, i => b(24 + i % 4 * 26, 24 + (i / 4 | 0) * 34, 22, 30, 0) + T(`M${35 + i % 4 * 26} ${24 + (i / 4 | 0) * 34}v30`)) + b(156, 24, 58, 40, 0) + T('M156 24L170 38H200L214 24M156 64L170 50H200L214 64M170 38V50M200 38V50') + c(182, 92, 9) + c(182, 92, 6) + c(182, 92, 1.5) + L('M250 26L276 26L276 40L306 40V70H262V54H250Z') + T('M250 54H262M276 40V54H306') + L('M128 58H156M214 46H250M182 64V83M191 92H280V70') + A('M330 104H300')]
   };
   Object.assign(F.V, V);
-  Object.assign(F.h, { sheet, stamp, tube, brk, stn, build, filt });
+  Object.assign(F.h, { sheet, stamp, tube, brk, wire, volt, stn, build, filt });
 })(window);

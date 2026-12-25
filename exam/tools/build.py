@@ -108,6 +108,7 @@ for cid,title,short,files,need in C:
                     if th.count(p[0])!=1: err.append(f'{w} нет в пункте плана: {p[0]}');continue
                     a,z=th.split(p[0]);x.update(k='Q',q='Что пропущено?',c=[a,z]);p=[p[0]]+p;k='Q'
                 x['h']=[int(y)-1 for y in h if y.isdigit()]
+                if k!='C' and x['q'][-1] not in '?.:': err.append(f'{w} в конце условия нет знака: вопрос «?», утверждение или поручение «.», начало фразы «:»')
                 if 'F' in h: x['f']=1
                 if 'G' in h: x['f']=1
                 if k=='Q':

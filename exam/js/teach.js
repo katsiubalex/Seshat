@@ -11,7 +11,7 @@
   const flow = a => `<ol class="qa">${a.map((x, i) => { const q = x[0].endsWith('?'); return `<li class="${q ? 'qn' : ''}"><i aria-hidden="true">${q ? '?' : i + 1}</i><b>${esc(x[0])}</b>${q ? '<i class="to" aria-hidden="true">→</i>' : ''}<span>${esc(x[1])}</span></li>`; }).join('')}</ol>`;
   /* слова урока: в объяснении открыты, в тренажёре свёрнуты, если слово не новое */
   const list = t => `<dl class="gl">${t.map(x => `<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>`;
-  const words = () => s.k === 'text' ? s.t ? `<h2>Новые слова</h2>${list(s.t)}` : '' : api.words.length ? `<details class="wd" ${s.t ? 'open' : ''}><summary>${s.t ? 'Новые слова' : 'Слова урока'}</summary>${list(s.t || api.words)}</details>` : '';
+  const words = () => s.k === 'text' ? s.t && s.t.length ? `<h2>Новые слова</h2>${list(s.t)}` : '' : api.words.length ? `<details class="wd" ${s.t && s.t.length ? 'open' : ''}><summary>${s.t && s.t.length ? 'Новые слова' : 'Слова урока'}</summary>${list(s.t || api.words)}</details>` : '';
   const top = (h, k, q) => `${k ? `<p class="kick">${k}</p>` : ''}${q ? ask(esc(h), 'h1') : `<h1>${esc(h)}</h1>`}${s.v ? api.pic(s.v) : ''}${LEARN[s.k] ? words() : ''}`;
   const LEARN = { sort: 1, find: 1, lab: 1, shift: 1 };
   const max = c => c.max || Math.max(...(c.ms || [c.m]).map(m => Lab.plan(m, days(c, m), c.w, 'seq').T));

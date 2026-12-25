@@ -79,13 +79,13 @@
       const qs = u.q.map(n => Q(c, n)).filter(q => !f || q.t.toLowerCase().includes(f) || label(q.n).toLowerCase() === f || label(q.n).endsWith('.' + f)); if (!qs.length) return;
       const k = u.q.filter(n => (Store.rec(c.id, n) || [0])[0]).length;
       body += `<section><div class="unit"><span class="ic">${icon(u.i)}</span><div class="g"><h2>${esc(u.t)}</h2><span class="sm mut"><span class="num">${k}</span> из <span class="num">${u.q.length}</span></span></div></div><div class="nodes">` +
-        qs.map(q => { const r = Store.rec(c.id, q.n), on = r && r[0], weak = on && r[2] <= day; return `<button class="node ${on ? 'on' : ''} ${weak ? 'weak' : ''} ${q.n === next && !f ? 'next' : ''}" data-a="q" data-v="${q.n}"><span class="dot num">${label(q.n)}</span><span class="tx">${q.l ? '<span class="st sm">Урок с тренажёром</span>' : ''}${esc(q.t)}</span></button>`; }).join('') + '</div></section>';
+        qs.map(q => { const r = Store.rec(c.id, q.n), on = r && r[0], weak = on && r[2] <= day; return `<button class="node ${on ? 'on' : ''} ${weak ? 'weak' : ''} ${q.n === next && !f ? 'next' : ''}" data-a="q" data-v="${q.n}"><span class="dot num">${label(q.n)}</span><span class="tx">${q.l ? '<span class="st sm">Урок с тренажёром' + mark(q.l.ok ? 'alpha' : 'beta') + '</span>' : ''}${esc(q.t)}</span></button>`; }).join('') + '</div></section>';
     });
     /* одна кнопка к делу: начатый урок, если его нет, следующий непройденный вопрос */
     const g = Lesson.last(Store.s.go.l, c.id), go = g && Q(c, g.n) && Lesson.has(c, Q(c, g.n)) ? g.n : next, on = go && g && go === g.n;
     const card = go && !f ? `<section class="card stack" style="gap:10px"><p class="sm mut">${on ? `${full(go)}, ${Lesson.step(g)}` : full(go)}</p><h3 class="cl">${esc(Q(c, go).t)}</h3><button class="btn" data-a="${on ? 'go' : 'nextq'}" data-v="${go}">${on ? 'Продолжить урок' : Lesson.has(c, Q(c, go)) ? dn ? 'Следующий урок' : 'Открыть урок' : dn ? 'Следующий вопрос' : 'Открыть вопрос'}</button></section>` : '';
     const p = planText(c);
-    show(`<header class="top"><img src="./assets/seshat-icon.svg" alt="Сешат"><button class="course" data-a="courses" aria-haspopup="dialog"><b>${esc(c.t)}</b>${IC.down}</button>${ts().streak ? `<span class="streak"><b class="num">${ts().streak}</b><span class="sm mut">${plural(ts().streak, 'день', 'дня', 'дней')}</span></span>` : ''}</header>
+    show(`<header class="top"><img src="./assets/seshat-icon.svg" alt="Сешат"><button class="course" data-a="courses" aria-haspopup="dialog"><b>${esc(c.t)}${cMark(c)}</b>${IC.down}</button>${ts().streak ? `<span class="streak"><b class="num">${ts().streak}</b><span class="sm mut">${plural(ts().streak, 'день', 'дня', 'дней')}</span></span>` : ''}</header>
       <div class="stack" style="margin-top:14px;gap:8px"><div class="bar" role="progressbar" aria-label="Пройдено" aria-valuenow="${dn}" aria-valuemax="${c.q.length}"><i style="width:${100 * dn / c.q.length}%"></i></div>
       <p class="sm mut">Пройдено ${dn} из ${c.q.length}</p>
       <button class="exd" data-a="date" data-v="${c.id}" aria-haspopup="dialog">${IC.cal}<span>${p || 'Указать дату экзамена'}</span></button>
@@ -96,10 +96,12 @@
     if (typeof at === 'string') app.querySelector(`.node[data-v="${at}"]`)?.scrollIntoView({ block: 'center' }); else scrollTo(0, at || 0);
   }
   /* курс, тождественный модулю платформы, берёт его пиктограмму (c.g из js/modules.js), остальные свою */
+  /* готовность: курс без уроков WIP, с уроками beta; урок до приёмки заказчиком beta, после неё alpha (content/approved.json) */
+  const mark = t => ` <span class="mk ${t}">${t}</span>`, cMark = c => mark(c.q.some(q => q.l) ? 'beta' : 'WIP');
   const cIcon = c => Pictos.glyph(c.g || Pictos.G[c.id]);
   function dlgCourses() {
     const d = document.createElement('dialog'); d.className = 'dlg';
-    d.innerHTML = `<h2>Курсы</h2><div class="list" style="margin-top:8px">${C.map(c => { const n = doneN(c); return `<button class="li kind-${c.k}" data-c="${c.id}"><span class="cic">${cIcon(c)}</span><span class="g" style="flex:1"><b>${esc(c.t)}</b><span class="bar" style="display:block;margin-top:8px"><i style="width:${100 * n / c.q.length}%"></i></span></span><span class="sm mut num" style="width:auto">${n}/${c.q.length}</span></button>`; }).join('')}</div>`;
+    d.innerHTML = `<h2>Курсы</h2><div class="list" style="margin-top:8px">${C.map(c => { const n = doneN(c); return `<button class="li kind-${c.k}" data-c="${c.id}"><span class="cic">${cIcon(c)}</span><span class="g" style="flex:1"><b>${esc(c.t)}${cMark(c)}</b><span class="bar" style="display:block;margin-top:8px"><i style="width:${100 * n / c.q.length}%"></i></span></span><span class="sm mut num" style="width:auto">${n}/${c.q.length}</span></button>`; }).join('')}</div>`;
     d.onclick = e => { const b = e.target.closest('[data-c]'); if (b) { ts().c = b.dataset.c; Store.saveMeta(); filter = ''; delete pos[ts().c]; d.close(); render(); } else if (e.target === d) d.close(); };
     d.onclose = () => d.remove(); document.body.append(d); d.showModal();
   }
@@ -155,7 +157,7 @@
       ${g ? `<p class="sm mut">Урок начат, ${Lesson.step(g)}. <button class="lnk" data-a="anew">Начать заново</button></p>` : ''}
       ${(q.p || []).map(p => photo(p, 1)).join('')}
       ${pics.join('')}
-      ${q.l ? `<section class="card stack"><h3>Урок с тренажёром</h3><p>${esc(q.l.h)}</p><p class="mut">После урока вы сможете:</p><ul class="src">${q.l.c.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
+      ${q.l ? `<section class="card stack"><h3>Урок с тренажёром${mark(q.l.ok ? 'alpha' : 'beta')}</h3><p>${esc(q.l.h)}</p><p class="mut">После урока вы сможете:</p><ul class="src">${q.l.c.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
       ${q.l ? `<section class="stack"><h3>Глоссарий урока</h3>${Teach.list(q.l.s.flatMap(x => x.t || []), nb)}</section><h2>Конспект</h2>` : ''}
       <section class="card stack"><h3>План ответа</h3>${thes(q.th)}</section>
       ${q.f.length && !q.fd ? `<section class="card stack"><h3>${['eco', 'osp'].includes(cur().id) ? 'Порядок' : 'Технологическая схема'}</h3>${q.f.map(flow).join('')}</section>` : ''}

@@ -2,7 +2,7 @@
 (function (root) {
   const COL = ['var(--gold)', 'var(--blue)', 'var(--waste)'];
   /* d[j] — число дней на любом участке или список дней по участкам (матрица) */
-  const at = (d, i, j) => Array.isArray(d[j]) ? d[j][i] : d[j], sum = a => a.reduce((x, y) => x + y, 0);
+  const at = (d, i, j) => Array.isArray(d[j]) ? d[j][i] : d[j], sum = a => a.reduce((x, y) => x + y, 0), days = (d, k, j) => sum(Array.from({ length: k }, (_, i) => at(d, i, j)));
   root.Lab = {
     MODE: { seq: 'Последовательно', par: 'Параллельно', flow: 'Потоком', two: 'Два потока', nir: 'НИР', nofr: 'НОФР', mkr: 'МКР' },
     /* неритмичный поток: МКР — начало по большему из двух окончаний; НИР — бригада без простоев; НОФР — тот же расчёт, где участки и бригады поменялись местами */
@@ -17,13 +17,13 @@
     starts(m, d, mode, off) {
       if (['nir', 'nofr', 'mkr'].includes(mode)) return this.matrix(m, d, mode);
       const S = d.reduce((a, b) => a + b, 0), pre = d.map((_, j) => d.slice(0, j).reduce((a, b) => a + b, 0));
-      if (off) return Array.from({ length: m }, (_, i) => d.map((t, j) => off[j] + i * t));
+      if (off) return Array.from({ length: m }, (_, i) => d.map((_, j) => off[j] + sum(Array.from({ length: i }, (_, k) => at(d, k, j)))));
       if (mode > 0) return Array.from({ length: m }, (_, i) => pre.map(p => Math.floor(i / mode) * S + p));
       if (mode === 'seq') return Array.from({ length: m }, (_, i) => pre.map(p => i * S + p));
       if (mode === 'par') return Array.from({ length: m }, () => pre.slice());
       if (mode === 'two') { const h = Math.ceil(m / 2), f = this.starts(h, d, 'flow'); return Array.from({ length: m }, (_, i) => f[i < h ? i : m - 1 - i]); }
       /* поток: следующая бригада выходит как можно раньше, но не догоняет предыдущую ни на одном участке */
-      const o = [0]; for (let j = 1; j < d.length; j++) o[j] = Math.max(...Array.from({ length: m }, (_, i) => o[j - 1] + (i + 1) * d[j - 1] - i * d[j]));
+      const o = [0]; for (let j = 1; j < d.length; j++) o[j] = Math.max(...Array.from({ length: m }, (_, i) => o[j - 1] + days(d, i + 1, j - 1) - days(d, i, j)));
       return this.starts(m, d, 0, o);
     },
     plan(m, d, w, mode, off) {

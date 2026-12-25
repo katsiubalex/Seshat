@@ -2,14 +2,14 @@
    Запуск: node exam/tools/landing.js. Проверка без записи: node exam/tools/landing.js --check */
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const dir = path.join(__dirname, '..'), out = path.join(dir, '..', 'bot', 'topics.js'), box = { window: {} };
-for (const f of ['data', 'pictos', 'figures', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6', 'figures7', 'figures8', 'figures9', 'figures10', 'figures11', 'figures12', 'figures13', 'figures14', 'figures15', 'figures16', 'figures17', 'figures18', 'figures19', 'figures20', 'figures21', 'figures22', 'figures23']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
+for (const f of ['data', 'pictos', 'figures', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6', 'figures7', 'figures8', 'figures9', 'figures10', 'figures11', 'figures12', 'figures13', 'figures14', 'figures15', 'figures16', 'figures17', 'figures18', 'figures19', 'figures20', 'figures21', 'figures22', 'figures23', 'figures24']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
 const { SESHAT_EXAM: D, Pictos, Figures } = box.window;
 /* курс: [схема, номер верной подписи, место верного ответа] */
 const DEMO = { opv: ['hset', 1, 2], osv: ['biof', 1, 0], evv: ['rchv', 2, 1], rvv: ['cso', 2, 3], eco: ['e41', 3, 1], osp: ['os39', 3, 2] };
 const topics = D.courses.map(c => {
   const [g, i, at] = DEMO[c.id], f = Figures.F[g], q = c.q.find(q => q.g.includes(g));
   const o = f.l.filter((_, j) => j !== i).slice(0, 3).map(x => x[0]); o.splice(at, 0, f.l[i][0]);
-  return { id: c.id, k: c.k, t: c.t, n: c.q.length, i: Pictos.glyph(c.g || Pictos.G[c.id]), u: c.u.map(u => u.t), d: { t: f.t, svg: Figures.svg(g, { only: i }), o, a: at, q: q.t } };
+  return { id: c.id, k: c.k, t: c.t, n: c.q.length, m: c.q.some(q => q.l) ? 'beta' : 'WIP', i: Pictos.glyph(c.g || Pictos.G[c.id]), u: c.u.map(u => u.t), d: { t: f.t, svg: Figures.svg(g, { only: i }), o, a: at, q: q.t } };
 });
 const js = '/* Собрано exam/tools/landing.js, руками не править. */\nwindow.BOT_TOPICS = ' + JSON.stringify(topics) + ';\n';
 if (process.argv.includes('--check')) { if (fs.readFileSync(out, 'utf8') !== js) { console.error('bot/topics.js устарел: node exam/tools/landing.js'); process.exit(1); } }

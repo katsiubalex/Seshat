@@ -27,3 +27,4 @@ a.btn{text-decoration:none}
   .pick{grid-template-columns:380px 1fr;gap:24px}.demo{padding:24px}.demo .opts{grid-template-columns:1fr 1fr}
   .how{grid-template-columns:repeat(3,1fr);gap:32px}
 }
+.mk{display:inline-block;font-style:normal;padding:1px 7px;border:1px solid var(--line);border-radius:99px;font-size:12px;font-weight:500;line-height:1.4;letter-spacing:0;color:var(--mut);vertical-align:middle;white-space:nowrap}.mk.beta{border-color:var(--gold);color:var(--gold)}.mk.alpha{border-color:var(--ok);color:var(--ok)}

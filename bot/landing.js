@@ -16,7 +16,7 @@
   mq.addEventListener('change', theme); theme();
 
   let cur = T[0];
-  $('tabs').innerHTML = T.map(t => `<button class="tab kind-${t.k}" role="radio" data-id="${t.id}">${t.i}<span>${esc(t.t)}</span><b class="num" aria-label="${t.n} ${plural(t.n, 'вопрос', 'вопроса', 'вопросов')}">${t.n}</b></button>`).join('');
+  $('tabs').innerHTML = T.map(t => `<button class="tab kind-${t.k}" role="radio" data-id="${t.id}">${t.i}<span>${esc(t.t)} <i class="mk ${t.m}">${t.m}</i></span><b class="num" aria-label="${t.n} ${plural(t.n, 'вопрос', 'вопроса', 'вопросов')}">${t.n}</b></button>`).join('');
   function show(t) {
     cur = t; root.className = 'kind-' + t.k;
     for (const b of $('tabs').children) { const on = b.dataset.id === t.id; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; }

@@ -7,7 +7,7 @@ const vm = require('node:vm');
 
 const dir = path.join(__dirname, '..', 'exam');
 const box = { window: {} };
-for (const f of ['data', 'sims', 'pictos', 'figures', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6', 'figures7', 'figures8', 'figures9', 'figures10', 'figures11', 'figures12', 'figures13', 'figures14', 'figures15', 'figures16', 'figures17', 'figures18', 'figures19', 'figures20', 'figures21', 'figures22', 'figures23', 'lesson']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
+for (const f of ['data', 'sims', 'pictos', 'figures', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6', 'figures7', 'figures8', 'figures9', 'figures10', 'figures11', 'figures12', 'figures13', 'figures14', 'figures15', 'figures16', 'figures17', 'figures18', 'figures19', 'figures20', 'figures21', 'figures22', 'figures23', 'figures24', 'lesson']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
 const { SESHAT_EXAM: D, Sims, Pictos, Figures } = box.window;
 
 test('в курсах 295 вопросов, у каждого есть план ответа, задания и известный источник', () => {
@@ -149,7 +149,7 @@ test('у каждой расчётной задачи есть разбор, в�
     }
     assert.ok(Math.abs(last - x.a) > 1e-9, id + ': ответ примера совпал с ответом задачи');
   }
-  assert.equal(n, 114);
+  assert.equal(n, 116);
 });
 
 test('место в уроке: восстановление, возврат ошибок, смена состава, не больше восьми записей', async () => {
@@ -274,7 +274,19 @@ test('полный урок: тренажёр графика считает ве
       assert.equal(X.judge(s, X.plan(s.m, s.d, s.w, 0, f.s[0]), 0, s.m), '');
     }
   }
-  assert.equal(n, 12);
+  assert.equal(n, 19);
+  /* неритмичный поток: разные дни на участках, вторая бригада нигде не входит раньше выхода первой */
+  const d = [[2, 5, 1], [3, 1, 4]], p = X.plan(3, d, [['a', 1], ['b', 1]], 'flow');
+  assert.deepEqual([p.s[0][1], p.T, p.clash.length], [4, 12, 0]);
+  assert.equal(X.plan(3, d, [['a', 1], ['b', 1]], 0, [0, 3]).clash.length, 2);
+});
+
+test('метки готовности: одобрены только существующие уроки, в приложении есть WIP, beta и alpha', () => {
+  const A = JSON.parse(fs.readFileSync(path.join(dir, 'content', 'approved.json'), 'utf8'));
+  for (const [id, list] of Object.entries(A)) for (const n of list) assert.equal((D.courses.find(c => c.id === id).q.find(q => q.n === n).l || {}).ok, 1, `${id} ${n}`);
+  for (const c of D.courses) for (const q of c.q) if (q.l && q.l.ok) assert.ok((A[c.id] || []).includes(q.n), `${c.id} ${q.n}: alpha без одобрения`);
+  const js = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8');
+  assert.equal(js.split("mark(q.l.ok ? 'alpha' : 'beta')").length, 3);
 });
 
 test('полный урок: проверка не повторяет фразы плана, у неверных вариантов есть объяснение', () => {

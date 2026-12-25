@@ -34,7 +34,7 @@
       api.show(`${top(s.q, 'Вопрос', 1)}<div class="card read"><p class="kick">Ситуация</p>${par(s.p)}</div>${words()}<div class="opts">${S.o.map((o, i) => `<button class="opt" data-b="pick" data-v="${i}">${letter(i)}<span>${esc(o[0])}</span></button>`).join('')}</div>`); foot(btn('a="next"', 'Выберите решение', 1));
     },
     sort() {
-      S.q = api.shuf(s.i.map((_, i) => i)); S.n = 0;
+      S.q = api.shuf(s.i.map((_, i) => i)); S.log = []; S.at = 0;
       api.show(`${top(s.h, 'Тренажёр')}<p class="mut">${esc(s.p)}</p><p class="sm mut left"></p><div class="card item"></div><div class="opts bins">${s.b.map((b, i) => `<button class="opt" data-b="bin" data-v="${i}">${letter(i)}<span>${esc(b)}</span></button>`).join('')}</div>`); one();
     },
     find() {
@@ -42,7 +42,7 @@
       api.show(`${top(s.h, 'Найдите нарушения')}${ask(esc(s.p))}<div class="opts">${s.i.map((x, i) => `<button class="opt mk" data-b="mark" data-v="${i}" aria-pressed="false"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></i><span>${esc(x[0])}<b class="sm vd" hidden></b><span class="sm why" hidden>${esc(x[2])}</span></span></button>`).join('')}</div>`); foot(btn('b="found"', 'Проверить', 1));
     },
     lab() {
-      Object.assign(S, { t: 0, m: s.m, mode: s.crews ? 1 : s.modes[0] });
+      Object.assign(S, { t: 0, log: [], m: s.m, mode: s.crews ? 1 : s.modes[0] });
       api.show(`${top(s.h, 'Тренажёр')}<div class="card goal"></div><div class="stat"></div><div class="card pic"></div><div class="ctl stack"></div>`); goal();
     },
     shift() {
@@ -51,17 +51,24 @@
     },
     test() { api.show(`${top('Проверка')}<div class="read">${par(['Объяснений больше не будет. Дальше задания на понимание: новые ситуации, которых в уроке не было.', 'После ошибки будет подсказка и вторая попытка. Такое задание вернётся в конце. Решите его верно, и ошибка снимется.'])}</div>`); foot(btn('a="next"', 'Начать проверку')); },
     tell() {
-      api.show(`${top('Ответьте на билет', 'По памяти')}${ask(esc(api.title))}<p class="mut">Проговорите ответ вслух или набросайте тезисы. Потом сравните с планом. Текст никуда не отправляется и не сохраняется.</p><textarea class="inp" rows="7" aria-label="Ваш ответ" placeholder="Мои тезисы"></textarea>`); foot(btn('b="open"', 'Сравнить с планом'));
+      api.show(`${top('Ответьте на билет', 'По памяти')}${ask(esc(api.title))}<p class="mut">Проговорите ответ вслух или набросайте тезисы. Потом сравните с планом. Текст никуда не отправляется и не сохраняется.</p><textarea class="inp" rows="7" aria-label="Ваш ответ" placeholder="Мои тезисы">${esc(S.txt || '')}</textarea>`); foot(btn('b="open"', 'Сравнить с планом'));
     }
   };
+  /* карточки сортировки идут по одной; S.log помнит отвеченные, S.at показывает, какая открыта: стрелка «Назад» листает их, ответ при этом не меняется */
   function one() {
-    const i = S.q[0]; $('.left').textContent = `Осталось: ${S.q.length}`; $('.item').innerHTML = ask(esc(s.i[i][0])); S.lock = 0;
-    box.querySelectorAll('.bins .opt').forEach(b => b.classList.remove('ok', 'bad')); foot(btn('a="next"', 'Выберите, куда отнести', 1));
+    const old = S.log[S.at], i = old ? old.i : S.q[0]; $('.left').textContent = `Осталось: ${old ? old.left : S.q.length}`; $('.item').innerHTML = ask(esc(s.i[i][0]));
+    const o = [...box.querySelectorAll('.bins .opt')]; o.forEach(b => b.classList.remove('ok', 'bad')); if (old) return sorted(old, o); foot(btn('a="next"', 'Выберите, куда отнести', 1));
+  }
+  function sorted({ i, v }, o) {
+    const x = s.i[i], ok = v === x[1]; o[x[1]].classList.add('ok'); if (!ok) o[v].classList.add('bad');
+    foot(`<h3>${ok ? 'Верно' : `Правильный ответ: ${s.b[x[1]]}`}</h3><p>${esc(x[2])}</p>${S.at < S.log.length - 1 || S.q.length ? btn('b="one"', 'Следующее') : NEXT}`, ok ? 'ok' : 'bad');
   }
   function goal() {
-    const q = s.q[S.t]; if (q.at) S.m = q.at; S.ok = 0; if (s.crews) { S.mode = 1; $('.ctl').innerHTML = slide(S.m, 1); }
-    $('.goal').innerHTML = `<p class="sm mut">Задача ${S.t + 1} из ${s.q.length}</p>${ask(esc(q.q))}<div class="site"></div>`; ctl(); foot(btn('b="take"', 'Принять решение'));
+    const q = s.q[S.t], old = S.log[S.t]; if (q.at) S.m = q.at; S.ok = 0; if (s.crews) S.mode = 1; if (old) Object.assign(S, old); if (s.crews) $('.ctl').innerHTML = slide(S.m, S.mode);
+    $('.goal').innerHTML = `<p class="sm mut">Задача ${S.t + 1} из ${s.q.length}</p>${ask(esc(q.q))}<div class="site"></div>`; ctl(); S.ok ? solved(q) : foot(btn('b="take"', 'Принять решение'));
   }
+  const solved = q => foot(`<h3>Задача решена</h3><p>${esc(q.why)}</p>${S.t === s.q.length - 1 ? NEXT : btn('b="more"', 'Следующая задача')}`, 'ok');
+  const hold = () => { S.log[S.t] = { m: S.m, mode: S.mode, ok: S.ok }; };
   const now = () => { const d = S.off ? s.d : days(s, S.m); return [Lab.plan(S.off ? s.m : S.m, d, s.w, S.mode, S.off), d]; };
   function ctl() {
     $('.site').innerHTML = Lab.site(now()[1], s.w, s.all && 'одной захватке');
@@ -77,10 +84,10 @@
   const H = {
     pick(v, b) { const o = S.o[v]; box.querySelectorAll('.opt').forEach(x => { if (x !== b && o[2]) x.classList.add('off'); }); if (S.done) return; b.classList.add(o[2] ? 'ok' : 'bad'); if (o[2]) S.done = 1; say(o[2], o[2] ? 'Верное решение' : 'Почему нет', o[1], o[2] ? NEXT : '<p class="sm mut">Выберите другое решение.</p>'); },
     bin(v, b) {
-      if (S.lock) return; S.lock = 1; const i = S.q.shift(), x = s.i[i], ok = +v === x[1]; b.classList.add(ok ? 'ok' : 'bad'); if (!ok) { S.q.push(i); box.querySelectorAll('.bins .opt')[x[1]].classList.add('ok'); }
-      say(ok, ok ? 'Верно' : `Правильный ответ: ${s.b[x[1]]}`, x[2], S.q.length ? btn('b="one"', 'Следующее') : NEXT);
+      if (S.log[S.at]) return; const left = S.q.length, i = S.q.shift(), ok = +v === s.i[i][1]; if (!ok) S.q.push(i);
+      S.log.push({ i, v: +v, left }); api.hap(ok ? 'success' : 'error'); if (!S.q.length) api.passed(); sorted(S.log[S.at], [...box.querySelectorAll('.bins .opt')]);
     },
-    one,
+    one() { S.at++; one(); },
     mark(v, b) { if (S.done) return; v = +v; S.sel.has(v) ? S.sel.delete(v) : S.sel.add(v); b.classList.toggle('sel', S.sel.has(v)); b.setAttribute('aria-pressed', S.sel.has(v)); api.hap('sel'); foot(btn('b="found"', 'Проверить', !S.sel.size)); },
     found() {
       S.done = 1; const n = s.i.filter(x => x[1]).length, hit = s.i.filter((x, i) => x[1] && S.sel.has(i)).length, extra = S.sel.size - hit;
@@ -99,13 +106,18 @@
       if (no) return say(0, 'Пока не подходит', no + (S.off && !p.clash.length ? ' Где-то бригада выходит позже, чем могла бы.' : ''), btn('b="take"', 'Проверить ещё раз'));
       S.ok = 1; say(1, 'Задача решена', q.why, S.off || S.t === s.q.length - 1 ? NEXT : btn('b="more"', 'Следующая задача'));
     },
-    more() { S.t++; goal(); scrollTo(0, 0); },
+    more() { hold(); S.t++; goal(); scrollTo(0, 0); },
     open() {
-      const t = $('textarea').value.trim(); S.chk = {};
-      api.show(`${top('Сравните с планом', 'По памяти')}<p class="mut">Отметьте то, что вы назвали. Остальное вернётся в повторении.</p>${t ? `<details class="card"><summary>Мои тезисы</summary><p style="white-space:pre-wrap">${esc(t)}</p></details>` : ''}<div class="card">${api.plan.map((x, i) => `<button class="chk" data-b="chk" data-v="${i}" aria-pressed="false"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></i><span>${esc(x)}</span></button>`).join('')}</div><details class="card"><summary>Пример связного ответа</summary><p>${esc(s.a)}</p></details>`); foot(btn('b="told"', 'Дальше'));
+      const t = S.txt = $('textarea').value.trim(); S.chk = S.chk || {}; S.open = 1;
+      api.show(`${top('Сравните с планом', 'По памяти')}<p class="mut">Отметьте то, что вы назвали. Остальное вернётся в повторении.</p>${t ? `<details class="card"><summary>Мои тезисы</summary><p style="white-space:pre-wrap">${esc(t)}</p></details>` : ''}<div class="card">${api.plan.map((x, i) => `<button class="chk" data-b="chk" data-v="${i}" aria-pressed="${!!S.chk[i]}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></i><span>${esc(x)}</span></button>`).join('')}</div><details class="card"><summary>Пример связного ответа</summary><p>${esc(s.a)}</p></details>`); foot(btn('b="told"', 'Дальше'));
     },
     chk(v, b) { S.chk[v] = !S.chk[v]; b.setAttribute('aria-pressed', S.chk[v]); api.hap('sel'); },
     told() { api.missed(api.plan.map((_, i) => i).filter(i => !S.chk[i])); }
   };
-  root.Teach = { ask, letter, KINDS: Object.keys(V), verdict, list: (t, e) => { api = api || {}; api.esc = e; return list(t); }, get: () => [s, api, S], set: a => { [s, api, S] = a; box = api.box; }, render(step, a) { s = step; api = a; S = {}; box = a.box; V[s.k](); }, act(k, v, b) { H[k](v, b); } };
+  /* «Назад» внутри шага: предыдущая карточка, предыдущая задача, свои тезисы. false: шаг открыт на первом окне, назад идёт приложение */
+  function back() {
+    if (s.k === 'sort' && S.at) { S.at--; one(); } else if (s.k === 'lab' && S.t) { hold(); S.t--; goal(); } else if (s.k === 'tell' && S.open) { S.open = 0; V.tell(); } else return false;
+    scrollTo(0, 0); return true;
+  }
+  root.Teach = { back, ask, letter, KINDS: Object.keys(V), verdict, list: (t, e) => { api = api || {}; api.esc = e; return list(t); }, get: () => [s, api, S], set: a => { [s, api, S] = a; box = api.box; }, render(step, a) { s = step; api = a; S = {}; box = a.box; V[s.k](); }, act(k, v, b) { H[k](v, b); } };
 })(window);

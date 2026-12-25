@@ -7,7 +7,7 @@ const vm = require('node:vm');
 
 const dir = path.join(__dirname, '..', 'exam');
 const box = { window: {} };
-for (const f of ['data', 'sims', 'pictos', 'figures', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6', 'figures7', 'figures8', 'figures9', 'figures10', 'figures11', 'figures12', 'figures13', 'figures14', 'figures15', 'figures16', 'figures17', 'figures18', 'figures19', 'figures20', 'lesson']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
+for (const f of ['data', 'sims', 'pictos', 'figures', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6', 'figures7', 'figures8', 'figures9', 'figures10', 'figures11', 'figures12', 'figures13', 'figures14', 'figures15', 'figures16', 'figures17', 'figures18', 'figures19', 'figures20', 'figures21', 'lesson']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
 const { SESHAT_EXAM: D, Sims, Pictos, Figures } = box.window;
 
 test('в курсах 295 вопросов, у каждого есть план ответа, задания и известный источник', () => {
@@ -44,7 +44,7 @@ test('контрольные расчёты моделей (вручную)', ()
   near('osp_met', [5, 5, 2], 25 / 9);  // 50 и 18 дней
   near('osp_rit', [3, 6, 4], 27);     // 3·9
   near('osp_mkr', [5, 7, 3], 10);     // 7 + 3
-  near('osp_kran', [20, 6, 10], 27);  // 20 + 3 + 4
+  near('osp_kran', [20, 2, 6, 10], 31);  // 20 + 1 + 6 + 4, ФНП № 461, прил. 2
   near('osp_skl', [600, 30, 5], 66);  // 132/2
   near('osp_brig', [120, 6, 2], 10);  // 120/12
   near('eco_pump', [400, 40, 0.8], 436); // 54,5 кВт·8000 ч
@@ -149,7 +149,7 @@ test('у каждой расчётной задачи есть разбор, в�
     }
     assert.ok(Math.abs(last - x.a) > 1e-9, id + ': ответ примера совпал с ответом задачи');
   }
-  assert.equal(n, 98);
+  assert.equal(n, 102);
 });
 
 test('место в уроке: восстановление, возврат ошибок, смена состава, не больше восьми записей', async () => {
@@ -250,6 +250,12 @@ test('полный урок: тренажёр графика считает ве
   assert.deepEqual([1, 2, 3].map(n => T(3, [4, 4, 4], n)), ['36,6', '24,12', '12,18']);
   assert.deepEqual([1, 2, 3, 4, 5, 6].map(n => T(6, [4, 4, 4], n)), ['72,6', '36,12', '24,18', '24,24', '24,30', '12,36']);
   for (const n of [1, 2, 3]) { const p = X.plan(3, [4, 4, 4], w, n); assert.equal(p.men.reduce((a, b) => a + b), 144); assert.equal(p.work, 144); }
+  /* матрица: МКР, НИР, НОФР сверены с ручным расчётом */
+  const D3 = [[1, 2, 3], [1, 1, 2], [3, 2, 1]], M = mode => { const p = X.plan(3, D3, w, mode); return [p.T, p.crew, p.site].join(); };
+  assert.equal(['mkr', 'nir', 'nofr'].map(M).join(' '), '9,4,1 11,0,9 10,7,0');
+  assert.equal(X.plan(3, D3, w, 'nir').s.map(r => r.join()).join(' '), '0,4,5 1,5,8 3,6,10');
+  assert.equal(X.plan(3, D3, w, 'nofr').s.map(r => r.join()).join(' '), '0,1,2 2,4,5 4,7,9');
+  assert.equal(['mkr', 'nir', 'nofr'].map(k => X.plan(3, [[2, 2, 2], [2, 2, 2], [2, 2, 2]], w, k).T).join(), '10,10,10');
   /* исходные данные участка видны в условии каждого тренажёра */
   for (const t of ['4 дн.', '6 чел.', 'не больше 6 человек']) assert.ok(X.site([4, 4, 4], w).includes(t), t);
   let n = 0;
@@ -268,7 +274,7 @@ test('полный урок: тренажёр графика считает ве
       assert.equal(X.judge(s, X.plan(s.m, s.d, s.w, 0, f.s[0]), 0, s.m), '');
     }
   }
-  assert.equal(n, 8);
+  assert.equal(n, 12);
 });
 
 test('полный урок: проверка не повторяет фразы плана, у неверных вариантов есть объяснение', () => {

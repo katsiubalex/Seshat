@@ -186,6 +186,8 @@ a.li{color:inherit;text-decoration:none}
 .mk[aria-pressed=true] i{background:var(--ac);border-color:var(--ac);color:var(--onk)}.mk[aria-pressed=true] svg{visibility:visible}
 .mk .vd{display:block;margin-top:6px;color:var(--mut)}.mk .vd[hidden]{display:none}.mk.ok .vd{color:var(--ok)}.mk.bad .vd{color:var(--bad)}
 .st2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.st2 p{display:flex;align-items:baseline;gap:8px}.st2 b{font-size:var(--fs5);line-height:1.1}.st2 span{color:var(--mut);font-size:var(--fs1)}
+.st3{grid-template-columns:repeat(3,1fr)}.st3 p{flex-direction:column;gap:2px}
+.mx{width:100%;border-collapse:collapse;margin-top:8px;font-size:var(--fs1)}.mx th,.mx td{border:1px solid var(--line);padding:6px 4px;text-align:center;font-weight:400}.mx td{font-size:var(--fs2)}.mx th.num,.mx td.num{text-align:center;min-width:0}.mx i{display:inline-block;width:9px;height:9px;margin-right:4px}
 .site{font-size:14px;line-height:1.45}.site .g{min-width:84px}.goal .site,.card>.site{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.site ul{list-style:none;margin:6px 0;padding:0}.site li{display:flex;align-items:center;gap:10px;padding:2px 0}.site li i{flex:none;width:11px;height:11px;border-radius:2px}.site .num{min-width:52px;text-align:right}
 .crews .row,.ends{display:flex;justify-content:space-between;gap:10px}.crews{gap:2px}.sum{text-align:center;font-size:14px}
 .stp b{min-width:32px;text-align:center;font-size:var(--fs3)}.stp .chip{font-size:var(--fs4);line-height:1}.st2 .stp{display:flex;flex-wrap:wrap;gap:6px}.st2 .stp .g{flex:1 0 100%}.st2 .stp b{font-size:var(--fs3);flex:1}

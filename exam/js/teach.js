@@ -14,9 +14,9 @@
   const words = () => s.k === 'text' ? s.t ? `<h2>Новые слова</h2>${list(s.t)}` : '' : api.words.length ? `<details class="wd" ${s.t ? 'open' : ''}><summary>${s.t ? 'Новые слова' : 'Слова урока'}</summary>${list(s.t || api.words)}</details>` : '';
   const top = (h, k, q) => `${k ? `<p class="kick">${k}</p>` : ''}${q ? ask(esc(h), 'h1') : `<h1>${esc(h)}</h1>`}${s.v ? api.pic(s.v) : ''}${LEARN[s.k] ? words() : ''}`;
   const LEARN = { sort: 1, find: 1, lab: 1, shift: 1 };
-  const max = c => Math.max(...(c.ms || [c.m]).map(m => Lab.plan(m, days(c, m), c.w, 'seq').T));
+  const max = c => c.max || Math.max(...(c.ms || [c.m]).map(m => Lab.plan(m, days(c, m), c.w, 'seq').T));
   const days = (c, m) => c.all ? c.w.map(() => c.all / m) : c.d;
-  const stat = p => `<div class="st2"><p><b class="num">${p.T}</b><span>дней срок</span></p><p><b class="num">${p.R}</b><span>человек сразу</span></p></div>`;
+  const stat = p => Array.isArray(s.d && s.d[0]) ? `<div class="st2 st3"><p><b class="num">${p.T}</b><span>дней срок</span></p><p><b class="num">${p.crew}</b><span>дней ждут бригады</span></p><p><b class="num">${p.site}</b><span>дней ждут участки</span></p></div>` : `<div class="st2"><p><b class="num">${p.T}</b><span>дней срок</span></p><p><b class="num">${p.R}</b><span>человек сразу</span></p></div>`;
   /* ползунок по целым комплектам бригад: доли бригады не бывает */
   const slide = (m, n) => `<label class="stack crews"><span class="row"><span class="g">Участков в работе одновременно</span><b class="num"></b></span><input type="range" data-r="crews" min="1" max="${m}" step="1" value="${n}"><span class="ends sm mut"><span>Последовательно</span><span>Параллельно</span></span></label>`;
   const slid = (c, m, n) => {
@@ -70,7 +70,7 @@
     const step = (t, v, b, a) => `<div class="row stp"><span class="g">${esc(t)}</span><button class="chip" data-b="${b}" data-v="${a}:-1" aria-label="Меньше">−</button><b class="num">${v}</b><button class="chip" data-b="${b}" data-v="${a}:1" aria-label="Больше">+</button></div>`;
     if (S.off) h = '<div class="st2">' + s.w.slice(1).map((w, j) => step(`${w[0]}, после дня`, S.off[j + 1], 'off', j + 1)).join('') + '</div>';
     else { if (s.modes.length > 1) h = `<div class="chips">${s.modes.map(m => `<button class="chip" data-b="mode" data-v="${m}" aria-pressed="${m === S.mode}">${Lab.MODE[m]}</button>`).join('')}</div>`; if (s.ms && !q.at) h += step(s.all ? `Захваток (по ${api.fmt(s.all / S.m)} дн. каждой бригаде)` : 'Участков', S.m, 'm', 0); }
-    $('.stat').innerHTML = stat(p); $('.pic').innerHTML = Lab.svg(p, d, s.w, S.off ? s.max : max(s)); $('.ctl').innerHTML = h;
+    $('.stat').innerHTML = stat(p); $('.pic').innerHTML = s.cyc ? Lab.cyc(p, d, s.max) : Lab.svg(p, d, s.w, S.off ? s.max : max(s)); $('.ctl').innerHTML = h;
   }
   const verdict = (bad, sel) => bad ? sel ? ['ok', 'Вы отметили верно: это нарушение'] : ['bad', 'Вы пропустили: это нарушение'] : sel ? ['bad', 'Вы отметили зря: нарушения нет'] : ['', 'Нарушения нет'];
   const again = () => { if (S.ok) return; foot(btn('b="take"', S.off ? 'Проверить график' : 'Принять решение')); };

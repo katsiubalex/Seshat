@@ -223,6 +223,7 @@
 "fz161": ["161-ФЗ «Об унитарных предприятиях»", "https://www.consultant.ru/document/cons_doc_LAW_39768/"],
 "fz39": ["39-ФЗ об инвестиционной деятельности", ""],
 "fz44": ["44-ФЗ о контрактной системе", "https://base.garant.ru/70353464/"],
+"rtn486": ["Приказ Ростехнадзора № 486", "https://www.garant.ru/products/ipo/prime/doc/400020618/"],
 "fz7": ["7-ФЗ «Об охране окружающей среды»", ""],
 "gk": ["Гражданский кодекс РФ", "https://base.garant.ru/10164072/"],
 "grk": ["Градостроительный кодекс РФ", ""],
@@ -259,5 +260,21 @@
 "gost31937": ["ГОСТ 31937-2024, обследование зданий", "https://rcrit.ru/articles/pravila-obsledovaniya/"],
 "nost86": ["СТО НОСТРОЙ 2.33.86-2013, реконструкция", "http://www.npmos.ru/upload/iblock/5d4/5d4d34f8ed9bb138c6c687579ca2a872.pdf"],
 "orec": ["Организация реконструкции, учебные материалы", "https://studfile.net/preview/16461144/page:6/"],
-"orgs": ["Базанов, Семёнов: организационные структуры в строительстве", "http://www.ivdon.ru/uploads/article/pdf/IVD_14__8_bazanov_semenov.pdf_c46ddeb771.pdf"]
+"orgs": ["Базанов, Семёнов: организационные структуры в строительстве", "http://www.ivdon.ru/uploads/article/pdf/IVD_14__8_bazanov_semenov.pdf_c46ddeb771.pdf"],
+ "mrot27": [
+  "Роструд: МРОТ с 1 января 2027 года",
+  "https://git31.rostrud.gov.ru/news/1602618.html"
+ ],
+ "night436": [
+  "ПП РФ № 436, доплата за ночную работу",
+  "https://xn--80akibcicpdbetz7e2g.xn--p1ai/questions/viewFaq/1151"
+ ],
+ "base27": [
+  "ФНС: предельная база страховых взносов по годам",
+  "http://data.nalog.ru/create_business/ul/in_progress/inpremium/step2/"
+ ],
+ "usn27": [
+  "Пределы УСН в 2026 и 2027 годах",
+  "https://e-kontur.ru/blog/16234/izmeneniya-usn-2027"
+ ]
 }

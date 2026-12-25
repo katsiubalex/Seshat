@@ -7,7 +7,7 @@ const vm = require('node:vm');
 
 const dir = path.join(__dirname, '..', 'exam');
 const box = { window: {} };
-for (const f of ['data', 'sims', 'pictos', 'figures', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6', 'figures7', 'figures8', 'figures9', 'figures10', 'figures11', 'figures12', 'figures13', 'figures14', 'figures15', 'figures16', 'figures17', 'figures18', 'figures19', 'figures20', 'figures21', 'figures22', 'figures23', 'figures24', 'figures25', 'figures26', 'lesson']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
+for (const f of ['data', 'sims', 'pictos', 'figures', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6', 'figures7', 'figures8', 'figures9', 'figures10', 'figures11', 'figures12', 'figures13', 'figures14', 'figures15', 'figures16', 'figures17', 'figures18', 'figures19', 'figures20', 'figures21', 'figures22', 'figures23', 'figures24', 'figures25', 'figures26', 'figures27', 'figures28', 'figures29', 'figures30', 'figures31', 'figures32', 'figures33', 'figures34', 'figures35', 'figures36', 'figures37', 'lesson']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
 const { SESHAT_EXAM: D, Sims, Pictos, Figures } = box.window;
 
 test('в курсах 295 вопросов, у каждого есть план ответа, задания и известный источник', () => {
@@ -149,7 +149,7 @@ test('у каждой расчётной задачи есть разбор, в�
     }
     assert.ok(Math.abs(last - x.a) > 1e-9, id + ': ответ примера совпал с ответом задачи');
   }
-  assert.equal(n, 128);
+  assert.equal(n, 183);
 });
 
 test('место в уроке: восстановление, возврат ошибок, смена состава, не больше восьми записей', async () => {
@@ -459,7 +459,7 @@ test('схема вопроса нарисована, а не собрана и�
 
 test('урок показан только там, где он сделан; список помнит место, следующий вопрос открывает свою страницу', () => {
   const { Lesson } = box.window, app = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8');
-  assert.equal(D.courses.filter(c => c.q.some(q => Lesson.has(c, q))).map(c => c.id).join(), 'eco,osp');
+  assert.equal(D.courses.filter(c => c.q.some(q => Lesson.has(c, q))).map(c => c.id).join(), 'evv,eco,osp');
   assert.equal(Lesson.has({}, { l: {} }), true);
   assert.match(app, /nextq: v => \{[^}]*act\.q\(v\)/); assert.match(app, /pos\[cur\(\)\.id\] = scrollY/);
 });
@@ -479,4 +479,9 @@ test('сцены уроков: надписи не налезают друг н�
 test('страницы не обещают урок к каждому вопросу, пока уроки есть не везде', () => {
   const { Lesson } = box.window; if (D.courses.every(c => c.q.every(q => Lesson.has(c, q)))) return;
   for (const f of ['exam/index.html', 'bot/index.html', 'bot/server/worker.mjs']) assert.ok(!/короткий урок|короткие уроки|урок к каждому/i.test(fs.readFileSync(path.join(dir, '..', f), 'utf8')), f);
+});
+
+test('стиль метки готовности не пересекается со строками поиска нарушений', () => {
+  const css = fs.readFileSync(path.join(__dirname, '..', 'exam', 'css', 'app.css'), 'utf8');
+  for (const k of ['stg', 'mk']) assert.equal(css.split('\n').filter(l => l.startsWith(`.${k}{`)).length, 1, k);
 });

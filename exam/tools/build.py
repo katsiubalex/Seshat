@@ -52,8 +52,8 @@ def lessons(cid,qs):
         q['l']=l
 # в объединённом курсе номер вопроса: коллоквиум.номер
 PRE={'k1':'1.','k2':'2.','osp4':'П'}
-FIG=set(re.findall(r'^    (\w+): (?:\{|chain)',''.join((R/f'js/figures{i}.js').read_text() for i in ('','2','3','4','5','6','8','10','11','14','18','19')),re.M))
-SC=set(re.findall(r'^    (\w+): \[',''.join((R/f'js/figures{i}.js').read_text() for i in (7,9,12,13,14,15,16,17,18,19)),re.M))
+FIG=set(re.findall(r'^    (\w+): (?:\{|chain)',''.join((R/f'js/figures{i}.js').read_text() for i in ('','2','3','4','5','6','8','10','11','14','18','19','21')),re.M))
+SC=set(re.findall(r'^    (\w+): \[',''.join((R/f'js/figures{i}.js').read_text() for i in (7,9,12,13,14,15,16,17,18,19,20,21)),re.M))
 PIC=set(re.findall(r'^    (\w+):',(R/'js/pictos.js').read_text(),re.M))
 S=json.loads((R/'content/sources.json').read_text())
 PH=json.loads((R/'content/photos.json').read_text());used=set()

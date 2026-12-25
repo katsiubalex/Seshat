@@ -485,3 +485,12 @@ test('стиль метки готовности не пересекается �
   const css = fs.readFileSync(path.join(__dirname, '..', 'exam', 'css', 'app.css'), 'utf8');
   for (const k of ['stg', 'mk']) assert.equal(css.split('\n').filter(l => l.startsWith(`.${k}{`)).length, 1, k);
 });
+
+test('запас деталей для рисунков читается, без повторов и неизвестных имён', () => {
+  const s = fs.readFileSync(path.join(dir, 'tools', 'author', 'parts.js'), 'utf8'), names = [...s.matchAll(/^const (\w+) = /gm)].map(m => m[1]);
+  assert.ok(names.length > 200); assert.equal(new Set(names).size, names.length);
+  const base = Object.keys(Figures.h).filter(k => !names.includes(k)), F = new Function('h', `const { ${base.join(', ')} } = h;\n${s}\nreturn { ${names.join(', ')} };`)(Figures.h);
+  assert.equal(typeof F.fl(), 'string');
+  const know = new Set([...names, ...base, 'function', 'var', 'url', 'translate', 'rotate', 'scale']);
+  for (const m of s.replace(/\/\*.*?\*\//g, '').replace(/'[^'\n]*'/g, '').matchAll(/(?<![\w.$#-])([a-zA-Z]\w*)\(/g)) assert.ok(know.has(m[1]) || new RegExp(`const ${m[1]} = |[(,] ?${m[1]}[,)]`).test(s) || typeof globalThis[m[1]] === 'function', m[1]);
+});

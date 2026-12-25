@@ -97,7 +97,7 @@
   }
   /* курс, тождественный модулю платформы, берёт его пиктограмму (c.g из js/modules.js), остальные свою */
   /* готовность: курс без уроков WIP, с уроками beta; урок до приёмки заказчиком beta, после неё alpha (content/approved.json) */
-  const mark = t => ` <span class="mk ${t}">${t}</span>`, cMark = c => mark(c.q.some(q => q.l) ? 'beta' : 'WIP');
+  const mark = t => ` <span class="stg ${t}">${t}</span>`, cMark = c => mark(c.q.some(q => q.l) ? 'beta' : 'WIP');
   const cIcon = c => Pictos.glyph(c.g || Pictos.G[c.id]);
   function dlgCourses() {
     const d = document.createElement('dialog'); d.className = 'dlg';

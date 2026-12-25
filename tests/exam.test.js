@@ -501,7 +501,7 @@ test('пояснение относится к заданию, документ 
   assert.ok(!/Сюда:/.test(teach) && !/s\.b\[[^`]*toLowerCase/.test(teach), 'надпись после ответа');
   const doc = /^(?:(?:в|на|по)\s+)?(?:\d+-ФЗ|(?:СП|СНиП|СанПиН|ГОСТ(?: Р)?|МДК|ПП|постановлени[ея])(?: РФ)?(?: №)?\s*[\d.\-/]*)$/i, bare = [];
   /* сколько заданий с выбором ещё без своего пояснения: число только уменьшается */
-  const max = { opv: 184, osv: 219, evv: 156, rvv: 179, eco: 155, osp: 371 }, none = {};
+  const max = { opv: 184, osv: 219, evv: 156, rvv: 179, eco: 155, osp: 364 }, none = {};
   for (const c of D.courses) for (const q of c.q) {
     for (const x of q.x) if (x.k === 'Q') { if (!x.e) none[c.id] = (none[c.id] || 0) + 1; for (const o of x.o) if (doc.test(o)) bare.push(`${c.id} ${q.n}: ${o}`); }
     for (const s of q.l ? q.l.s : []) for (const o of [...(s.b || []), ...(s.o || []).map(v => v[0])]) if (typeof o === 'string' && doc.test(o)) bare.push(`${c.id} ${q.n}: ${o}`);

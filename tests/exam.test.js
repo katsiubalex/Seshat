@@ -509,3 +509,18 @@ test('пояснение относится к заданию, документ 
   assert.deepEqual(bare, []);
   for (const [k, n] of Object.entries(none)) assert.ok(n <= (max[k] || 0), `${k}: без пояснения ${n}, было ${max[k]}`);
 });
+
+test('стрелка «Назад» в тренажёре возвращает на прошлую карточку, а не на прошлый шаг', () => {
+  const b = { window: {}, scrollTo() {} }; vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', 'teach.js'), 'utf8'), b);
+  const { Teach } = b.window, el = {}, opt = () => { const c = new Set(); return { c, classList: { add: x => c.add(x), remove: (...x) => x.forEach(y => c.delete(y)) } }; }, bins = [opt(), opt()];
+  let foot = '', passed = 0; const box = { querySelector: q => el[q] = el[q] || {}, querySelectorAll: () => bins };
+  Teach.render({ k: 'sort', h: 'х', p: 'п', b: ['да', 'нет'], i: [['первая', 0, 'п1'], ['вторая', 1, 'п2']] }, { box, esc: String, shuf: a => a, hap() {}, show() {}, foot: h => { foot = h; }, passed: () => passed++, words: [] });
+  const card = () => el['.item'].innerHTML;
+  assert.equal(Teach.back(), false, 'с первой карточки назад идёт приложение');
+  Teach.act('bin', 1, bins[1]); assert.match(foot, /Правильный ответ: да/); Teach.act('one');
+  assert.match(card(), /вторая/); assert.equal(Teach.back(), true); assert.match(card(), /первая/);
+  assert.ok(bins[0].c.has('ok') && bins[1].c.has('bad'), 'ответ виден таким, каким его дали');
+  Teach.act('bin', 0, bins[0]); assert.match(foot, /Правильный ответ: да/, 'ответ на прошлой карточке не меняется');
+  Teach.act('one'); assert.match(card(), /вторая/); Teach.act('bin', 1, bins[1]); Teach.act('one'); assert.match(card(), /первая/, 'ошибка вернулась в конце'); assert.equal(passed, 0);
+  Teach.act('bin', 0, bins[0]); assert.equal(passed, 1); assert.match(foot, /data-a="next"/);
+});

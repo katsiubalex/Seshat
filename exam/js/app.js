@@ -353,7 +353,7 @@
       show(`<div class="stack">${head(E.t)}<p class="mut">Ответьте вслух или на бумаге, затем сверьтесь с планом.</p>${E.ns.map(n => `<div class="card"><p class="sm mut tk"><span>${full(n)}</span>${icon(uIcon(c, n))}</p><h2 style="margin-top:6px">${esc(Q(c, n).t)}</h2></div>`).join('')}<p class="big" id="clk" role="timer">${clock()}</p></div>`, '<div class="foot"><div><button class="btn" data-a="open">Сверить с планом</button></div></div>');
       timer = setInterval(() => { const e = document.getElementById('clk'); e ? e.textContent = clock() : clearInterval(timer); }, 1000); return;
     }
-    show(`<div class="stack">${head(E.t)}<p class="mut">Отметьте то, что вы назвали.</p>${E.ns.map(n => { const q = Q(c, n); return `<section class="card"><h3 style="margin-bottom:12px">${esc(q.t)}</h3>${ill(q.g[0], 1)}${q.th.map((x, i) => `<button class="chk" data-a="chk" data-v="${n}:${i}" aria-pressed="false"><i>${IC.ok}</i><span>${esc(x)}</span></button>`).join('')}</section>`; }).join('')}</div>`, '<div class="foot"><div><button class="btn" data-a="grade">Подвести итог</button></div></div>');
+    show(`<div class="stack">${head(E.t)}<p class="mut">Отметьте то, что вы назвали.</p>${E.ns.map(n => { const q = Q(c, n); return `<section class="card"><h3 style="margin-bottom:12px">${esc(q.t)}</h3>${ill(q.g[0], 1)}${q.th.map((x, i) => `<button class="chk" data-a="chk" data-v="${n}:${i}" aria-pressed="${!!E.chk[n + ':' + i]}"><i>${IC.ok}</i><span>${esc(x)}</span></button>`).join('')}</section>`; }).join('')}</div>`, '<div class="foot"><div><button class="btn" data-a="grade">Подвести итог</button></div></div>');
   }
   function grade() {
     const c = cur(), r = E.ns.map(n => { const q = Q(c, n), k = q.th.filter((_, i) => E.chk[n + ':' + i]).length / q.th.length; if (k < .6) Store.result(c.id, n, false, 0); else if (!Lesson.has(c, q)) Store.done(c.id, n, 0); return [n, Math.round(k * 100)]; });
@@ -394,7 +394,10 @@
   }
   function back() {
     if (Report.stop()) return;
+    /* назад на одно окно: сначала внутри тренажёра, потом к прошлому шагу */
+    if (L && L.cur && L.cur.l && Teach.back()) return;
     if (L) return L.i ? act.prev() : quit();
+    if (view && view.t === 'E' && E.open) { E.open = false; return vE(); }
     clearInterval(timer); view = view && view.from ? view.from : null; render();
   }
   const act = {

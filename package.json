@@ -1,6 +1,6 @@
 {
   "name": "seshat",
-  "version": "0.96.0",
+  "version": "0.97.0",
   "private": true,
   "license": "MIT",
   "description": "Конструктор схем очистки сточных вод из наилучших доступных технологий",

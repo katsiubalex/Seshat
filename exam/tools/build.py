@@ -19,7 +19,7 @@ def look(cid):
     if not g or not k: sys.exit(f'{cid}: в js/modules.js нет модуля {m}')
     return dict(m=m,k=k[1],g=[g[1],g[2]])
 # курс, где у каждого вопроса есть урок; в остальных урок появляется вместе с записью в lesson-<курс>.json
-LES={'osp'}
+LES={'osp','eco'}
 APPROVED=json.loads((R/'content/approved.json').read_text())
 # полные уроки: content/lesson-<курс>.json, номер вопроса -> h вступление, c чему научит, s шаги, a пример ответа
 NEED={'text':['h','p'],'pick':['q','p','o'],'sort':['h','p','b','i'],'find':['h','p','i'],'lab':['h','m','w','q'],'shift':['h','p','m','d','w','from','max','T','why']}
@@ -54,8 +54,8 @@ def lessons(cid,qs):
         if q['n'] in APPROVED.get(cid,[]): l['ok']=1  # заказчик принял урок: метка alpha вместо beta
 # в объединённом курсе номер вопроса: коллоквиум.номер
 PRE={'k1':'1.','k2':'2.','osp4':'П'}
-FIG=set(re.findall(r'^    (\w+): (?:\{|chain)',''.join((R/f'js/figures{i}.js').read_text() for i in ('','2','3','4','5','6','8','10','11','14','18','19','21','22','23','24','25','26','27','28')),re.M))
-SC=set(re.findall(r'^    (\w+): \[',''.join((R/f'js/figures{i}.js').read_text() for i in (7,9,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28)),re.M))
+FIG=set(re.findall(r'^    (\w+): (?:\{|chain)',''.join((R/f'js/figures{i}.js').read_text() for i in ('','2','3','4','5','6','8','10','11','14','18','19','21','22','23','24','25','26','27','28','29','30')),re.M))
+SC=set(re.findall(r'^    (\w+): \[',''.join((R/f'js/figures{i}.js').read_text() for i in (7,9,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30)),re.M))
 PIC=set(re.findall(r'^    (\w+):',(R/'js/pictos.js').read_text(),re.M))
 S=json.loads((R/'content/sources.json').read_text())
 PH=json.loads((R/'content/photos.json').read_text());used=set()

@@ -7,7 +7,7 @@ const vm = require('node:vm');
 
 const dir = path.join(__dirname, '..', 'exam');
 const box = { window: {} };
-for (const f of ['data', 'sims', 'pictos', 'figures', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6', 'figures7', 'figures8', 'figures9', 'parts', 'figures10', 'figures11', 'figures12', 'figures13', 'figures14', 'figures15', 'figures16', 'figures17', 'figures18', 'figures19', 'figures20', 'figures21', 'figures22', 'figures23', 'figures24', 'figures25', 'figures26', 'figures27', 'figures28', 'figures29', 'figures30', 'figures31', 'figures32', 'figures33', 'figures34', 'figures35', 'figures36', 'figures37', 'lesson']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
+for (const f of ['data', 'sims', 'pictos', 'figures', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6', 'figures7', 'figures8', 'figures9', 'parts', 'figures10', 'figures11', 'figures12', 'figures13', 'figures14', 'figures15', 'figures16', 'figures17', 'figures18', 'figures19', 'figures20', 'figures21', 'figures22', 'figures23', 'figures24', 'figures25', 'figures26', 'figures27', 'figures28', 'figures29', 'figures30', 'figures31', 'figures32', 'figures33', 'figures34', 'figures35', 'figures36', 'figures37', 'figures38', 'numbers', 'lesson']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
 const { SESHAT_EXAM: D, Sims, Pictos, Figures } = box.window;
 
 test('в курсах 295 вопросов, у каждого есть план ответа, задания и известный источник', () => {
@@ -33,14 +33,23 @@ test('разделы курсов на месте: правка вопроса �
 });
 
 test('рисунки урока, доведённого до единого стандарта, не беднее порога', () => {
-  // урок добавляют сюда, когда его сцены перерисованы и просмотрены
+  // все принятые уроки и урок на приёмке
   const { MIN, count, graph, scenes } = require('../exam/tools/author/detail.js');
-  for (const [c, n] of [['evv', '1.1'], ['evv', '1.14']]) for (const v of scenes(JSON.parse(fs.readFileSync(path.join(dir, 'content', `lesson-${c}.json`), 'utf8'))[n])) {
+  for (const [c, n] of [...Object.entries(JSON.parse(fs.readFileSync(path.join(dir, 'content', 'approved.json'), 'utf8'))).flatMap(([c, l]) => l.map(n => [c, n])), ['evv', '1.14'], ['osp', '1']]) for (const v of scenes(JSON.parse(fs.readFileSync(path.join(dir, 'content', `lesson-${c}.json`), 'utf8'))[n])) {
     const s = Figures.V[v][1]; assert.ok(graph(v, s) || count(s) >= MIN, `${v}: ${count(s)}`);
   }
 });
 
 test('труба не идёт через ферму и насос, оборудование помещается в здание, углы труб сомкнуты', () => assert.deepEqual(require('../exam/tools/author/cross.js')(), []));
+
+test('проверка рисунков находит предмет без опоры, трубу через человека и тесноту', () => {
+  const { stand } = require('../exam/tools/author/cross.js'), g = (n, ...a) => `<!--${n}|${JSON.stringify(a)}-->`, floor = '<path d="M0 100H340"/>';
+  assert.deepEqual(stand('x', floor + g('guy', 50, 100, 1) + g('pmp', 100, 100, 1)), []);
+  assert.deepEqual(stand('x', '<path d="M0 100H40"/>' + g('guy', 50, 100, 1)), ['x: guy без опоры']);
+  assert.deepEqual(stand('x', floor + g('guy', 50, 100, 1) + g('tube', 'M0 80H90', 6)), ['x: труба идёт через человека']);
+  assert.deepEqual(stand('x', floor + g('guy', 92, 100, 1) + g('pmp', 100, 100, 1)), ['x: человек вплотную к насосу']);
+  assert.equal(stand('x', g('mtr', 50, 50, .4)).length, 1);
+});
 
 test('служебные экраны показывают знак Сешат', () => {
   const app = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8');
@@ -86,8 +95,20 @@ test('у каждого вопроса есть схема, у схемы не �
   }
   for (const [id, f] of Object.entries(Figures.F)) {
     assert.ok(f.t && f.l.length >= 4 && new Set(f.l.map(x => x[0])).size === f.l.length, id);
-    for (const [n, x, y] of f.l) assert.ok(n && x >= 10 && x <= 330 && y >= 10 && y <= 202, `${id}: номер «${n}» за краем`);
+    for (const [n, x, y] of f.l) assert.ok(n && x >= 10 && x <= 330 && y >= 10 && y <= (f.h || 212) - 10, `${id}: номер «${n}» за краем`);
     assert.ok(!/NaN|undefined/.test(Figures.svg(id)), id);
+  }
+});
+
+test('схема вопроса подписывает все слова глоссария: принятые уроки и урок на приёмке', () => {
+  const ok = JSON.parse(fs.readFileSync(path.join(dir, 'content', 'approved.json'), 'utf8')), list = Object.entries(ok).flatMap(([c, l]) => l.map(n => [c, n])), key = ([c, n]) => c + n;
+  if (!list.some(x => key(x) === 'evv1.14')) list.push(['evv', '1.14']);
+  if (!list.some(x => key(x) === 'osp1')) list.push(['osp', '1']);
+  const has = (l, [name, , re]) => (re && new RegExp(re, 'i').test(l)) || name.replace(/[,(].*/, '').toLowerCase().split(/\s+/).filter(w => w.length > 2).every(w => l.toLowerCase().includes(w.slice(0, Math.max(3, w.length - 2))));
+  for (const [c, n] of list) {
+    const q = D.courses.find(x => x.id === c).q.find(x => x.n === n), l = q.g.flatMap(g => [...Figures.F[g].l.map(x => x[0]), ...[...Figures.F[g].s.matchAll(/<text[^>]*>([^<]*)/g)].map(x => x[1])]), g = q.l.s.flatMap(s => s.t || []);
+    assert.ok(g.length >= 5, `${c} ${n}: слова глоссария не найдены`);
+    assert.equal(g.filter(t => !l.some(x => has(x, t))).map(t => t[0]).join(), '', `${c} ${n}: нет на схеме`);
   }
 });
 
@@ -310,6 +331,29 @@ test('полный урок: тренажёр графика считает ве
   assert.equal(X.plan(3, d, [['a', 1], ['b', 1]], 0, [0, 3]).clash.length, 2);
 });
 
+test('язык принятых уроков и уроков на приёмке: нет разговорных оборотов', () => {
+  const A = JSON.parse(fs.readFileSync(path.join(dir, 'content', 'approved.json'), 'utf8'));
+  const bad = /закон говорит|\d-ФЗ (?:говорит|отвечает|ведёт)|открыть первым|загородил|стройк|что верно\?|чего добиться|сделал[аи]? дела/i;
+  for (const [c, n] of [...Object.entries(A).flatMap(([c, l]) => l.map(n => [c, n])), ['evv', '1.14'], ['osp', '1']]) {
+    const q = D.courses.find(x => x.id === c).q.find(x => x.n === n);
+    assert.equal((JSON.stringify([q.l, q.x, q.th]).match(bad) || [''])[0], '', `${c} ${n}`);
+  }
+});
+
+test('номера предметов на рисунках: везде жёлтый круг, круг не выходит за край и не касается соседнего', () => {
+  let k = 0;
+  for (const [id, v] of Object.entries(Figures.V)) {
+    const s = v[1], P = [...s.matchAll(/<g class="fno"><circle cx="([-\d.]+)" cy="([-\d.]+)"/g)].map(m => [+m[1], +m[2]]), H = v[2] || 130; k += P.length;
+    P.forEach(([x, y], i) => { assert.ok(x >= 8.5 && x <= 331.5 && y >= 8.5 && y <= H - 8.5, `${id}: №${i + 1} у края (${x}, ${y})`); P.slice(i + 1).forEach(([a, b]) => assert.ok(Math.hypot(a - x, b - y) >= 17, `${id}: круги касаются`)); });
+    if (Figures.PLAIN_NUM.has(id)) continue;
+    const t = [...s.replace(/<g class="fno">.*?<\/g>/g, '').matchAll(/<text[^>]*>(\d)<\/text>/g)].map(m => m[1]);
+    assert.ok(!(t.includes('1') && t.includes('2')), `${id}: номера без круга`);
+  }
+  assert.ok(k > 300, String(k));
+  const css = fs.readFileSync(path.join(dir, 'css', 'app.css'), 'utf8');
+  assert.match(css, /\.pin circle,\.fno circle\{[^}]*stroke:var\(--gold\)/); assert.match(css, /\.leg \.n\{[^}]*background:var\(--gold\)/);
+});
+
 test('метки готовности: одобрены только существующие уроки, в приложении есть WIP, beta и alpha', () => {
   const A = JSON.parse(fs.readFileSync(path.join(dir, 'content', 'approved.json'), 'utf8'));
   for (const [id, list] of Object.entries(A)) for (const n of list) assert.equal((D.courses.find(c => c.id === id).q.find(q => q.n === n).l || {}).ok, 1, `${id} ${n}`);
@@ -438,7 +482,7 @@ test('рисунки: оси графиков подписаны, надписи
       return { t: m[2], x: a === 'end' ? x - w : a === 'middle' ? x - w / 2 : x, w, y: at(m[1], 'y') - 7, h: 7 };
     }), p = f.l.map((q, i) => ({ t: `№ ${i + 1}`, x: q[1] - 7, y: q[2] - 7, w: 14, h: 14 })), all = [...t, ...p];
     all.forEach((a, i) => {
-      assert.ok(a.x > -2 && a.x + a.w < 342 && a.y > -2 && a.y + a.h < 213, `${id}: за краем ${a.t}`);
+      assert.ok(a.x > -2 && a.x + a.w < 342 && a.y > -2 && a.y + a.h < (f.h || 212) + 1, `${id}: за краем ${a.t}`);
       for (const b of all.slice(i + 1)) assert.ok(Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) < 1 || Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) < 1, `${id}: ${a.t} и ${b.t}`);
     });
   }
@@ -512,10 +556,10 @@ test('сцены уроков: надписи не налезают друг н�
     const n = k => +(a.match(new RegExp(` ${k}="([-\\d.]+)"`)) || [])[1], z = +(a.match(/font-size[:=]"?([\d.]+)/) || [])[1] || 14, w = t.length * z * 6 / 14, e = (a.match(/anchor[:=]"?(\w+)/) || [])[1];
     return { t, x: n('x') - (e === 'end' ? w : e === 'middle' ? w / 2 : 0), w, y: n('y') - z * .5, h: z * .5 };
   });
-  const bad = svg => { const l = labels(svg), o = []; l.forEach((a, i) => { if (!(a.x > -2 && a.x + a.w < 342 && a.y > -1 && a.y + a.h < 131)) o.push('за краем: ' + a.t); for (const b of l.slice(i + 1)) if (Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 1 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 1) o.push(`${a.t} и ${b.t}`); }); return o.join('; '); };
+  const bad = (svg, h = 130) => { const l = labels(svg), o = []; l.forEach((a, i) => { if (!(a.x > -2 && a.x + a.w < 342 && a.y > -1 && a.y + a.h < h + 1)) o.push('за краем: ' + a.t); for (const b of l.slice(i + 1)) if (Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 1 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 1) o.push(`${a.t} и ${b.t}`); }); return o.join('; '); };
   assert.ok(bad(Figures.h.tx(180, 24, 'открыто для осмотра только сейчас')), 'проверка видит надпись за краем');
   assert.ok(bad(Figures.h.tx(20, 24, 'проект') + Figures.h.tx(30, 26, 'грунт')), 'проверка видит наложение');
-  for (const id in Figures.V) assert.equal(bad(Figures.V[id][1]), '', id);
+  for (const id in Figures.V) assert.equal(bad(Figures.V[id][1], Figures.V[id][2]), '', id);
 });
 
 test('страницы не обещают урок к каждому вопросу, пока уроки есть не везде', () => {

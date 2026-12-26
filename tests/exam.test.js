@@ -540,3 +540,10 @@ test('обзор вёрстки: каждая карточка и задача �
   }
   assert.ok(n > 100);
 });
+
+test('окно курсов: отмечен выбранный курс, фокус на нём, при касании контура нет', () => {
+  const js = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8'), css = fs.readFileSync(path.join(dir, 'css', 'app.css'), 'utf8');
+  const f = js.slice(js.indexOf('function dlgCourses'), js.indexOf('function dlgDate'));
+  assert.ok(f.includes("c.id === cur().id ? ' aria-current=\"true\"'") && /showModal\(\); d\.querySelector\('\[aria-current\]'\)\.focus\(\)/.test(f));
+  assert.ok(css.includes('.dlg .li[aria-current]{background:var(--acs)') && css.includes('[data-tap] button:focus-visible{outline:0}'));
+});

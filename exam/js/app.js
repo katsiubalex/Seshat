@@ -100,9 +100,9 @@
   const cIcon = c => Pictos.glyph(c.g || Pictos.G[c.id]);
   function dlgCourses() {
     const d = document.createElement('dialog'); d.className = 'dlg';
-    d.innerHTML = `<h2>Курсы</h2><div class="list" style="margin-top:8px">${C.map(c => { const n = doneN(c); return `<button class="li kind-${c.k}" data-c="${c.id}"><span class="cic">${cIcon(c)}</span><span class="g" style="flex:1"><b>${esc(c.t)}${cMark(c)}</b><span class="bar" style="display:block;margin-top:8px"><i style="width:${100 * n / c.q.length}%"></i></span></span><span class="sm mut num" style="width:auto">${n}/${c.q.length}</span></button>`; }).join('')}</div>`;
+    d.innerHTML = `<h2>Курсы</h2><div class="list" style="margin-top:8px">${C.map(c => { const n = doneN(c); return `<button class="li kind-${c.k}" data-c="${c.id}"${c.id === cur().id ? ' aria-current="true"' : ''}><span class="cic">${cIcon(c)}</span><span class="g" style="flex:1"><b>${esc(c.t)}${cMark(c)}</b><span class="bar" style="display:block;margin-top:8px"><i style="width:${100 * n / c.q.length}%"></i></span></span><span class="sm mut num" style="width:auto">${n}/${c.q.length}</span></button>`; }).join('')}</div>`;
     d.onclick = e => { const b = e.target.closest('[data-c]'); if (b) { ts().c = b.dataset.c; Store.saveMeta(); filter = ''; delete pos[ts().c]; d.close(); render(); } else if (e.target === d) d.close(); };
-    d.onclose = () => d.remove(); document.body.append(d); d.showModal();
+    d.onclose = () => d.remove(); document.body.append(d); d.showModal(); d.querySelector('[aria-current]').focus(); /* иначе окно само ставит фокус на первый курс списка */
   }
 
   /* дата экзамена: свой календарь, потому что поле type=date сохраняло год после каждой цифры */
@@ -382,6 +382,9 @@
     if (view) return { q: vQ, L: vL, E: vE, src: vSrc }[view.t]?.();
     ({ path: vPath, rev: vRev, exam: vExam, me: vMe })[tab]();
   }
+  /* касание и мышь контура фокуса не дают, клавиатура даёт: рамка не должна выглядеть как выбор */
+  addEventListener('pointerdown', () => { document.documentElement.dataset.tap = ''; }, true);
+  addEventListener('keydown', () => { delete document.documentElement.dataset.tap; }, true);
   const ask = (t, f) => { if (Store.inTg && tg.isVersionAtLeast('6.2')) tg.showConfirm(t, y => y && f()); else {
     const d = document.createElement('dialog'); d.className = 'dlg';
     d.innerHTML = `<div class="stack">${hero(cIcon(cur()), 1)}<p>${t}</p><button class="btn" data-y="1">Да</button><button class="btn sec" data-y="">Отмена</button></div>`;

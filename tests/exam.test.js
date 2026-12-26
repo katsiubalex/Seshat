@@ -42,6 +42,15 @@ test('рисунки урока, доведённого до единого ст
 
 test('труба не идёт через ферму и насос, оборудование помещается в здание, углы труб сомкнуты', () => assert.deepEqual(require('../exam/tools/author/cross.js')(), []));
 
+test('проверка рисунков находит предмет без опоры, трубу через человека и тесноту', () => {
+  const { stand } = require('../exam/tools/author/cross.js'), g = (n, ...a) => `<!--${n}|${JSON.stringify(a)}-->`, floor = '<path d="M0 100H340"/>';
+  assert.deepEqual(stand('x', floor + g('guy', 50, 100, 1) + g('pmp', 100, 100, 1)), []);
+  assert.deepEqual(stand('x', '<path d="M0 100H40"/>' + g('guy', 50, 100, 1)), ['x: guy без опоры']);
+  assert.deepEqual(stand('x', floor + g('guy', 50, 100, 1) + g('tube', 'M0 80H90', 6)), ['x: труба идёт через человека']);
+  assert.deepEqual(stand('x', floor + g('guy', 92, 100, 1) + g('pmp', 100, 100, 1)), ['x: человек вплотную к насосу']);
+  assert.equal(stand('x', g('mtr', 50, 50, .4)).length, 1);
+});
+
 test('служебные экраны показывают знак Сешат', () => {
   const app = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8');
   assert.ok(!/k: '(test|tell)', v:/.test(app)); assert.ok(!/hero\(cIcon/.test(app)); assert.match(app, /const sgn = \(\) => .*Sign\.svg/);

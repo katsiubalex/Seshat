@@ -209,9 +209,9 @@ textarea.inp{font-family:inherit;resize:vertical;line-height:1.5}summary{cursor:
 .pf [data-x="-1"]::after{left:3px;border-left-width:6px}.pf [data-x="1"]::after{right:3px;border-right-width:6px}.pf [data-y="-1"]::after{top:3px;border-top-width:6px}.pf [data-y="1"]::after{bottom:3px;border-bottom-width:6px}
 .pb{pointer-events:auto;background:var(--sf);border-top:1px solid var(--line);padding:12px 16px calc(var(--sab) + 14px)}.pb>*{max-width:448px;margin:0 auto}.pb p{margin-bottom:10px;text-align:center}
 .stg{display:inline-block;font-style:normal;padding:1px 7px;border:1px solid var(--line);border-radius:99px;font-size:12px;font-weight:500;line-height:1.4;letter-spacing:0;color:var(--mut);vertical-align:middle;white-space:nowrap}.stg.beta{border-color:var(--gold);color:var(--gold)}.stg.alpha{border-color:var(--ok);color:var(--ok)}
-/* знак Сешат (js/sign.js): рисуется один раз при появлении, при загрузке лепестки загораются по кругу, богиня пишет */
+/* знак Сешат (js/sign.js): рисуется один раз при появлении, при загрузке вода поднимается по нилометру, богиня пишет */
 .hero.sg{color:var(--gold);height:auto;aspect-ratio:340/292;max-height:340px;width:100%}.hero.sg svg{height:94%;max-width:96%}.load{min-height:80vh;display:grid;place-items:center;color:var(--gold)}.load svg{width:min(340px,86vw)}
-.sd{stroke-dasharray:1;animation:sd .9s ease-out both}.ss{animation:sy .5s ease-out both;transform-origin:0 44px}.sp{animation:sp .45s cubic-bezier(.2,.8,.3,1.2) both;animation-delay:calc(.35s + var(--i)*.09s)}.gl1{animation:sf .25s both;animation-delay:calc(.6s + var(--i)*.14s)}.sc{animation:sf .6s .9s both}
-.on .sp{animation:pulse 1.4s linear infinite;animation-delay:calc(var(--i)*.2s)}
+.wv{animation:sf .35s both;animation-delay:calc(.1s + var(--i)*.1s)}.gl1{animation:sf .25s both;animation-delay:calc(.6s + var(--i)*.14s)}
+.on .wv{animation:wr 2.8s infinite;animation-delay:calc(var(--i)*.14s)}
 .on .gl1{animation:wr 2.8s infinite;animation-delay:calc(var(--i)*.2s)}
-@keyframes wr{0%{opacity:0}8%,80%{opacity:1}92%,to{opacity:0}}@keyframes sd{from{stroke-dashoffset:1}}@keyframes sf{from{opacity:0}}@keyframes sp{from{opacity:0;transform:scale(0)}}@keyframes sy{from{transform:scaleY(0)}}@keyframes pulse{0%{opacity:1}70%,to{opacity:.25}}
+@keyframes wr{0%{opacity:0}8%,80%{opacity:1}92%,to{opacity:0}}@keyframes sf{from{opacity:0}}

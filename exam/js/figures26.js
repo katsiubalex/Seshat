@@ -1,7 +1,7 @@
 /* Экономика, вопросы 9–17: сцены уроков об инвестициях, проекте, договорах и закупках. */
 (function (root) {
   const F = root.Figures, { W, L, T, S, G, A, dots, tx, axes, c, b, rep, C2, dash, sand, dig, guy, bt, pipe, sheet, stamp, build, filt, fill, body, at, lorry, twr, flats, adm, rsv, gauge, gantt, flask, cyl, rig, hole, lens, coin, hall, river, pmp, fct, tree, vlv, env, cal, clock, cube, bars, tower, rack, vess, fount, diver, barge, map, mixer } = F.h;
-  const CO = ['var(--gold)', 'var(--blue)', 'var(--waste)'], q = (x, y, z = 20) => tx(x, y, '?', 'middle', z), fl = (y = 114) => L(`M4 ${y}H336`), sep = (...a) => T(a.map(x => `M${x} 20V122`).join(''));
+  const CO = ['var(--gold)', 'var(--sup)', 'var(--waste)', 'var(--blue)', 'var(--dis)'], q = (x, y, z = 20) => tx(x, y, '?', 'middle', z), fl = (y = 114) => L(`M4 ${y}H336`), sep = (...a) => T(a.map(x => `M${x} 20V122`).join(''));
   const ink = (d, i, w = 2.4) => `<path fill="none" stroke="${CO[i]}" stroke-width="${w}" stroke-linejoin="round" d="${d}"/>`;
   const col = (x, y, w, h, i) => `<rect x="${x}" y="${y - h}" width="${w}" height="${h}" fill="${CO[i]}" fill-opacity=".8" stroke="currentColor" stroke-width="1.2"/>`;
   /* турбовоздуходувка: улитка, выход вверх, двигатель */

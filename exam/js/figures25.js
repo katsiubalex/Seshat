@@ -1,12 +1,12 @@
 /* Экономика, вопросы 1–8: сцены уроков об отрасли и предприятии. */
 (function (root) {
   const F = root.Figures, { W, L, T, S, G, A, dots, tx, axes, c, b, rep, C1, C2, dash, soil, guy, bt, pipe, sheet, stamp, build, filt, body, at, lorry, flats, adm, flask, rig, hole, desk, coin, hall, puff, river, pmp, fct, tree, flame, bags, vlv, rail, crn, env, cube, wrench, tower, fount, diver, barge, vdim, map, wagon, cont, sun } = F.h;
-  const CO = ['var(--gold)', 'var(--blue)', 'var(--waste)'], q = (x, y, z = 20) => tx(x, y, '?', 'middle', z), fl = (y = 114) => L(`M4 ${y}H336`);
+  const CO = ['var(--gold)', 'var(--sup)', 'var(--waste)', 'var(--blue)', 'var(--dis)'], q = (x, y, z = 20) => tx(x, y, '?', 'middle', z), fl = (y = 114) => L(`M4 ${y}H336`);
   const ink = (d, i, w = 2.4) => `<path fill="none" stroke="${CO[i]}" stroke-width="${w}" stroke-linejoin="round" d="${d}"/>`;
   const bad = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--bad)" fill-opacity=".22" stroke="var(--bad)" stroke-width="1.4"/>`;
   const col = (x, y, w, h, i) => `<rect x="${x}" y="${y - h}" width="${w}" height="${h}" fill="${CO[i]}" fill-opacity=".8" stroke="currentColor" stroke-width="1.2"/>`;
   /* судно: y — ватерлиния */
-  const ship = (x, y, s = 1) => at(x, y, s, body('M0 -16H128L116 6H10Z') + b(12, -42, 26, 26, 0) + b(18, -54, 14, 12, 0) + W('M16 -38h6v6h-6zM28 -38h6v6h-6z') + T('M16 -38h6v6h-6zM28 -38h6v6h-6z') + rep(3, i => b(46 + i * 24, -26, 20, 10, 0)) + L('M25 -54V-66'));
+  const ship = (x, y, s = 1) => at(x, y, s, body('M0 -16H128L116 6H10Z') + b(12, -42, 26, 26, 0) + b(18, -54, 14, 12, 0) + T('M16 -38h6v6h-6zM28 -38h6v6h-6z') + rep(3, i => b(46 + i * 24, -26, 20, 10, 0)) + L('M25 -54V-66'));
   /* зерновой элеватор: n силосов и рабочая башня */
   const silo = (x, y, n = 4, s = 1) => at(x, y, s, rep(n, i => b(18 + i * 18, -62, 18, 62, 0) + T(`M${23 + i * 18} -62V0`)) + b(0, -86, 18, 86, 0) + b(18, -70, n * 18, 8, 0) + body('M-2 -86L9 -96L20 -86Z') + T('M5 -76h8M5 -60h8M5 -44h8M5 -28h8'));
   const light = (x, y, s = 1) => at(x, y, s, body('M-12 0L-7 -58H7L12 0Z') + S('M-11 -14L-10 -28H10L11 -14Z') + b(-10, -62, 20, 4, 0) + b(-6, -74, 12, 12, 0) + body('M-8 -74L0 -84L8 -74Z') + T('M0 -74V-62'));
@@ -21,7 +21,7 @@
   const bal = (x, y, w = 60, d = 0) => L(`M${x} ${y}V${y - 60}M${x - 16} ${y}H${x + 16}M${x - w} ${y - 60 + d}L${x + w} ${y - 60 - d}`) + T(`M${x - w} ${y - 60 + d}l-14 24h28zM${x + w} ${y - 60 - d}l-14 24h28z`) + L(`M${x - w - 18} ${y - 36 + d}h36M${x + w - 18} ${y - 36 - d}h36`) + c(x, y - 60, 3);
   /* ультрафиолетовый корпус: n ламп */
   const uv = (x, y, w, n = 3) => b(x, y - 34, w, 34, 4) + W(`M${x + 4} ${y - 30}H${x + w - 4}V${y - 4}H${x + 4}Z`) + rep(n, i => ink(`M${x + 8} ${y - 26 + i * 18 / (n - 1)}H${x + w - 8}`, 0, 3)) + b(x + 8, y - 42, 12, 8, 0) + b(x + w - 20, y - 42, 12, 8, 0);
-  const uni = (x, y, s = 1) => at(x, y, s, b(0, -34, 46, 34, 0) + body('M-4 -34L23 -46L50 -34Z') + b(17, -20, 12, 20, 0) + W('M5 -26h8v8H5zM33 -26h8v8h-8z') + T('M5 -26h8v8H5zM33 -26h8v8h-8z'));
+  const uni = (x, y, s = 1) => at(x, y, s, b(0, -34, 46, 34, 0) + body('M-4 -34L23 -46L50 -34Z') + b(17, -20, 12, 20, 0) + T('M5 -26h8v8H5zM33 -26h8v8h-8z'));
   const dune = (x, y, w, h) => G(`M${x} ${y}Q${x + w * .3} ${y - h * .2} ${x + w * .55} ${y - h}Q${x + w * .7} ${y - h * .3} ${x + w} ${y}Z`) + L(`M${x} ${y}Q${x + w * .3} ${y - h * .2} ${x + w * .55} ${y - h}Q${x + w * .7} ${y - h * .3} ${x + w} ${y}`);
   const tank0 = (x, y, w, h) => b(x, y, w, h, 0) + W(`M${x + 3} ${y + 8}H${x + w - 3}V${y + h - 3}H${x + 3}Z`);
   Object.assign(F.V, {
@@ -106,7 +106,7 @@
     z6t5: ['Счёт за электроэнергию', fl() + b(40, 26, 78, 88, 2) + c(79, 58, 20) + T('M79 58l10 -12M64 90h30') + pylon(170, 114, 1.2) + T('M118 50Q140 60 151 64M189 64Q220 72 246 62') + b(246, 48, 78, 66, 0) + c(276, 84, 13) + L('M289 84H314')],
     z6t6: ['Половина потерь', b(20, 26, 120, 82, 0) + W('M23 30H137V105H23Z') + dash('M80 26V108') + fl() + A('M148 66H186') + coin(220, 110, 12) + coin(248, 110, 8) + coin(276, 110, 5) + q(304, 100)],
     z6t7: ['Пересохший источник', G('M0 60Q70 50 110 90H226Q260 50 336 56V130H0Z') + L('M0 60Q70 50 110 90H226Q260 50 336 56') + T('M126 90l8 10l-6 10M160 90l-6 10l8 12M196 90l8 10l-6 12') + b(20, 26, 34, 32, 0) + L('M54 44H110V72') + guy(270, 62, 1.2) + `<path class="ds" d="M110 76H226" opacity=".7"/>`],
-    z7a: ['Ковш задел кабель', soil(58) + hole(150, 58, 90, 60) + ink('M0 88H176', 0, 3) + ink('M206 92H336', 0, 3) + ink('M176 88l6 8M206 92l-6 -7', 0, 2) + body('M56 58V30H104V58Z') + b(48, 50, 64, 8, 4) + W('M80 34h18v12h-18z') + L('M104 38L150 14L188 66') + body('M178 62H200L196 80H182Z') + guy(268, 58, 1.2, 0) + guy(290, 58, 1.2)],
+    z7a: ['Ковш задел кабель', soil(58) + hole(150, 58, 90, 60) + ink('M0 88H176', 0, 3) + ink('M206 92H336', 0, 3) + ink('M176 88l6 8M206 92l-6 -7', 0, 2) + body('M56 58V30H104V58Z') + b(48, 50, 64, 8, 4) + T('M80 34h18v12h-18z') + L('M104 38L150 14L188 66') + body('M178 62H200L196 80H182Z') + guy(268, 58, 1.2, 0) + guy(290, 58, 1.2)],
     z7b: ['Табличка у входа', fl() + b(100, 20, 136, 94, 0) + b(146, 52, 44, 62, 0) + T('M168 52V114') + b(110, 60, 28, 20, 1) + T('M114 66h20M114 72h14') + b(204, 60, 22, 30, 0) + stamp(168, 36, 9) + guy(76, 114, 1.6, 0) + coin(290, 110, 6)],
     z7c: ['Очистка родника добровольцами', G('M0 70L70 40L120 86H336V130H0Z') + L('M0 70L70 40L120 86H336') + body('M52 70H96V58L74 46L52 58Z') + C2('M74 70V84L130 96H336') + rep(4, i => guy(170 + i * 36, 86, 1.2)) + bags(286, 86, 2, 1, 16) + tree(28, 60, .8)],
     z7d: ['Четыре размера', fl() + build(12, 114, .8) + uni(68, 114, 1.1) + hall(132, 114, 72, 52) + fct(222, 114, 1.75)],

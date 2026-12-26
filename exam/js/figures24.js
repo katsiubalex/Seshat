@@ -1,7 +1,7 @@
 /* Практические вопросы П1–П9: сцены уроков о потоках, объёмах и бригадах. */
 (function (root) {
   const F = root.Figures, { W, L, T, S, G, A, dots, tx, c, b, rep, C1, C2, dash, sand, soil, dig, guy, bt, pipe, men, sheet, build, fill, body, at, lorry, flats, adm, gauge, pl, table, rig, hole, desk, lens, coin, line, hall, cut, ghost, river, pmp, tree, flame, vlv, rail, crn, gid, cal, clock, book, tower, rack, fount, diver, barge, dim, vdim, circ, fish, mixer, bus } = F.h;
-  const CO = ['var(--gold)', 'var(--blue)', 'var(--waste)'], q = (x, y, z = 20) => tx(x, y, '?', 'middle', z), crack = (x, y, k = 1) => `<path class="fcur1" style="stroke-width:1.4" d="M${x} ${y}l${4 * k} ${9 * k}l${-6 * k} ${8 * k}l${7 * k} ${10 * k}l${-4 * k} ${9 * k}"/>`;
+  const CO = ['var(--gold)', 'var(--sup)', 'var(--waste)', 'var(--blue)', 'var(--dis)'], q = (x, y, z = 20) => tx(x, y, '?', 'middle', z), crack = (x, y, k = 1) => `<path class="fcur1" style="stroke-width:1.4" d="M${x} ${y}l${4 * k} ${9 * k}l${-6 * k} ${8 * k}l${7 * k} ${10 * k}l${-4 * k} ${9 * k}"/>`;
   const ink = (d, i, w = 2.4) => `<path fill="none" stroke="${CO[i]}" stroke-width="${w}" stroke-linejoin="round" d="${d}"/>`;
   const bad = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--bad)" fill-opacity=".22" stroke="var(--bad)" stroke-width="1.4"/>`;
   /* матрица продолжительностей: клетка cw×ch, on — закрашенные клетки «i,j» */

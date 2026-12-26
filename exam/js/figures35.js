@@ -1,7 +1,7 @@
 /* Насосные станции и резервуары: уроки 1.10–1.12, 1.24, 1.25, 1.28, 1.30, 1.31 */
 (function (root) {
   const F = root.Figures, { W, L, T, G, A, dots, tx, c, b, rep, dash, sand, guy, sheet, build, fill, body, at, lorry, flats, gauge, tree, flame, vlv, rail, crn, cal, clock, book, wrench, tower, vdim, hyd, sun } = F.h;
-  const CO = ['var(--gold)', 'var(--blue)', 'var(--waste)'];
+  const CO = ['var(--gold)', 'var(--sup)', 'var(--waste)', 'var(--blue)', 'var(--dis)'];
   const ink = (d, i, w = 2.4) => `<path fill="none" stroke="${CO[i]}" stroke-width="${w}" stroke-linejoin="round" d="${d}"/>`;
   const boat = (x, y, s = 1) => at(x, y, s, body('M0 -8H44L36 4H6Z') + T('M10 -8v6M22 -8v6'));
   /* стол: верх столешницы на 26 выше пола */
@@ -163,7 +163,7 @@
     zv12t1: ['Три расхода', fl() + rez(12, 30, 90, 80, 38) + bch(120, 114, 1.6) + b(186, 88, 26, 26, 3) + b(194, 80, 10, 8, 1) + guy(284, 114, 1.5, 0)],
     zv12t2: ['Набор бригады', fl() + sch(16, 114, 1.2) + b(66, 86, 34, 28, 2) + T('M70 92h26M70 100h26') + gae(118, 114, 1.4) + clock(200, 60, 15) + prb(230, 114, 1) + guy(284, 114, 1.5, 1)],
     zv12t3: ['Пол мокрый, потолок сухой', fl(122) + rez(14, 22, 200, 90, 0) + gae(40, 112, 1.1) + rep(9, i => c(96 + i * 11, 82 + i % 4 * 6, 2.6)) + W('M80 107Q130 100 206 107V111H80Z') + ink('M80 107Q130 100 206 107', 1, 1.6) + dash('M20 28H208') + guy(290, 122, 1.6, 1)],
-    zv12t4: ['Задвижка под чехлом', fl() + vlv(70, 84, 2.4) + `<path d="M36 108Q34 50 54 42H86Q106 50 104 108Z" fill="none" stroke="var(--gold)" stroke-width="2" stroke-dasharray="5 3"/>` + L('M12 76H46M12 92H46M94 76H200M94 92H200') + tmn(112, 14, 100, 56, 46) + guy(284, 114, 1.5, 1)],
+    zv12t4: ['Задвижка под чехлом', fl() + vlv(70, 84, 2.4) + `<path d="M36 108Q34 50 54 42H86Q106 50 104 108Z" fill="none" stroke="var(--gold)" stroke-width="2" stroke-dasharray="5 3"/>` + '<path fill="none" stroke="var(--sup)" stroke-width="16" d="M12 84H46M94 84H200"/>' + L('M12 76H46M12 92H46M94 76H200M94 92H200') + tmn(112, 14, 100, 56, 46) + guy(284, 114, 1.5, 1)],
     zv12t5: ['Осадок и туман', fl(122) + rez(14, 24, 200, 88, 0) + sand('M16 98Q60 84 110 94T212 92V111H16Z') + tmn(20, 28, 188, 56, 60) + guy(290, 122, 1.6, 0)],
     zv12t6: ['Новый препарат', fl() + desk(12, 114, 200) + b(32, 40, 34, 42, 4) + b(42, 32, 14, 8, 1) + T('M38 54h22M38 62h22M38 70h14') + sheet(90, 28, 44, 54, 5) + book(146, 46, 58, 36, 4) + guy(284, 114, 1.5, 0)],
     zv12t7: ['Объём и норма', fl() + rez(14, 34, 130, 76, 0) + tx(79, 78, '2000 м³', 'middle', 15) + b(164, 74, 30, 40, 4) + b(172, 66, 14, 8, 1) + tx(179, 98, '?', 'middle', 16) + calcu(206, 114) + guy(286, 114, 1.5, 0)],

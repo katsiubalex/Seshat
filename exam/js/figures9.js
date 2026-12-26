@@ -7,10 +7,12 @@
   const stamp = (x, y, r = 10) => c(x, y, r) + c(x, y, r - 3) + T(`M${x - r + 4} ${y}H${x + r - 4}`);
   /* здание насосной станции в разрезе: x, ширина 100, земля на y */
   /* труба одной толщины со стенками, концы открыты: доводится до сооружения, до воды или до края рисунка */
-  const tube = (d, w = 7) => `<path class="fwo" style="stroke-width:${w}" d="${d}"/><path class="fwi" style="stroke-width:${w - 3}" d="${d}"/>`;
+  /* среда в трубе показана цветом, одинаково во всех курсах: w вода, s стоки, a воздух, r реагент; '' пустая труба, которую монтируют или ремонтируют */
+  const MED = { w: 'var(--sup)', s: 'var(--waste)', a: 'var(--blue)', r: 'var(--dis)', '': 'var(--sf)' };
+  const tube = (d, w = 7, m = 'w') => `<path class="fwo" style="stroke-width:${w}" d="${d}"/><path class="fwi" style="stroke-width:${w - 3};stroke:${MED[m]}" d="${d}"/>`;
   /* разрыв: волнистая линия там, где труба идёт дальше, а рисунок её не показывает */
 /* обрыв горизонтальной трубы: tube кончается в X, стенки идут до волны в x и точно на ней заканчиваются; w та же, что у tube */
-  const brk = (X, x, y, w = 7) => { const r = w / 2 - .75, h = r + 5, D = 1.8 * r * (1 - r / h); return `<path class="fwi" style="stroke-width:${w - 3}" d="M${X - 1} ${y}H${X + 1}"/><path fill="none" stroke="var(--ink)" stroke-width="1.5" d="M${X} ${y - r}H${x + D}M${X} ${y + r}H${x - D}"/><path class="fax" stroke-linecap="round" d="M${x} ${y - h}Q${x + h * .9} ${y - h / 2} ${x} ${y}Q${x - h * .9} ${y + h / 2} ${x} ${y + h}"/>`; };
+  const brk = (X, x, y, w = 7, m = 'w') => { const r = w / 2 - .75, h = r + 5, D = 1.8 * r * (1 - r / h); return `<path class="fwi" style="stroke-width:${w - 3};stroke:${MED[m]}" d="M${X + (X < x ? -1 : 1)} ${y}H${x}"/><path fill="none" stroke="var(--ink)" stroke-width="1.5" d="M${X} ${y - r}H${x + D}M${X} ${y + r}H${x - D}"/><path class="fax" stroke-linecap="round" d="M${x} ${y - h}Q${x + h * .9} ${y - h / 2} ${x} ${y}Q${x - h * .9} ${y + h / 2} ${x} ${y + h}"/>`; };
   /* электричество везде одинаково: золотой провод wire и знак volt (треугольник с молнией), x, y центр знака */
   const wire = (d, w = 2.4) => `<path fill="none" stroke="var(--gold)" stroke-width="${w}" stroke-linejoin="round" d="${d}"/>`;
   const volt = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path fill="var(--gold)" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round" d="M0 -11L12 9H-12Z"/><path fill="var(--sf)" d="M2.500 -6L-4 2.500H-.5L-2.500 8L4 .5H.5Z"/></g>`;

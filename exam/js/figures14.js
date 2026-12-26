@@ -6,9 +6,9 @@
   /* траншея вдоль: до X, трубы n штук */
   const run = (x, y, X, h, n = 0) => fill(`M${x} ${y - 1}H${X}V${y + h}H${x}Z`) + L(`M${x} ${y}V${y + h}H${X}V${y}`) + T(`M${x} ${y}H${X}`) + sand(`M${x} ${y + h - 7}H${X}V${y + h}H${x}Z`) + line(x + 3, y + h - 15, n, 34, 11);
   const env = (x, y, w = 60, h = 38) => b(x, y, w, h, 1) + L(`M${x} ${y}L${x + w / 2} ${y + h * .55}L${x + w} ${y}`);
-  const cal = (x, y, w = 60, h = 50, m = 0) => b(x, y, w, h, 0) + T(`M${x} ${y + 11}H${x + w}` + rep(6, i => `M${x + (i + 1) * w / 7} ${y + 11}V${y + h}`) + rep(3, i => `M${x} ${y + 11 + (i + 1) * (h - 11) / 4}H${x + w}`)) + L(`M${x + 10} ${y - 4}v8M${x + w - 10} ${y - 4}v8` + rep(m, i => `M${x + 1.5 + i % 7 * w / 7} ${y + 17 + (i / 7 | 0) * (h - 11) / 4}l2 2l3 -5`));
-  const clock = (x, y, r = 14, m = 0) => c(x, y, r) + T(rep(12, i => { const a = i * Math.PI / 6; return `M${(x + (r - 3) * Math.sin(a)).toFixed(1)} ${(y - (r - 3) * Math.cos(a)).toFixed(1)}L${(x + (r - 1) * Math.sin(a)).toFixed(1)} ${(y - (r - 1) * Math.cos(a)).toFixed(1)}`; })) + L(`M${x} ${y - r * .65}V${y}l${r * .45} ${m ? -r * .2 : r * .2}`);
-  const book = (x, y, w = 80, h = 54, n = 5) => body(`M${x} ${y + 3}Q${x + w / 4} ${y - 3} ${x + w / 2} ${y + 3}Q${x + w * .75} ${y - 3} ${x + w} ${y + 3}V${y + h}Q${x + w * .75} ${y + h - 6} ${x + w / 2} ${y + h}Q${x + w / 4} ${y + h - 6} ${x} ${y + h}Z`) + L(`M${x + w / 2} ${y + 3}V${y + h}`) + T(rep(n, i => `M${x + 6} ${y + 11 + i * (h - 18) / n}H${x + w / 2 - 6}M${x + w / 2 + 6} ${y + 11 + i * (h - 18) / n}H${x + w - 6}`));
+  const cal = F.h.cal;
+  const clock = F.h.clock;
+  const book = (x, y, w = 80, h = 54, n = 5) => body(`M${x - 2.5} ${y + 5}V${y + h + 2.5}H${x + w + 2.5}V${y + 5}Z`) + body(`M${x} ${y + 3}Q${x + w / 4} ${y - 3} ${x + w / 2} ${y + 3}Q${x + w * .75} ${y - 3} ${x + w} ${y + 3}V${y + h}Q${x + w * .75} ${y + h - 6} ${x + w / 2} ${y + h}Q${x + w / 4} ${y + h - 6} ${x} ${y + h}Z`) + L(`M${x + w / 2} ${y + 3}V${y + h}`) + T(rep(n, i => `M${x + 6} ${y + 11 + i * (h - 18) / n}H${x + w / 2 - 6}M${x + w / 2 + 6} ${y + 11 + i * (h - 18) / n}H${x + w - 6}`)) + (w >= 44 ? T(`M${x + w * .14} ${y + 7}V${y + h - 6}M${x + w * .64} ${y + 7}V${y + h - 6}M${x + w * .86} ${y + 7}V${y + h - 6}`) : '');
   const auto = (x, y, s = 1) => at(x, y, s, body('M0 -7V-18L10 -20L18 -31H42L52 -20L64 -17V-7Z') + T('M20 -28H29V-20H14ZM32 -28H40L47 -20H32ZM30 -20V-8') + c(14, -7, 7) + c(14, -7, 3) + c(50, -7, 7) + c(50, -7, 3));
   const man = (x, y, w = 32) => L(`M${x - w / 2 - 4} ${y}H${x + w / 2 + 4}`) + b(x - w / 2 + 4, y - 4, w - 8, 4, 0);
   const cube = (x, y, a = 16) => b(x, y - a, a, a, 0) + L(`M${x} ${y - a}l5 -5h${a}l-5 5M${x + a} ${y}l5 -5v-${a}`);
@@ -16,7 +16,7 @@
   const bars = (x, y, w, n) => L(`M${x} ${y}H${x + w}M${x} ${y - 9}H${x + w}`) + T(rep(n, i => `M${x + 4 + i * (w - 8) / (n - 1)} ${y + 2}V${y - 11}`));
   const steel = (x, y, w) => bt(`M${x} ${y}H${x + w}V${y + 12}H${x}Z`);
   /* автокран: X и h задают конец стрелы, d длину каната */
-  const crn = (x, y, X, h, d, s = 1) => lorry(x, y, s, 0) + b(x + 8 * s, y - 34 * s, 20 * s, 14 * s, 1) + L(`M${x + 16 * s} ${y - 32 * s}L${X} ${y - h}V${y - h + d}`) + T(`M${x + 21 * s} ${y - 32 * s}L${X} ${y - h}`);
+  const crn = (...a) => F.h.crane(lorry, ...a);
   /* экскаватор, который смотрит влево */
   const gid = (x, y, s = .75) => `<g transform="translate(${x} ${y}) scale(-${s} ${s})">${dig(4, 0)}</g>`;
   Object.assign(F.h, { crn, gid, pit, run, env, cal, clock, book, auto, man, cube, press, bars, steel });

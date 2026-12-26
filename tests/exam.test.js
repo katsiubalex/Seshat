@@ -7,7 +7,7 @@ const vm = require('node:vm');
 
 const dir = path.join(__dirname, '..', 'exam');
 const box = { window: {} };
-for (const f of ['data', 'sims', 'pictos', 'figures', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6', 'figures7', 'figures8', 'figures9', 'figures10', 'figures11', 'figures12', 'figures13', 'figures14', 'figures15', 'figures16', 'figures17', 'figures18', 'figures19', 'figures20', 'figures21', 'figures22', 'figures23', 'figures24', 'figures25', 'figures26', 'figures27', 'figures28', 'figures29', 'figures30', 'figures31', 'figures32', 'figures33', 'figures34', 'figures35', 'figures36', 'figures37', 'lesson']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
+for (const f of ['data', 'sims', 'pictos', 'figures', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6', 'figures7', 'figures8', 'figures9', 'parts', 'figures10', 'figures11', 'figures12', 'figures13', 'figures14', 'figures15', 'figures16', 'figures17', 'figures18', 'figures19', 'figures20', 'figures21', 'figures22', 'figures23', 'figures24', 'figures25', 'figures26', 'figures27', 'figures28', 'figures29', 'figures30', 'figures31', 'figures32', 'figures33', 'figures34', 'figures35', 'figures36', 'figures37', 'lesson']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
 const { SESHAT_EXAM: D, Sims, Pictos, Figures } = box.window;
 
 test('в курсах 295 вопросов, у каждого есть план ответа, задания и известный источник', () => {
@@ -30,6 +30,14 @@ test('разделы курсов на месте: правка вопроса �
     osp: 'Законы и безопасность 8; Контроль и качество 10; Проект и участники 4; Документация 7; Способы, методы, модели 7; Стройгенплан 3; Ремонт и реконструкция 11; Управление 9; Практические вопросы 9',
   };
   for (const c of D.courses) assert.equal(c.u.map(u => u.t + ' ' + u.q.length).join('; '), want[c.id], c.id);
+});
+
+test('рисунки урока, доведённого до единого стандарта, не беднее порога', () => {
+  // урок добавляют сюда, когда его сцены перерисованы и просмотрены
+  const { MIN, count, graph, scenes } = require('../exam/tools/author/detail.js');
+  for (const [c, n] of [['evv', '1.1']]) for (const v of scenes(JSON.parse(fs.readFileSync(path.join(dir, 'content', `lesson-${c}.json`), 'utf8'))[n])) {
+    const s = Figures.V[v][1]; assert.ok(graph(v, s) || count(s) >= MIN, `${v}: ${count(s)}`);
+  }
 });
 
 test('файлы приложения подключены с текущей версией и существуют', () => {

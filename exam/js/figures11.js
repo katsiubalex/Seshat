@@ -2,7 +2,7 @@
 (function (root) {
   const F = root.Figures, { W, L, T, S, G, A, dots, tx, c, b, rep, C1, C2, dash, axes, sand, soil, dig, guy, level, bt, pipe, men, bar, sheet, stamp, stn, build, filt, fill, body, at, lorry, twr, flats, adm, rsv, niv, gauge, pl, gantt, table, flask, cyl, rig, hole, desk, lens, coin, line, cells, tv, cab, ob } = F.h;
   /* насос с двигателем на раме: x левый край, y низ, ширина 62 */
-  const pmp = (x, y, s = 1) => ob(x, y, s, b(0, -5, 62, 5, 0) + c(14, -18, 12) + c(14, -18, 5) + b(8, -42, 12, 12, 0) + b(5, -44, 18, 4, 0) + b(-6, -23, 8, 10, 0) + b(26, -21, 6, 6, 0) + b(32, -29, 28, 22, 2) + T(rep(5, i => `M34 ${-25 + i * 3.6}H58`)) + b(40, -34, 12, 5, 0) + L('M36 -7V-5M56 -7V-5'));
+  const pmp = F.h.pmp;
   const fct = (x, y, s = 1) => at(x, y, s, body('M0 0V-26L16 -38V-26L32 -38V-26L48 -38V0Z') + b(50, -58, 8, 58, 0) + T('M50 -50H58M50 -44H58') + b(5, -18, 9, 7, 0) + b(19, -18, 9, 7, 0) + b(33, -18, 9, 18, 0));
   /* отстойник в разрезе: x, верх y, ширина, глубина */
   const sett = (x, y, w, h) => { const d = `L${x + w} ${y + h * .55}L${x + w * .62} ${y + h}H${x + w * .38}L${x} ${y + h * .55}`; return W(`M${x} ${y + 6}H${x + w}${d}Z`) + S(`M${x + w * .2} ${y + h * .78}H${x + w * .8}L${x + w * .62} ${y + h}H${x + w * .38}Z`) + L(`M${x} ${y}V${y + h * .55}L${x + w * .38} ${y + h}H${x + w * .62}L${x + w} ${y + h * .55}V${y}M${x + w * .5} ${y}V${y + h * .4}`); };
@@ -17,7 +17,7 @@
   const dev = (x, y, t, w = 46) => b(x, y - 34, w, 34, 2) + b(x + 5, y - 29, w - 10, 14, 0) + tx(x + w / 2, y - 18, t, 'middle', 9) + c(x + 9, y - 7, 2.5) + c(x + 18, y - 7, 2.5) + b(x + w - 16, y - 10, 10, 5, 0);
   const therm = (x, y, h = 40, k = .5) => b(x - 3, y - h, 6, h, 3) + c(x, y, 5) + `<path class="fcur1" d="M${x} ${y}V${y - h * k}"/>` + T(rep(5, i => `M${x + 3} ${y - 8 - i * (h - 12) / 5}h4`));
   const flame = (x, y, s = 1) => at(x, y, s, body('M0 0C-12 -6 -6 -16 0 -26C4 -18 12 -10 0 0Z') + T('M0 -2C-4 -6 -2 -10 0 -13C3 -9 4 -5 0 -2Z'));
-  const tree = (x, y, s = 1) => at(x, y, s, L('M0 0V-22') + body('M0 -44C-14 -40 -14 -20 0 -16C14 -20 14 -40 0 -44Z') + T('M0 -16V-38M0 -24l-6 -6M0 -28l6 -6'));
+  const tree = F.h.tree;
   const river = (x, y, X, h) => W(`M${x} ${y}H${X}V${h}H${x}Z`) + C2(`M${x} ${y}q${(X - x) / 8} -4 ${(X - x) / 4} 0t${(X - x) / 4} 0t${(X - x) / 4} 0t${(X - x) / 4} 0`);
   const flakes = (x, y, n = 4) => rep(n, i => T(`M${x + i * 15} ${y + (i % 2) * 7 - 5}v10M${x - 4.5 + i * 15} ${y + (i % 2) * 7 - 2.5}l9 5M${x - 4.5 + i * 15} ${y + (i % 2) * 7 + 2.5}l9 -5`));
   const rain = (x, y, s = 1) => at(x, y, s, body('M-14 0C-22 0 -22 -12 -13 -12C-12 -22 4 -22 6 -14C16 -16 20 0 10 0Z') + T('M-10 4l-4 9M-1 4l-4 9M8 4l-4 9'));

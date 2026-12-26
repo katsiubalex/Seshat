@@ -40,7 +40,7 @@ test('рисунки урока, доведённого до единого ст
   }
 });
 
-test('труба не идёт через ферму крыши и поверх насоса', () => assert.deepEqual(require('../exam/tools/author/cross.js')(), []));
+test('труба не идёт через ферму и насос, оборудование помещается в здание, углы труб сомкнуты', () => assert.deepEqual(require('../exam/tools/author/cross.js')(), []));
 
 test('служебные экраны показывают знак Сешат', () => {
   const app = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8');

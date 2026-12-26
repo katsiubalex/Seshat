@@ -86,8 +86,15 @@ test('у каждого вопроса есть схема, у схемы не �
   }
   for (const [id, f] of Object.entries(Figures.F)) {
     assert.ok(f.t && f.l.length >= 4 && new Set(f.l.map(x => x[0])).size === f.l.length, id);
-    for (const [n, x, y] of f.l) assert.ok(n && x >= 10 && x <= 330 && y >= 10 && y <= 202, `${id}: номер «${n}» за краем`);
+    for (const [n, x, y] of f.l) assert.ok(n && x >= 10 && x <= 330 && y >= 10 && y <= (f.h || 212) - 10, `${id}: номер «${n}» за краем`);
     assert.ok(!/NaN|undefined/.test(Figures.svg(id)), id);
+  }
+});
+
+test('схема вопроса подписывает все слова глоссария; список растёт с каждым переделанным уроком', () => {
+  for (const [c, n] of [['evv', '1.14']]) {
+    const q = D.courses.find(x => x.id === c).q.find(x => x.n === n), l = q.g.flatMap(g => Figures.F[g].l.map(x => x[0]));
+    for (const g of q.l.s.flatMap(s => s.g || [])) assert.ok(l.some(x => new RegExp(g[2], 'i').test(x)), `${c} ${n}: на схеме нет «${g[0]}»`);
   }
 });
 
@@ -438,7 +445,7 @@ test('рисунки: оси графиков подписаны, надписи
       return { t: m[2], x: a === 'end' ? x - w : a === 'middle' ? x - w / 2 : x, w, y: at(m[1], 'y') - 7, h: 7 };
     }), p = f.l.map((q, i) => ({ t: `№ ${i + 1}`, x: q[1] - 7, y: q[2] - 7, w: 14, h: 14 })), all = [...t, ...p];
     all.forEach((a, i) => {
-      assert.ok(a.x > -2 && a.x + a.w < 342 && a.y > -2 && a.y + a.h < 213, `${id}: за краем ${a.t}`);
+      assert.ok(a.x > -2 && a.x + a.w < 342 && a.y > -2 && a.y + a.h < (f.h || 212) + 1, `${id}: за краем ${a.t}`);
       for (const b of all.slice(i + 1)) assert.ok(Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) < 1 || Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) < 1, `${id}: ${a.t} и ${b.t}`);
     });
   }
@@ -512,10 +519,10 @@ test('сцены уроков: надписи не налезают друг н�
     const n = k => +(a.match(new RegExp(` ${k}="([-\\d.]+)"`)) || [])[1], z = +(a.match(/font-size[:=]"?([\d.]+)/) || [])[1] || 14, w = t.length * z * 6 / 14, e = (a.match(/anchor[:=]"?(\w+)/) || [])[1];
     return { t, x: n('x') - (e === 'end' ? w : e === 'middle' ? w / 2 : 0), w, y: n('y') - z * .5, h: z * .5 };
   });
-  const bad = svg => { const l = labels(svg), o = []; l.forEach((a, i) => { if (!(a.x > -2 && a.x + a.w < 342 && a.y > -1 && a.y + a.h < 131)) o.push('за краем: ' + a.t); for (const b of l.slice(i + 1)) if (Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 1 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 1) o.push(`${a.t} и ${b.t}`); }); return o.join('; '); };
+  const bad = (svg, h = 130) => { const l = labels(svg), o = []; l.forEach((a, i) => { if (!(a.x > -2 && a.x + a.w < 342 && a.y > -1 && a.y + a.h < h + 1)) o.push('за краем: ' + a.t); for (const b of l.slice(i + 1)) if (Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 1 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 1) o.push(`${a.t} и ${b.t}`); }); return o.join('; '); };
   assert.ok(bad(Figures.h.tx(180, 24, 'открыто для осмотра только сейчас')), 'проверка видит надпись за краем');
   assert.ok(bad(Figures.h.tx(20, 24, 'проект') + Figures.h.tx(30, 26, 'грунт')), 'проверка видит наложение');
-  for (const id in Figures.V) assert.equal(bad(Figures.V[id][1]), '', id);
+  for (const id in Figures.V) assert.equal(bad(Figures.V[id][1], Figures.V[id][2]), '', id);
 });
 
 test('страницы не обещают урок к каждому вопросу, пока уроки есть не везде', () => {

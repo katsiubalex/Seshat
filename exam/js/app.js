@@ -155,7 +155,9 @@
   const uIcon = (c, n) => c.u.find(u => u.q.includes(n)).i;
   const thes = (a, k = 0) => `<ol class="th">${a.map((x, i) => `<li><span>${i + 1 + k}</span><span>${esc(x)}</span></li>`).join('')}</ol>`;
   const figure = id => `<div class="figbox">${Figures.svg(id)}<div class="leg">${Figures.F[id].l.map((x, i) => `<button data-a="pin" data-v="${i}"><span class="n">${i + 1}</span><span>${x[0]}</span></button>`).join('')}</div></div>`;
-  const ill = (id, sm) => `<div class="ill${sm ? ' sm' : ''}">${Figures.pic(id)}</div>`;
+  /* у высокого рисунка размер задаёт ширина, иначе он сожмётся до высоты карточки */
+  const tall = id => (Figures.V[id] || [])[2] || (Figures.F[id] || {}).h;
+  const ill = (id, sm) => `<div class="ill${sm && !tall(id) ? ' sm' : ''}">${Figures.pic(id)}</div>`;
   /* схема с номерами и подписями рядом с объяснением */
   const illN = id => `<div class="ill">${Figures.svg(id)}<ol class="lgs">${Figures.F[id].l.map((x, i) => `<li><b>${i + 1}</b>${esc(x[0])}</li>`).join('')}</ol></div>`;
   /* рисунок к заданию: свой, если он нарисован; иначе схема вопроса, если её надписи не выдают ответ, иначе фото, иначе пиктограмма раздела */

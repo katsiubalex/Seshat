@@ -332,7 +332,7 @@ test('полный урок: тренажёр графика считает ве
 
 test('язык принятых уроков и уроков на приёмке: нет разговорных оборотов', () => {
   const A = JSON.parse(fs.readFileSync(path.join(dir, 'content', 'approved.json'), 'utf8'));
-  const bad = /закон говорит|\d-ФЗ (?:говорит|отвечает|ведёт)|открыть первым|загородил|стройк|что верно\?|чего добиться|сделал[аи]? дела/i;
+  const bad = /закон говорит|\d-ФЗ (?:говорит|отвечает|ведёт)|открыть первым|загородил|(?<![а-яё])стройк|что верно\?|чего добиться|сделал[аи]? дела/i;
   for (const [c, n] of [...Object.entries(A).flatMap(([c, l]) => l.map(n => [c, n])), ...Object.entries(JSON.parse(fs.readFileSync(path.join(dir, 'content', 'review.json'), 'utf8'))).flatMap(([c, l]) => l.map(n => [c, n]))]) {
     const q = D.courses.find(x => x.id === c).q.find(x => x.n === n);
     assert.equal((JSON.stringify([q.l, q.x, q.th]).match(bad) || [''])[0], '', `${c} ${n}`);

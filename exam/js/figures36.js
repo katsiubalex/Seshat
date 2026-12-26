@@ -1,9 +1,9 @@
 /* Пуск, контроль, хлор, реагенты, смешение: уроки 2.1–2.8 */
 (function (root) {
   const F = root.Figures, { W, L, T, S, G, A, tx, c, b, rep, dash, sand, guy, sheet, build, fill, body, at, lorry, flats, gauge, tree, vlv, cal, clock, wrench, vdim, hyd, sun } = F.h;
-  const CO = ['var(--gold)', 'var(--blue)', 'var(--waste)'];
+  const CO = ['var(--gold)', 'var(--sup)', 'var(--waste)', 'var(--blue)', 'var(--dis)'];
   const ink = (d, i, w = 2.4) => `<path fill="none" stroke="${CO[i]}" stroke-width="${w}" stroke-linejoin="round" d="${d}"/>`;
-  const ship = (x, y, s = 1) => at(x, y, s, body('M0 -16H128L116 6H10Z') + b(12, -42, 26, 26, 0) + b(18, -54, 14, 12, 0) + W('M16 -38h6v6h-6zM28 -38h6v6h-6z') + T('M16 -38h6v6h-6zM28 -38h6v6h-6z') + rep(3, i => b(46 + i * 24, -26, 20, 10, 0)) + L('M25 -54V-66'));
+  const ship = (x, y, s = 1) => at(x, y, s, body('M0 -16H128L116 6H10Z') + b(12, -42, 26, 26, 0) + b(18, -54, 14, 12, 0) + T('M16 -38h6v6h-6zM28 -38h6v6h-6z') + rep(3, i => b(46 + i * 24, -26, 20, 10, 0)) + L('M25 -54V-66'));
   const light = (x, y, s = 1) => at(x, y, s, body('M-12 0L-7 -58H7L12 0Z') + S('M-11 -14L-10 -28H10L11 -14Z') + b(-10, -62, 20, 4, 0) + b(-6, -74, 12, 12, 0) + body('M-8 -74L0 -84L8 -74Z') + T('M0 -74V-62'));
   const kub = (x, y, s = 1) => at(x, y, s, b(0, -40, 40, 36, 2) + T('M10 -40V-4M20 -40V-4M30 -40V-4M0 -28H40M0 -16H40') + b(15, -44, 10, 4, 1) + b(-2, -4, 44, 4, 0));
   /* стол: верх столешницы на 26 выше пола */

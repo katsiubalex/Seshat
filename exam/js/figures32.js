@@ -1,10 +1,10 @@
 /* Эксплуатация, скважины 1.16–1.19, 1.29: сцены уроков и заданий. */
 (function (root) {
   const F = root.Figures, { W, L, T, S, G, A, dots, tx, c, b, rep, dash, sand, dig, guy, sheet, fill, body, at, lorry, adm, gauge, flask, cyl, rig, tree, vlv, crn, cal, clock, book, vdim, fish, sun } = F.h;
-  const CO = ['var(--gold)', 'var(--blue)', 'var(--waste)'];
+  const CO = ['var(--gold)', 'var(--sup)', 'var(--waste)', 'var(--blue)', 'var(--dis)'];
   const ink = (d, i, w = 2.4) => `<path fill="none" stroke="${CO[i]}" stroke-width="${w}" stroke-linejoin="round" d="${d}"/>`;
   const col = (x, y, w, h, i) => `<rect x="${x}" y="${y - h}" width="${w}" height="${h}" fill="${CO[i]}" fill-opacity=".8" stroke="currentColor" stroke-width="1.2"/>`;
-  const ship = (x, y, s = 1) => at(x, y, s, body('M0 -16H128L116 6H10Z') + b(12, -42, 26, 26, 0) + b(18, -54, 14, 12, 0) + W('M16 -38h6v6h-6zM28 -38h6v6h-6z') + T('M16 -38h6v6h-6zM28 -38h6v6h-6z') + rep(3, i => b(46 + i * 24, -26, 20, 10, 0)) + L('M25 -54V-66'));
+  const ship = (x, y, s = 1) => at(x, y, s, body('M0 -16H128L116 6H10Z') + b(12, -42, 26, 26, 0) + b(18, -54, 14, 12, 0) + T('M16 -38h6v6h-6zM28 -38h6v6h-6z') + rep(3, i => b(46 + i * 24, -26, 20, 10, 0)) + L('M25 -54V-66'));
   const light = (x, y, s = 1) => at(x, y, s, body('M-12 0L-7 -58H7L12 0Z') + S('M-11 -14L-10 -28H10L11 -14Z') + b(-10, -62, 20, 4, 0) + b(-6, -74, 12, 12, 0) + body('M-8 -74L0 -84L8 -74Z') + T('M0 -74V-62'));
   const pylon = (x, y, s = 1) => at(x, y, s, L('M-12 0L-3 -60H3L12 0M-16 -44H16M-12 -54H12') + T('M-10 -10L7 -28L-6 -44M10 -10L-7 -28L6 -44') + dots([[-16, -41], [16, -41], [-12, -51], [12, -51]], 1.6));
   /* полка с папками */
@@ -24,7 +24,7 @@
   /* рыбоводный бассейн */
   const fpl = (x, y, w) => b(x, y - 30, w, 30, 2) + W(`M${x + 3} ${y - 23}H${x + w - 3}V${y - 3}H${x + 3}Z`) + fish(x + w * .32, y - 13, .7) + fish(x + w * .7, y - 11, .6);
   /* дачный дом */
-  const hut = (x, y, s = 1) => at(x, y, s, b(0, -28, 40, 28, 0) + S('M-6 -28H46L20 -50Z') + W('M6 -21h12v10h-12z') + T('M6 -21h12v10h-12z') + b(24, -20, 10, 20, 0));
+  const hut = (x, y, s = 1) => at(x, y, s, b(0, -28, 40, 28, 0) + S('M-6 -28H46L20 -50Z') + T('M6 -21h12v10h-12z') + b(24, -20, 10, 20, 0));
   const fl = (y = 114) => L(`M4 ${y}H336`);
   const sep = (...a) => T(a.map(x => `M${x} 20V122`).join(''));
   /* грунт с водоносным песком: g — поверхность, f — кровля песка */

@@ -1,12 +1,12 @@
 /* Рисунки уроков «Эксплуатация систем ВиВ»: поверхностные водозаборы */
 (function (root) {
   const F = root.Figures, { W, L, T, G, A, dots, tx, c, b, rep, dash, sand, guy, sheet, build, fill, body, at, flats, rsv, gauge, flask, cyl, hall, pmp, tree, bags, crn, cal, clock, book, wrench, barge, vdim, fish, sun } = F.h;
-  const CO = ['var(--gold)', 'var(--blue)', 'var(--waste)'];
+  const CO = ['var(--gold)', 'var(--sup)', 'var(--waste)', 'var(--blue)', 'var(--dis)'];
   const ink = (d, i, w = 2.4) => `<path fill="none" stroke="${CO[i]}" stroke-width="${w}" stroke-linejoin="round" d="${d}"/>`;
   const reed = (x, y, n) => T(rep(n, i => `M${x + i * 6} ${y}V${y - 18 - i % 3 * 4}`)) + rep(n, i => `<rect x="${x + i * 6 - 1.4}" y="${y - 24 - i % 3 * 4}" width="2.8" height="7" rx="1.4" fill="var(--waste)"/>`);
   /* причал на сваях: y — верх настила, Y — дно */
   const pier = (x, y, w, Y) => L(rep(Math.floor(w / 30), i => `M${x + 10 + i * 30} ${y + 6}V${Y}M${x + 15 + i * 30} ${y + 6}V${Y}`)) + b(x, y, w, 6, 0);
-  const ship = (x, y, s = 1) => at(x, y, s, body('M0 -16H128L116 6H10Z') + b(12, -42, 26, 26, 0) + b(18, -54, 14, 12, 0) + W('M16 -38h6v6h-6zM28 -38h6v6h-6z') + T('M16 -38h6v6h-6zM28 -38h6v6h-6z') + rep(3, i => b(46 + i * 24, -26, 20, 10, 0)) + L('M25 -54V-66'));
+  const ship = (x, y, s = 1) => at(x, y, s, body('M0 -16H128L116 6H10Z') + b(12, -42, 26, 26, 0) + b(18, -54, 14, 12, 0) + T('M16 -38h6v6h-6zM28 -38h6v6h-6z') + rep(3, i => b(46 + i * 24, -26, 20, 10, 0)) + L('M25 -54V-66'));
   const boat = (x, y, s = 1) => at(x, y, s, body('M0 -8H44L36 4H6Z') + T('M10 -8v6M22 -8v6'));
   /* полка с папками */
   const shelf = (x, y, w, n) => b(x, y - 70, w, 70, 0) + L(`M${x} ${y - 47}h${w}M${x} ${y - 24}h${w}`) + T(rep(3, j => rep(n, i => `M${x + 5 + i * (w - 10) / n} ${y - 50 + j * 23}v-15h${(w - 10) / n - 2}v15`)));
@@ -63,7 +63,7 @@
   /* льдина на воде */
   const flo = (x, y, w, h = 8) => body(`M${x} ${y - h * .4}L${x + w * .2} ${y - h}L${x + w * .8} ${y - h * .8}L${x + w} ${y - h * .2}L${x + w * .85} ${y + h * .6}L${x + w * .15} ${y + h * .5}Z`) + T(`M${x + w * .25} ${y - h * .4}h${w * .4}`);
   /* землесос: понтон с грунтозаборной трубой */
-  const zem = (x, y, Y) => body(`M${x} ${y - 8}h74l-6 10h-62z`) + b(x + 34, y - 26, 26, 18, 0) + W(`M${x + 38} ${y - 22}h8v7h-8z`) + T(`M${x + 38} ${y - 22}h8v7h-8zM${x + 50} ${y - 22}h6v7h-6z`) + L(`M${x + 10} ${y - 8}V${y - 28}L${x - 16} ${y - 6}`) + ink(`M${x + 24} ${y - 8}L${x - 22} ${Y - 5}`, 2, 3.4) + body(`M${x - 30} ${Y}l4 -9h10l4 9z`);
+  const zem = (x, y, Y) => body(`M${x} ${y - 8}h74l-6 10h-62z`) + b(x + 34, y - 26, 26, 18, 0) + T(`M${x + 38} ${y - 22}h8v7h-8zM${x + 50} ${y - 22}h6v7h-6z`) + L(`M${x + 10} ${y - 8}V${y - 28}L${x - 16} ${y - 6}`) + ink(`M${x + 24} ${y - 8}L${x - 22} ${Y - 5}`, 2, 3.4) + body(`M${x - 30} ${Y}l4 -9h10l4 9z`);
   /* месяц и звёзды */
   const mun = (x, y, r = 9) => body(`M${x} ${y - r}A${r} ${r} 0 1 0 ${x + r} ${y}A${r * .8} ${r * .8} 0 0 1 ${x} ${y - r}Z`) + T(`M${x + 24} ${y - 6}v6M${x + 21} ${y - 3}h6M${x + 40} ${y + 6}v6M${x + 37} ${y + 9}h6`);
   /* настольный телефон */

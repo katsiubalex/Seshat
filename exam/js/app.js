@@ -27,10 +27,10 @@
   const ts = () => Store.s.meta;
   const cur = () => C.find(c => c.id === ts().c) || C[0];
   const Q = (c, n) => c.q.find(q => q.n === String(n));
-  /* нормативные документы стоят своим разделом: полное название, о чём документ и какие места нужны; список собран из источников вопроса, поэтому он полный */
+  /* нормативные документы стоят своим разделом как материал темы: полное название и о чём документ, без ссылок; адреса и пункты стоят в «Источниках» */
   const isDoc = ([k]) => D.src[k][2];
-  const docs = q => q.s.filter(isDoc).map(([k, d]) => { const [, u, t, a] = D.src[k]; return `<div><dt>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${nb(t)}</a>` : nb(t)}</dt><dd>${nb(a)}${d ? ` По теме вопроса: ${nb(d)}.` : ''}</dd></div>`; }).join('');
-  const srcs = q => q.s.filter(x => !isDoc(x)).map(([k, d]) => { const s = D.src[k]; return `<li>${s[1] ? `<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>` : esc(s[0])}${d ? ', ' + esc(d) : ''}</li>`; }).join('');
+  const docs = q => q.s.filter(isDoc).map(([k]) => { const [, , t, a] = D.src[k]; return `<div><dt>${nb(t)}</dt><dd>${nb(a)}</dd></div>`; }).join('');
+  const srcs = q => q.s.map(([k, d]) => { const s = D.src[k]; return `<li>${s[1] ? `<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>` : esc(s[0])}${d ? ', ' + esc(d) : ''}</li>`; }).join('');
   /* место в списке вопросов каждого курса: число пикселей или номер вопроса, к которому нужно вернуться */
   const pos = {};
   let tab = 'path', view = null, filter = '', L = null, E = null, timer = 0;
@@ -73,6 +73,14 @@
     if (!left) return `${w}. Все вопросы пройдены`; const k = Math.ceil(left / d); return `${w}: по ${k} ${plural(k, 'вопросу', 'вопроса', 'вопросов')} в день`;
   }
 
+  /* состояние вопроса, одно для списка и страницы вопроса: пройден, пройден и пора повторить, начат, не начат (без подписи) */
+  function state(c, q) {
+    const r = Store.rec(c.id, q.n), g = Lesson.has(c, q) && Lesson.find(Store.s.go.l, c.id, q.n), d = r ? r[2] - Store.day() : 0;
+    if (g) { const p = Math.max(4, Math.round(100 * Math.min(g.i, g.k) / g.k)); return { k: r && r[0] ? 'on' : 'part', p, i: '', t: `${r && r[0] ? 'Пройден, повторение начато' : 'Начат'}: ${Lesson.step(g)}`, s: 'part' }; }
+    if (r && r[0]) return d <= 0 ? { k: 'on', i: '↻', t: 'Пройден, пора повторить', s: 'weak' } : { k: 'on', i: '✓', t: `Пройден, повторение через ${d} ${plural(d, 'день', 'дня', 'дней')}`, s: 'done' };
+    return r ? { k: '', i: '↻', t: 'Не пройден, нужно повторить', s: 'weak' } : null;
+  }
+  const stText = s => s ? `<span class="pst ${s.s}"${s.p ? ` style="--p:${s.p}"` : ''}><i aria-hidden="true">${s.i}</i>${s.t}</span>` : '';
   /* курс */
   function vPath(typing) {
     const c = cur(), dn = doneN(c), next = nextOf(c), day = Store.day(), f = filter.trim().toLowerCase();
@@ -80,8 +88,8 @@
     c.u.forEach(u => {
       const qs = u.q.map(n => Q(c, n)).filter(q => !f || q.t.toLowerCase().includes(f) || label(q.n).toLowerCase() === f || label(q.n).endsWith('.' + f)); if (!qs.length) return;
       const k = u.q.filter(n => (Store.rec(c.id, n) || [0])[0]).length;
-      body += `<section><div class="unit"><span class="ic">${icon(u.i)}</span><div class="g"><h2>${esc(u.t)}</h2><span class="sm mut"><span class="num">${k}</span> из <span class="num">${u.q.length}</span></span></div></div><div class="nodes">` +
-        qs.map(q => { const r = Store.rec(c.id, q.n), on = r && r[0], weak = on && r[2] <= day; return `<button class="node ${on ? 'on' : ''} ${weak ? 'weak' : ''} ${q.n === next && !f ? 'next' : ''}" data-a="q" data-v="${q.n}"><span class="dot num">${label(q.n)}</span><span class="tx">${q.l ? '<span class="st sm">Урок с тренажёром' + mark(q.l.ok ? 'alpha' : 'beta') + '</span>' : ''}${esc(q.t)}</span></button>`; }).join('') + '</div></section>';
+      body += `<section><div class="unit"><span class="ic">${icon(u.i)}</span><div class="g"><h2>${esc(u.t)}</h2><span class="sm mut">Пройдено <span class="num">${k}</span> из <span class="num">${u.q.length}</span></span></div></div><div class="nodes">` +
+        qs.map(q => { const s = state(c, q); return `<button class="node ${s ? s.k : ''} ${q.n === next && !f ? 'next' : ''}"${s && s.p ? ` style="--p:${s.p}"` : ''} data-a="q" data-v="${q.n}"><span class="dot num">${label(q.n)}</span><span class="tx">${q.l ? '<span class="st sm">Урок с тренажёром' + mark(q.l.ok ? 'alpha' : 'beta') + '</span>' : ''}<span class="tt">${esc(q.t)}</span>${stText(s)}</span></button>`; }).join('') + '</div></section>';
     });
     /* одна кнопка к делу: начатый урок, если его нет, следующий непройденный вопрос */
     const g = Lesson.last(Store.s.go.l, c.id), go = g && Q(c, g.n) && Lesson.has(c, Q(c, g.n)) ? g.n : next, on = go && g && go === g.n;
@@ -155,8 +163,8 @@
     /* порядок страницы задан заказчиком (RULES.md): фото, схема, урок, глоссарий, документы, конспект */
     const pics = q.g.map(g => `<section class="card stack"><h3>${Figures.F[g].t}</h3>${figure(g)}</section>`);
     show(`<div class="stack"><div class="lt"><button class="ib" data-a="back" aria-label="Назад">${IC.back}</button><span class="mut">${full(q.n)}</span></div>
-      <h1>${esc(q.t)}</h1>${r && r[0] ? `<p class="sm mut">${r[2] <= Store.day() ? 'Пора повторить' : `Повторение через ${r[2] - Store.day()} ${plural(r[2] - Store.day(), 'день', 'дня', 'дней')}`}</p>` : ''}
-      ${g ? `<p class="sm mut">Урок начат, ${Lesson.step(g)}. <button class="lnk" data-a="anew">Начать заново</button></p>` : ''}
+      <h1>${esc(q.t)}</h1>${stText(state(c, q))}
+      ${g ? '<p class="sm"><button class="lnk" data-a="anew">Начать урок заново</button></p>' : ''}
       ${(q.p || []).map(p => photo(p, 1)).join('')}
       ${pics.join('')}
       ${q.l ? `<section class="card stack"><h3>Урок с тренажёром${mark(q.l.ok ? 'alpha' : 'beta')}</h3><p>${esc(q.l.h)}</p><p class="mut">После урока вы сможете:</p><ul class="src">${q.l.c.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
@@ -166,7 +174,7 @@
       <section class="card stack"><h3>План ответа</h3>${thes(q.th)}</section>
       ${q.f.length && !q.fd ? `<section class="card stack"><h3>${['eco', 'osp'].includes(cur().id) ? 'Порядок' : 'Технологическая схема'}</h3>${q.f.map(flow).join('')}</section>` : ''}
       ${q.z.map((z, i) => `<section class="card stack sim" data-sim="${z}"></section>`).join('')}
-      ${q.s.every(isDoc) ? '' : `<section class="card stack" style="gap:8px"><h3>${q.s.some(isDoc) ? 'Другие источники' : 'Источники'}</h3><ul class="src sm">${srcs(q)}</ul></section>`}</div>`,
+      <section class="card stack" style="gap:8px"><h3>Источники</h3><ul class="src sm">${srcs(q)}</ul></section></div>`,
       !les ? '<div class="foot"><div><button class="btn" data-a="tell">Пересказать и сверить с планом</button></div></div>' : `<div class="foot"><div style="grid-template-columns:1fr 1.4fr"><button class="btn sec" data-a="tell">Пересказ</button><button class="btn" data-a="learn">${g ? 'Продолжить урок' : r && r[0] ? 'Повторить урок' : 'Начать урок'}</button></div></div>`);
     app.querySelectorAll('[data-sim]').forEach(b => sim(b, b.dataset.sim));
   }
@@ -431,6 +439,7 @@
   function demo(u) {
     const c = cur(), v = u.get('demo'), root = document.documentElement; ts().theme = u.get('theme') || 'auto'; theme(); root.className = 'kind-' + c.k;
     c.q.slice(0, 6).forEach((q, i) => { Store.s.p[c.id].q[q.n] = [1, 1, Store.day() + (i > 3 ? 3 : 0), 0]; });
+    const pq = c.q[6]; if (pq && (v === 'path' || !v) && Lesson.has(c, pq)) Store.s.go.l = [{ c: c.id, n: pq.n, i: 8, k: 19, a: [], b: 0 }];
     if (v === 'step') {
       Store.s.p[c.id].q = {}; view = null; startLesson(Q(c, u.get('q'))); root.dataset.steps = L.steps.map(s => s.l ? s.l.k : s.x ? 'x' + s.x.k : Object.keys(s)[0]).join();
       const n = +u.get('step') || 0; if (n) { L.i = L.top = n; vL(); }

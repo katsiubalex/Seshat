@@ -560,3 +560,26 @@ test('окно курсов: отмечен выбранный курс, фок�
   assert.ok(f.includes("c.id === cur().id ? ' aria-current=\"true\"'") && /showModal\(\); d\.querySelector\('\[aria-current\]'\)\.focus\(\)/.test(f));
   assert.ok(css.includes('.dlg .li[aria-current]{background:var(--acs)') && css.includes('[data-tap] button:focus-visible{outline:0}'));
 });
+
+test('среда в трубах: у воды, стоков, воздуха и реагента свои цвета, белая труба только пустая', () => {
+  const js = f => fs.readFileSync(path.join(dir, 'js', f), 'utf8');
+  assert.match(js('figures9.js'), /MED = \{ w: 'var\(--sup\)', s: 'var\(--waste\)', a: 'var\(--blue\)', r: 'var\(--dis\)'/);
+  for (const f of fs.readdirSync(path.join(dir, 'js')).filter(f => /^figures\d*\.js$/.test(f))) { const m = js(f).match(/const CO = \[(.*?)\]/); if (m) assert.match(m[1], /^'var\(--gold\)', 'var\(--sup\)', 'var\(--waste\)'/, f); }
+});
+
+test('карточки: номер и предмет без слова «место»; документы темы без ссылок, все адреса в источниках', () => {
+  for (const c of D.courses) for (const q of c.q.filter(q => q.l)) for (const s of q.l.s) for (const x of s.i || []) assert.doesNotMatch(String(x[0]), /^Место \d/, `${c.id} ${q.n}`);
+  const s = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8'), at = s.indexOf('docs = q =>'), docs = s.slice(at, s.indexOf('\n', at));
+  assert.ok(at > 0 && !docs.split('srcs =')[0].includes('href')); assert.match(s, /srcs = q => q\.s\.map\(/);
+});
+
+test('пары «вопрос и ответ»: жирный только термин', () => {
+  const b = { window: {} }; for (const f of ['lab', 'teach']) { vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), b); b.Lab = b.window.Lab; }
+  const { Teach } = b.window; Teach.render({ k: 'text', h: '', p: '' }, { box: { innerHTML: '', querySelector: () => ({}), querySelectorAll: () => [] }, esc: String, foot() {}, pic: () => '', words: [], show() {} });
+  assert.equal(Teach.term('Надёжность: вода есть всегда'), '<b>Надёжность</b>: вода есть всегда'); assert.equal(Teach.term('2. Ремонт'), '<b>2. Ремонт</b>');
+});
+
+test('состояние вопроса: одна функция для списка и страницы, пройденный остаётся пройденным и при повторении', () => {
+  const s = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8'), f = s.slice(s.indexOf('function state(c, q)'), s.indexOf('const stText'));
+  assert.equal(s.split('stText(').length - 1, 2); assert.match(f, /d <= 0 \? \{ k: 'on'/); for (const w of ['Начат', 'Пройден, пора повторить', 'Пройден, повторение через', 'Не пройден']) assert.ok(f.includes(w), w);
+});

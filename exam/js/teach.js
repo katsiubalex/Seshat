@@ -8,7 +8,9 @@
   const NEXT = btn('a="next"', 'Дальше'), par = a => (a || []).map(t => `<p>${esc(t)}</p>`).join('');
   /* три вида, которые нельзя спутать (RULES.md, «Вид»): вопрос со знаком «?», вариант ответа с буквой, слово в словаре без рамки */
   const ask = (h, tag = 'p') => `<${tag} class="ask"><i aria-hidden="true">?</i><span>${h}</span></${tag}>`, letter = i => `<i class="lt1" aria-hidden="true">${'АБВГДЕЖЗ'[i]}</i>`;
-  const flow = a => `<ol class="qa">${a.map((x, i) => { const q = x[0].endsWith('?'); return `<li class="${q ? 'qn' : ''}"><i aria-hidden="true">${q ? '?' : i + 1}</i><b>${esc(x[0])}</b>${q ? '<i class="to" aria-hidden="true">→</i>' : ''}<span>${esc(x[1])}</span></li>`; }).join('')}</ol>`;
+  /* жирным только термин: слова до двоеточия, а если двоеточия нет, весь короткий ответ; каждая часть «термин: пояснение» размечается отдельно */
+  const term = t => { const a = t.split(/(?<=\.)\s+(?=[А-ЯЁA-Z])/).reduce((r, x) => { if (r.length && /^\d+\.$/.test(r[r.length - 1])) r[r.length - 1] += ' ' + x; else r.push(x); return r; }, []); const c = a.some(x => /:\s/.test(x)); return a.map((x, i) => { const k = x.search(/:\s/); return k > 0 ? `<b>${esc(x.slice(0, k))}</b>${esc(x.slice(k))}` : !c && !i && x.length <= 70 ? `<b>${esc(x)}</b>` : esc(x); }).join(' '); };
+  const flow = a => `<ol class="qa">${a.map((x, i) => { const q = x[0].endsWith('?'); return `<li class="${q ? 'qn' : ''}"><i aria-hidden="true">${q ? '?' : i + 1}</i><b>${esc(x[0])}</b>${q ? '<i class="to" aria-hidden="true">→</i>' : ''}<span>${q ? term(x[1]) : esc(x[1])}</span></li>`; }).join('')}</ol>`;
   /* термины урока: в объяснении открыты, в тренажёре свёрнуты, если слово не новое */
   const list = t => `<dl class="gl">${t.map(x => `<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>`;
   const words = () => s.k === 'text' ? s.t && s.t.length ? `<h2>Новые термины</h2>${list(s.t)}` : '' : api.words.length ? `<details class="wd" ${s.t && s.t.length ? 'open' : ''}><summary>${s.t && s.t.length ? 'Новые термины' : 'Глоссарий урока'}</summary>${list(s.t || api.words)}</details>` : '';
@@ -147,5 +149,5 @@ const c = parts(s);
       }
     } else if (s.k === 'tell') { if (n && !S.open) H.open(); else if (!n && S.open) back(); }
   }
-  root.Teach = { back, wins, win, peek, ask, split, parts, letter, KINDS: Object.keys(V), verdict, list: (t, e) => { api = api || {}; api.esc = e; return list(t); }, get: () => [s, api, S], set: a => { [s, api, S] = a; box = api.box; }, render(step, a) { s = step; api = a; S = {}; box = a.box; V[s.k](); }, act(k, v, b) { H[k](v, b); } };
+  root.Teach = { term, back, wins, win, peek, ask, split, parts, letter, KINDS: Object.keys(V), verdict, list: (t, e) => { api = api || {}; api.esc = e; return list(t); }, get: () => [s, api, S], set: a => { [s, api, S] = a; box = api.box; }, render(step, a) { s = step; api = a; S = {}; box = a.box; V[s.k](); }, act(k, v, b) { H[k](v, b); } };
 })(window);

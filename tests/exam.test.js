@@ -103,7 +103,7 @@ test('у каждого вопроса есть схема, у схемы не �
 test('схема вопроса подписывает все слова глоссария: принятые уроки и урок на приёмке', () => {
   const ok = JSON.parse(fs.readFileSync(path.join(dir, 'content', 'approved.json'), 'utf8')), list = Object.entries(ok).flatMap(([c, l]) => l.map(n => [c, n])), key = ([c, n]) => c + n;
   for (const [c, l] of Object.entries(JSON.parse(fs.readFileSync(path.join(dir, 'content', 'review.json'), 'utf8')))) for (const n of l) if (!list.some(x => key(x) === c + n)) list.push([c, n]);
-  const has = (l, [name, , re]) => (re && new RegExp(re, 'i').test(l)) || name.replace(/[,(].*/, '').toLowerCase().split(/\s+/).filter(w => w.length > 2).every(w => l.toLowerCase().includes(w.slice(0, Math.max(3, w.length - 2))));
+  const has = (l, [name, , re]) => (re && new RegExp(re.replaceAll('\\w', '[а-яё]'), 'i').test(l)) || name.replace(/[,(].*/, '').toLowerCase().split(/\s+/).filter(w => w.length > 2).every(w => l.toLowerCase().includes(w.slice(0, Math.max(3, w.length - 2))));
   for (const [c, n] of list) {
     const q = D.courses.find(x => x.id === c).q.find(x => x.n === n), l = q.g.flatMap(g => [...Figures.F[g].l.map(x => x[0]), ...[...Figures.F[g].s.matchAll(/<text[^>]*>([^<]*)/g)].map(x => x[1])]), g = q.l.s.flatMap(s => s.t || []);
     assert.ok(g.length >= 5, `${c} ${n}: слова глоссария не найдены`);
@@ -198,7 +198,7 @@ test('у каждой расчётной задачи есть разбор, в�
     }
     assert.ok(Math.abs(last - x.a) > 1e-9, id + ': ответ примера совпал с ответом задачи');
   }
-  assert.equal(n, 183);
+  assert.equal(n, 184);
 });
 
 test('место в уроке: восстановление, возврат ошибок, смена состава, не больше восьми записей', async () => {

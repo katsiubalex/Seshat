@@ -655,3 +655,13 @@ test('состояние вопроса: одна функция для спис
   const s = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8'), f = s.slice(s.indexOf('function state(c, q)'), s.indexOf('const stText'));
   assert.equal(s.split('stText(').length - 1, 2); assert.match(f, /d <= 0 \? \{ k: 'on'/); for (const w of ['Начат', 'Пройден, пора повторить', 'Пройден, повторение через', 'Не пройден']) assert.ok(f.includes(w), w);
 });
+
+test('термин глоссария введён в курсе один раз среди доведённых уроков', () => {
+  /* принятый урок osp 2 оставлен как есть до слова заказчика */
+  const keep = ['osp 2: «Технический регламент» уже в 1'];
+  const read = f => JSON.parse(fs.readFileSync(path.join(dir, 'content', f), 'utf8')), done = [read('approved.json'), read('review.json')], bad = [];
+  for (const c of D.courses) { const seen = {};
+    for (const q of c.q) if (q.l && done.some(d => (d[c.id] || []).map(String).includes(String(q.n)))) for (const s of q.l.s) for (const g of s.t || []) {
+      const k = g[0].toLowerCase(); if (seen[k]) bad.push(`${c.id} ${q.n}: «${g[0]}» уже в ${seen[k]}`); else seen[k] = q.n; } }
+  assert.deepEqual(bad.filter(x => !keep.includes(x)), []);
+});

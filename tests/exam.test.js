@@ -35,7 +35,7 @@ test('разделы курсов на месте: правка вопроса �
 test('рисунки урока, доведённого до единого стандарта, не беднее порога', () => {
   // все принятые уроки и урок на приёмке
   const { MIN, count, graph, scenes } = require('../exam/tools/author/detail.js');
-  for (const [c, n] of [...Object.entries(JSON.parse(fs.readFileSync(path.join(dir, 'content', 'approved.json'), 'utf8'))).flatMap(([c, l]) => l.map(n => [c, n])), ['evv', '1.14'], ['osp', '1']]) for (const v of scenes(JSON.parse(fs.readFileSync(path.join(dir, 'content', `lesson-${c}.json`), 'utf8'))[n])) {
+  for (const [c, n] of [...Object.entries(JSON.parse(fs.readFileSync(path.join(dir, 'content', 'approved.json'), 'utf8'))).flatMap(([c, l]) => l.map(n => [c, n])), ...Object.entries(JSON.parse(fs.readFileSync(path.join(dir, 'content', 'review.json'), 'utf8'))).flatMap(([c, l]) => l.map(n => [c, n]))]) for (const v of scenes(JSON.parse(fs.readFileSync(path.join(dir, 'content', `lesson-${c}.json`), 'utf8'))[n])) {
     const s = Figures.V[v][1]; assert.ok(graph(v, s) || count(s) >= MIN, `${v}: ${count(s)}`);
   }
 });
@@ -102,8 +102,7 @@ test('у каждого вопроса есть схема, у схемы не �
 
 test('схема вопроса подписывает все слова глоссария: принятые уроки и урок на приёмке', () => {
   const ok = JSON.parse(fs.readFileSync(path.join(dir, 'content', 'approved.json'), 'utf8')), list = Object.entries(ok).flatMap(([c, l]) => l.map(n => [c, n])), key = ([c, n]) => c + n;
-  if (!list.some(x => key(x) === 'evv1.14')) list.push(['evv', '1.14']);
-  if (!list.some(x => key(x) === 'osp1')) list.push(['osp', '1']);
+  for (const [c, l] of Object.entries(JSON.parse(fs.readFileSync(path.join(dir, 'content', 'review.json'), 'utf8')))) for (const n of l) if (!list.some(x => key(x) === c + n)) list.push([c, n]);
   const has = (l, [name, , re]) => (re && new RegExp(re, 'i').test(l)) || name.replace(/[,(].*/, '').toLowerCase().split(/\s+/).filter(w => w.length > 2).every(w => l.toLowerCase().includes(w.slice(0, Math.max(3, w.length - 2))));
   for (const [c, n] of list) {
     const q = D.courses.find(x => x.id === c).q.find(x => x.n === n), l = q.g.flatMap(g => [...Figures.F[g].l.map(x => x[0]), ...[...Figures.F[g].s.matchAll(/<text[^>]*>([^<]*)/g)].map(x => x[1])]), g = q.l.s.flatMap(s => s.t || []);
@@ -334,7 +333,7 @@ test('полный урок: тренажёр графика считает ве
 test('язык принятых уроков и уроков на приёмке: нет разговорных оборотов', () => {
   const A = JSON.parse(fs.readFileSync(path.join(dir, 'content', 'approved.json'), 'utf8'));
   const bad = /закон говорит|\d-ФЗ (?:говорит|отвечает|ведёт)|открыть первым|загородил|стройк|что верно\?|чего добиться|сделал[аи]? дела/i;
-  for (const [c, n] of [...Object.entries(A).flatMap(([c, l]) => l.map(n => [c, n])), ['evv', '1.14'], ['osp', '1']]) {
+  for (const [c, n] of [...Object.entries(A).flatMap(([c, l]) => l.map(n => [c, n])), ...Object.entries(JSON.parse(fs.readFileSync(path.join(dir, 'content', 'review.json'), 'utf8'))).flatMap(([c, l]) => l.map(n => [c, n]))]) {
     const q = D.courses.find(x => x.id === c).q.find(x => x.n === n);
     assert.equal((JSON.stringify([q.l, q.x, q.th]).match(bad) || [''])[0], '', `${c} ${n}`);
   }

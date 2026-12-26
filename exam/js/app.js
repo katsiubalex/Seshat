@@ -27,7 +27,10 @@
   const ts = () => Store.s.meta;
   const cur = () => C.find(c => c.id === ts().c) || C[0];
   const Q = (c, n) => c.q.find(q => q.n === String(n));
-  const srcs = q => q.s.map(([k, d]) => { const s = D.src[k]; return `<li>${s[1] ? `<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>` : esc(s[0])}${d ? ', ' + esc(d) : ''}</li>`; }).join('');
+  /* нормативные документы стоят своим разделом: полное название, о чём документ и какие места нужны; список собран из источников вопроса, поэтому он полный */
+  const isDoc = ([k]) => D.src[k][2];
+  const docs = q => q.s.filter(isDoc).map(([k, d]) => { const [, u, t, a] = D.src[k]; return `<div><dt>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${nb(t)}</a>` : nb(t)}</dt><dd>${nb(a)}${d ? ` По теме вопроса: ${nb(d)}.` : ''}</dd></div>`; }).join('');
+  const srcs = q => q.s.filter(x => !isDoc(x)).map(([k, d]) => { const s = D.src[k]; return `<li>${s[1] ? `<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>` : esc(s[0])}${d ? ', ' + esc(d) : ''}</li>`; }).join('');
   /* место в списке вопросов каждого курса: число пикселей или номер вопроса, к которому нужно вернуться */
   const pos = {};
   let tab = 'path', view = null, filter = '', L = null, E = null, timer = 0;
@@ -149,7 +152,7 @@
   const illX = (c, q, x) => { if (x.v) return ill(x.v, 1); const g = Lesson.pic(q, x, Figures); return g ? ill(g, 1) : (q.p || []).length ? photo(q.p[0]) : hero(icon(uIcon(c, q.n)), 1); };
   function vQ() {
     const c = cur(), q = Q(c, view.n), r = Store.rec(c.id, q.n), les = Lesson.has(c, q), g = les && Lesson.find(Store.s.go.l, c.id, q.n);
-    /* порядок страницы задан заказчиком (RULES.md): фото, схема, урок, глоссарий, конспект */
+    /* порядок страницы задан заказчиком (RULES.md): фото, схема, урок, глоссарий, документы, конспект */
     const pics = q.g.map(g => `<section class="card stack"><h3>${Figures.F[g].t}</h3>${figure(g)}</section>`);
     show(`<div class="stack"><div class="lt"><button class="ib" data-a="back" aria-label="Назад">${IC.back}</button><span class="mut">${full(q.n)}</span></div>
       <h1>${esc(q.t)}</h1>${r && r[0] ? `<p class="sm mut">${r[2] <= Store.day() ? 'Пора повторить' : `Повторение через ${r[2] - Store.day()} ${plural(r[2] - Store.day(), 'день', 'дня', 'дней')}`}</p>` : ''}
@@ -157,11 +160,13 @@
       ${(q.p || []).map(p => photo(p, 1)).join('')}
       ${pics.join('')}
       ${q.l ? `<section class="card stack"><h3>Урок с тренажёром${mark(q.l.ok ? 'alpha' : 'beta')}</h3><p>${esc(q.l.h)}</p><p class="mut">После урока вы сможете:</p><ul class="src">${q.l.c.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
-      ${q.l ? `<section class="stack"><h3>Глоссарий урока</h3>${Teach.list(q.l.s.flatMap(x => x.t || []), nb)}</section><h2>Конспект</h2>` : ''}
+      ${q.l ? `<section class="stack"><h3>Глоссарий урока</h3>${Teach.list(q.l.s.flatMap(x => x.t || []), nb)}</section>` : ''}
+      ${q.s.some(isDoc) ? `<section class="stack"><h3>Нормативные документы</h3><dl class="gl dc">${docs(q)}</dl></section>` : ''}
+      ${q.l ? '<h2>Конспект</h2>' : ''}
       <section class="card stack"><h3>План ответа</h3>${thes(q.th)}</section>
       ${q.f.length && !q.fd ? `<section class="card stack"><h3>${['eco', 'osp'].includes(cur().id) ? 'Порядок' : 'Технологическая схема'}</h3>${q.f.map(flow).join('')}</section>` : ''}
       ${q.z.map((z, i) => `<section class="card stack sim" data-sim="${z}"></section>`).join('')}
-      <section class="card stack" style="gap:8px"><h3>Источники</h3><ul class="src sm">${srcs(q)}</ul></section></div>`,
+      ${q.s.every(isDoc) ? '' : `<section class="card stack" style="gap:8px"><h3>${q.s.some(isDoc) ? 'Другие источники' : 'Источники'}</h3><ul class="src sm">${srcs(q)}</ul></section>`}</div>`,
       !les ? '<div class="foot"><div><button class="btn" data-a="tell">Пересказать и сверить с планом</button></div></div>' : `<div class="foot"><div style="grid-template-columns:1fr 1.4fr"><button class="btn sec" data-a="tell">Пересказ</button><button class="btn" data-a="learn">${g ? 'Продолжить урок' : r && r[0] ? 'Повторить урок' : 'Начать урок'}</button></div></div>`);
     app.querySelectorAll('[data-sim]').forEach(b => sim(b, b.dataset.sim));
   }
@@ -261,7 +266,8 @@
   let A = null;
   function vEx(s, bar) {
     const x = s.x; A = { s, x, sel: null, seq: [], left: null, miss: 0, done: false };
-    let b = '';
+    /* условие, рисунок, затем вопрос прямо над ответами */
+    const [cond, quest] = x.k === 'T' ? [x.q, 'Верно ли это утверждение?'] : Teach.split(x.q); let b = '';
     if (x.g) b += `<div class="card">${Figures.svg(x.g, { only: x.i })}</div>`;
     if (x.c) b += `<div class="card gapc"><p>${esc(x.c[0])}<span class="gap">&nbsp;</span>${esc(x.c[1])}</p></div>`;
     if (x.k === 'Q') { A.o = shuf(x.o); b += `<div class="opts">${A.o.map((o, i) => `<button class="opt" data-a="sel" data-v="${i}">${Teach.letter(i)}<span>${esc(o)}</span></button>`).join('')}</div>`; }
@@ -271,7 +277,7 @@
     if (x.given) b += `<div class="card list">${x.given.map(g => `<p class="row" style="min-height:42px"><span class="g">${g[0]}</span><b class="num">${g[1]}</b></p>`).join('')}</div>`;
     if (x.r && L.mode !== 'test') b += `<details><summary class="sm" style="min-height:36px;cursor:pointer">Как считать</summary><div class="card stack">${how(x.r)}</div></details>`;
     if (x.k === 'N') b += `${x.fm ? `<details class="sm"><summary style="min-height:36px;cursor:pointer">Показать формулу</summary><p class="fm">${x.fm}</p></details>` : ''}<div class="row"><input class="inp num" id="num" style="flex:1;font-size:20px" inputmode="decimal" autocomplete="off" aria-label="Ответ" placeholder="Ответ"><span>${x.u}</span></div>`;
-    show(`<div class="stack">${bar}${L.mode !== 'lesson' ? `<p class="sm mut">${full(s.q.n)}</p>` : ''}${Teach.ask(nb(x.q), 'h1')}${x.g ? '' : illX(s.c, s.q, x)}${b}</div>`, x.k === 'P' ? '' : '<div class="foot"><div><button class="btn" data-a="check" disabled>Проверить</button></div></div>');
+    show(`<div class="stack">${bar}${L.mode !== 'lesson' ? `<p class="sm mut">${full(s.q.n)}</p>` : ''}${cond ? `<p class="read">${nb(cond)}</p>` : ''}${x.g ? '' : illX(s.c, s.q, x)}${Teach.ask(nb(quest), 'h1')}${b}</div>`, x.k === 'P' ? '' : '<div class="foot"><div><button class="btn" data-a="check" disabled>Проверить</button></div></div>');
     if (x.k === 'O') drawO();
   }
   const ready = v => { const b = bot.querySelector('[data-a=check]'); if (b) b.disabled = !v; };

@@ -2,7 +2,7 @@
 (function (root) {
   const F = root.Figures, { W, L, T, S, G, D, A, dots, tx, c, b, rep, C1, C2, dash, ic, axes, sand, soil, dig, guy, level, bt, wheel, pipe, men, bar, sheet, stamp, stn, build } = F.h;
   const fill = d => `<path class="fbody" style="stroke:none" d="${d}"/>`, body = d => `<path class="fbody" d="${d}"/>`, thin = d => `<path class="fgh" d="${d}"/>`;
-  const at = (x, y, s, i) => `<g transform="translate(${x} ${y}) scale(${s})" class="fdet">${i}</g>`;
+  const at = (x, y, s, i) => `<g transform="translate(${x} ${y}) scale(${s})" class="fdet fob" style="--o:${Math.min(1.35 / s, 1.8).toFixed(2)}">${i}</g>`;
   /* то же для главных предметов схемы: контур той же толщины, что у труб и сооружений, при любом масштабе */
   const ob = (x, y, s, i) => `<g transform="translate(${x} ${y}) scale(${s})" class="fdet fob" style="--o:${Math.min(1.6 / s, 2.3).toFixed(2)}">${i}</g>`;
   /* грузовик: x левый край, y земля; груз 0 нет, 1 трубы, 2 грунт, 3 готовый блок */
@@ -10,7 +10,7 @@
     body('M78 -10V-44H94L104 -27V-10Z') + T('M82 -40H92L99 -27H82ZM82 -20H88') + rep(3, i => c([14, 34, 90][i], -7, 7) + c([14, 34, 90][i], -7, 3)));
   /* башенный кран: x ось башни, y земля, h высота, j вылет вправо (минус влево), k доля вылета до крюка, z длина каната */
   const twr = (x, y, h, j, k = .7, z = 24) => { const d = Math.sign(j), t = y - h, n = Math.floor(h / 8), q = Math.floor(Math.abs(j) / 7); return `<g class="fdet">` + L(`M${x - 3} ${y}V${t}M${x + 3} ${y}V${t}M${x - 9} ${y}H${x + 9}M${x - d * 22} ${t}H${x + j}M${x} ${t - 14}L${x - d * 22} ${t}M${x} ${t - 14}L${x + j * .6} ${t - 5}M${x} ${t}V${t - 14}`) + T(`M${x - 3} ${y}` + rep(n, i => `L${x + (i % 2 ? -3 : 3)} ${y - (i + 1) * 8}`) + `M${x} ${t}` + rep(q, i => `L${x + d * (i * 7 + 3.5)} ${t - 5}L${x + d * (i + 1) * 7} ${t}`) + `M${x} ${t - 5}H${x + j}V${t}`) + b(x - (d > 0 ? 22 : -14), t, 8, 9, 0) + b(x + (d > 0 ? 3 : -10), t + 1, 7, 9, 0) + T(`M${x + j * k} ${t}v${z}`) + '</g>'; };
-  const flats = (x, y, w, h) => b(x, y - h, w, h, 0) + T(rep(Math.floor((h - 6) / 14), i => rep(Math.floor((w - 4) / 12), j => `M${x + 5 + j * 12} ${y - h + 7 + i * 14}h6v7h-6z`)));
+  const flats = F.h.flats;
   /* здание органа власти или правления, ширина 60 */
   const adm = (x, y, s = 1) => at(x, y, s, body('M0 -34L30 -48L60 -34Z') + b(2, -34, 56, 4, 0) + rep(5, i => b(6 + i * 11, -30, 4, 24, 0)) + b(0, -6, 60, 3, 0) + b(-3, -3, 66, 3, 0) + c(30, -39, 2.5));
   /* ёмкость с бетонными стенками в разрезе */
@@ -22,12 +22,12 @@
   /* график работ на листе */
   const gantt = (x, y, w = 56, h = 44) => b(x, y, w, h, 0) + T(rep(4, i => `M${x + 14 + i * (w - 16) / 4} ${y + 3}V${y + h - 3}`) + `M${x + 3} ${y + 10}H${x + w - 3}`) + rep(3, i => bar(x + 14 + i * (w - 16) / 4, y + 13 + i * 9.5, (w - 16) / 4 * 1.7, i, 6));
   const table = (x, y, w = 56, h = 44, n = 4) => b(x, y, w, h, 0) + T(`M${x + w * .55} ${y}V${y + h}M${x + w * .78} ${y}V${y + h}` + rep(n - 1, i => `M${x} ${y + (i + 1) * h / n}H${x + w}`) + rep(n, i => `M${x + 4} ${y + (i + .5) * h / n}h${w * .4}`));
-  const flask = (x, y, s = 1) => at(x, y, s, W('M-7 -8L-10 0H10L7 -8Z') + L('M-3 -24V-14L-10 0H10L3 -14V-24M-5 -24H5'));
+  const flask = (x, y, s = 1) => at(x, y, s, W('M-7 -8L-10 0H10L7 -8Z') + L('M-3 -24V-14L-10 0H10L3 -14V-24M-5 -24H5') + T('M-1 -3h3M-1 -5.500h2.500M-1 -11h2'));
   const cyl = (x, y, h = 32) => b(x, y - h, 16, h, 6) + T(`M${x} ${y - h + 9}H${x + 16}M${x} ${y - 8}H${x + 16}`) + b(x + 5, y - h - 5, 6, 5, 1);
   const rig = (x, y, h = 44) => L(`M${x - 11} ${y}L${x} ${y - h}L${x + 11} ${y}M${x} ${y - h}V${y + 22}`) + T(`M${x - 8.5} ${y - 10}H${x + 8.5}M${x - 5.5} ${y - 22}H${x + 5.5}M${x - 8.5} ${y - 10}L${x + 5.5} ${y - 22}M${x + 8.5} ${y - 10}L${x - 5.5} ${y - 22}`) + b(x - 2, y + 16, 4, 10, 0);
   /* котлован: x левый край сверху, ширина w, глубина h */
   const hole = (x, y, w, h, k = 12) => fill(`M${x} ${y - 1}H${x + w}L${x + w - k} ${y + h}H${x + k}Z`) + L(`M${x} ${y}L${x + k} ${y + h}H${x + w - k}L${x + w} ${y}`);
-  const desk = (x, y, w = 40) => b(x, y - 17, w, 3, 0) + L(`M${x + 4} ${y - 14}V${y}M${x + w - 4} ${y - 14}V${y}`);
+  const desk = (x, y, w = 40) => F.h.table26(x, y, w, 17);
   const lens = (x, y, r = 8) => c(x, y, r) + L(`M${x + r * .7} ${y + r * .7}l${r} ${r}`);
   const coin = (x, y, n = 4) => rep(n, i => `<ellipse class="fbody" cx="${x}" cy="${y - i * 4}" rx="10" ry="3.4"/>`);
   /* ряд раструбных труб */

@@ -9,9 +9,9 @@
   const ship = (x, y, s = 1) => at(x, y, s, body('M0 -16H128L116 6H10Z') + b(12, -42, 26, 26, 0) + b(18, -54, 14, 12, 0) + T('M16 -38h6v6h-6zM28 -38h6v6h-6z') + rep(3, i => b(46 + i * 24, -26, 20, 10, 0)) + L('M25 -54V-66'));
   const boat = (x, y, s = 1) => at(x, y, s, body('M0 -8H44L36 4H6Z') + T('M10 -8v6M22 -8v6'));
   /* полка с папками */
-  const shelf = (x, y, w, n) => b(x, y - 70, w, 70, 0) + L(`M${x} ${y - 47}h${w}M${x} ${y - 24}h${w}`) + T(rep(3, j => rep(n, i => `M${x + 5 + i * (w - 10) / n} ${y - 50 + j * 23}v-15h${(w - 10) / n - 2}v15`)));
+  const shelf = F.h.shelf;
   /* стол: верх столешницы на 26 выше пола */
-  const desk = (x, y, w) => b(x, y - 26, w, 5, 0) + L(`M${x + 6} ${y - 21}V${y}M${x + w - 6} ${y - 21}V${y}`);
+  const desk = F.h.table26;
   const heron = (x, y, s = 1) => at(x, y, s, T('M-2 -16V0M3 -16V0') + body('M-12 -16Q-4 -28 8 -20L6 -36Q8 -44 14 -40L22 -38L13 -36Q13 -26 9 -17Q0 -12 -12 -16Z'));
   /* силос реагента */
   const bin = (x, y, s = 1) => at(x, y, s, L('M2 -24V0M26 -24V0') + body('M0 -66H28V-24L18 -8H10L0 -24Z') + T('M0 -58H28M0 -24H28M6 -66v-5h16v5'));
@@ -22,7 +22,7 @@
   /* ледовая плита с трубками холода */
   const ice = (x, y, w) => W(`M${x} ${y - 6}H${x + w}V${y}H${x}Z`) + L(`M${x} ${y - 6}H${x + w}M${x} ${y}H${x + w}`) + rep(Math.floor(w / 13), i => c(x + 7 + i * 13, y + 7, 3)) + L(`M${x} ${y + 14}H${x + w}`);
   /* сыроваренный котёл */
-  const vat = (x, y, s = 1) => at(x, y, s, L('M8 -14V0M52 -14V0') + body('M0 -46H60V-20Q30 -4 0 -20Z') + T('M4 -38H56') + b(24, -66, 12, 12, 0) + L('M30 -54V-18M20 -26H40M20 -18H40M6 -46V-58H24'));
+  const vat = F.h.vat;
   const dam = (x, y, h) => body(`M${x} ${y}V${y - h}H${x + 16}L${x + 16 + h * .6} ${y}Z`) + T(rep(4, i => `M${x + 5} ${y - 8 - i * h / 5}l8 -8`));
   /* банка консервов */
   const can = (x, y, w = 16, h = 20) => b(x, y - h, w, h, 1) + T(`M${x} ${y - h + 4}h${w}M${x} ${y - 4}h${w}`);

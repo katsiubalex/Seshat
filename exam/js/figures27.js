@@ -5,14 +5,14 @@
   const ink = (d, i, w = 2.4) => `<path fill="none" stroke="${CO[i]}" stroke-width="${w}" stroke-linejoin="round" d="${d}"/>`;
   const col = (x, y, w, h, i) => `<rect x="${x}" y="${y - h}" width="${w}" height="${h}" fill="${CO[i]}" fill-opacity=".8" stroke="currentColor" stroke-width="1.2"/>`;
   /* турбовоздуходувка: улитка, выход вверх, двигатель */
-  const blo = (x, y, s = 1) => at(x, y, s, b(0, -6, 72, 6, 0) + b(22, -58, 12, 22, 0) + b(19, -62, 18, 4, 0) + c(18, -24, 18) + c(18, -24, 6) + b(38, -36, 30, 26, 2) + T('M42 -31h22M42 -26h22M42 -21h22M42 -16h22') + L('M44 -10v4M62 -10v4'));
+  const blo = F.h.blo;
   /* резервуар в разрезе: k 1 — аэрация, 2 — мешалки */
   const aer = (x, y, w, h, k = 0, n = 2) => rsv(x, y, w, h, 8) + (k === 1 ? L(`M${x + 6} ${y + h - 5}H${x + w - 6}`) + dots(Array.from({ length: n * 6 }, (_, i) => [x + 10 + i * (w - 20) / (n * 6 - 1), y + h - 12 - i % 3 * 7]), 1.3) : k === 2 ? rep(n, i => { const X = x + (i + .5) * w / n; return L(`M${X} ${y - 8}V${y + h - 10}M${X - 10} ${y + h - 14}L${X + 10} ${y + h - 6}M${X - 10} ${y + h - 6}L${X + 10} ${y + h - 14}`) + b(X - 5, y - 18, 10, 10, 1); }) : '');
   /* договор: строки, две подписи, печать */
   const ctr = (x, y, w = 58, h = 74) => sheet(x, y, w, h, 4) + ink(`M${x + 8} ${y + h - 12}q4 -9 6 0t6 -2t6 1`, 1, 1.6) + stamp(x + w - 15, y + h - 16, 8);
   /* полка с папками */
-  const shelf = (x, y, w, n) => b(x, y - 70, w, 70, 0) + L(`M${x} ${y - 47}h${w}M${x} ${y - 24}h${w}`) + T(rep(3, j => rep(n, i => `M${x + 5 + i * (w - 10) / n} ${y - 50 + j * 23}v-15h${(w - 10) / n - 2}v15`)));
-  const pc = (x, y) => b(x, y - 30, 38, 24, 1) + T(`M${x + 4} ${y - 26}h30v16h-30z`) + L(`M${x + 19} ${y - 6}V${y}M${x + 9} ${y}h20`);
+  const shelf = F.h.shelf;
+  const pc = F.h.pc;
   const mt = (x, y, w, h) => G(`M${x} ${y}L${x + w * .3} ${y - h}L${x + w * .48} ${y - h * .55}L${x + w * .68} ${y - h * .85}L${x + w} ${y}Z`) + L(`M${x} ${y}L${x + w * .3} ${y - h}L${x + w * .48} ${y - h * .55}L${x + w * .68} ${y - h * .85}L${x + w} ${y}`) + T(`M${x + w * .22} ${y - h * .73}l${w * .05} ${h * .08}l${w * .04} ${-h * .06}l${w * .05} ${h * .1}`);
   const mem = (x, y, w, n = 3) => L(`M${x + 6} ${y}V${y - n * 16 - 2}M${x + w - 6} ${y}V${y - n * 16 - 2}`) + rep(n, i => b(x, y - 14 - i * 16, w, 10, 5) + T(`M${x + 10} ${y - 14 - i * 16}v10M${x + w - 10} ${y - 14 - i * 16}v10`));
   const boat = (x, y, s = 1) => at(x, y, s, body('M0 -8H44L36 4H6Z') + T('M10 -8v6M22 -8v6'));
@@ -21,7 +21,7 @@
   const tank0 = (x, y, w, h) => b(x, y, w, h, 0) + W(`M${x + 3} ${y + 8}H${x + w - 3}V${y + h - 3}H${x + 3}Z`);
   const light = (x, y, s = 1) => at(x, y, s, body('M-12 0L-7 -58H7L12 0Z') + S('M-11 -14L-10 -28H10L11 -14Z') + b(-10, -62, 20, 4, 0) + b(-6, -74, 12, 12, 0) + body('M-8 -74L0 -84L8 -74Z') + T('M0 -74V-62'));
   /* стол: верх столешницы на 26 выше пола */
-  const desk = (x, y, w) => b(x, y - 26, w, 5, 0) + L(`M${x + 6} ${y - 21}V${y}M${x + w - 6} ${y - 21}V${y}`);
+  const desk = F.h.table26;
   /* снежная пушка: ствол на треноге, облако справа */
   const sgun = (x, y, s = 1) => at(x, y, s, L('M0 -30V-12M0 -14L-12 0M0 -14L12 0') + body('M-14 -34L14 -48L20 -36L-9 -22Z') + dots([[27, -48], [35, -54], [34, -45], [43, -59], [45, -51], [43, -43], [55, -61], [57, -52], [53, -42], [65, -57], [66, -46]], 1.5));
   /* канатная дорога: n кресел на канате */

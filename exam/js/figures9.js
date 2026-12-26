@@ -3,7 +3,9 @@
   const F = root.Figures, { W, L, T, S, G, A, dots, tx, c, b, rep, C1, dash, ic, axes, sand, soil, dig, guy, call, level, bt, strip, wheel, pipe, men, mark, bar } = F.h;
   const fill = d => `<path class="fbody" style="stroke:none" d="${d}"/>`, body = d => `<path class="fbody" d="${d}"/>`;
   /* лист документа с рамкой и строками */
-  const sheet = (x, y, w = 60, h = 78, n = 5) => b(x, y, w, h, 0) + T(`M${x + 4} ${y + 4}H${x + w - 4}V${y + h - 4}H${x + 4}Z` + rep(n, i => `M${x + 9} ${y + 14 + i * 7}h${[w - 18, w - 26, w - 20, w - 32, w - 18, w - 24][i % 6]}`));
+  /* лист документа: рамка, заголовок, строки; если внизу есть место, подпись и печать */
+  const seal = (x, y, w, h, l) => w >= 34 && l < y + h - 21 ? `<circle fill="none" stroke="var(--blue)" stroke-width="1" cx="${x + w - 12}" cy="${y + h - 12}" r="4.600"/><circle fill="none" stroke="var(--blue)" stroke-width=".7" cx="${x + w - 12}" cy="${y + h - 12}" r="2.600"/>` + T(`M${x + 9} ${y + h - 9}H${x + w * .55}`) + `<path fill="none" stroke="var(--blue)" stroke-width=".9" d="M${x + 10} ${y + h - 11}q2 -6 3.500 -1t3.500 -1t4 0"/>` : '';
+  const sheet = (x, y, w = 60, h = 78, n = 5) => b(x, y, w, h, 0) + T(`M${x + 4} ${y + 4}H${x + w - 4}V${y + h - 4}H${x + 4}Z` + rep(n, i => `M${x + 9} ${y + 15 + i * 7}h${[w - 18, w - 26, w - 20, w - 32, w - 18, w - 24][i % 6]}`)) + (n && h > 34 ? L(`M${x + w * .3} ${y + 9.5}h${w * .4}`) + seal(x, y, w, h, y + 15 + (n - 1) * 7) : '');
   const stamp = (x, y, r = 10) => c(x, y, r) + c(x, y, r - 3) + T(`M${x - r + 4} ${y}H${x + r - 4}`);
   /* здание насосной станции в разрезе: x, ширина 100, земля на y */
   /* труба одной толщины со стенками, концы открыты: доводится до сооружения, до воды или до края рисунка */
@@ -60,5 +62,5 @@
     genplan: ['Генплан станции: разные сооружения', b(6, 8, 328, 114, 0) + T('M10 12H330V118H10Z') + rep(8, i => b(24 + i % 4 * 26, 24 + (i / 4 | 0) * 34, 22, 30, 0) + T(`M${35 + i % 4 * 26} ${24 + (i / 4 | 0) * 34}v30`)) + b(156, 24, 58, 40, 0) + T('M156 24L170 38H200L214 24M156 64L170 50H200L214 64M170 38V50M200 38V50') + c(182, 92, 9) + c(182, 92, 6) + c(182, 92, 1.5) + L('M250 26L276 26L276 40L306 40V70H262V54H250Z') + T('M250 54H262M276 40V54H306') + L('M128 58H156M214 46H250M182 64V83M191 92H280V70') + A('M330 104H300')]
   };
   Object.assign(F.V, V);
-  Object.assign(F.h, { sheet, stamp, tube, brk, wire, volt, stn, build, filt });
+  Object.assign(F.h, { sheet, seal, stamp, tube, brk, wire, volt, stn, build, filt });
 })(window);

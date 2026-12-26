@@ -3,7 +3,7 @@
   const F = root.Figures, { W, L, T, S, G, A, dots, tx, c, b, rep, C1, C2, dash, ic, sand, soil, dig, guy, level, bt, pipe, men, bar, sheet, stamp, stn, build, filt, fill, body, at, lorry, twr, flats, adm, rsv, gauge, pl, table, flask, cyl, rig, hole, desk, lens, line, tube, brk, wire, volt, ob } = F.h;
   const num = n => [...Array(n).keys()];
   /* помещение в разрезе: стены, кровля; y пол */
-  const hall = (x, y, w, h = 50) => L(`M${x} ${y}V${y - h}H${x + w}V${y}M${x - 7} ${y - h}H${x + w + 7}L${x + w / 2} ${y - h - 15}Z`) + T(`M${x + 3} ${y}V${y - h + 3}H${x + w - 3}V${y}`);
+  const hall = F.h.hall;
   /* контейнер с хлором лёжа, длина 34 */
   const drum = (x, y) => b(x, y - 15, 34, 15, 5) + T(`M${x + 8} ${y - 15}v15M${x + 26} ${y - 15}v15`) + b(x + 34, y - 10, 3, 5, 0);
   const drums = (x, y, n, m = 1) => rep(m, j => rep(n, i => drum(x + i * 40, y - j * 16)));
@@ -16,18 +16,18 @@
   const river = (x, y, X, h) => W(`M${x} ${y}H${X}V${h}H${x}Z`) + C2(`M${x} ${y}q${(X - x) / 8} -3 ${(X - x) / 4} 0t${(X - x) / 4} 0t${(X - x) / 4} 0t${(X - x) / 4} 0`);
   /* река слева, берег полого спускается к воде: g земля, (X, g) бровка, u вода, (B, h) дно у берега */
   const bank = (g, X, u, B, h) => { const w = X - (X - B) * (u - g) / (h - g); return fill(`M0 ${g - 2}H${X}V${g}L${B} ${h}H0Z`) + W(`M0 ${u}H${w}L${B} ${h}H0Z`) + C2(`M0 ${u}q${w / 8} -3 ${w / 4} 0t${w / 4} 0t${w / 4} 0t${w / 4} 0`) + L(`M${X} ${g}L${B} ${h}`); };
-  const pmp = (x, y, s = 1) => ob(x, y, s, b(0, -5, 62, 5, 0) + c(14, -18, 12) + c(14, -18, 5) + b(8, -42, 12, 12, 0) + b(5, -44, 18, 4, 0) + b(-6, -23, 8, 10, 0) + b(26, -21, 6, 6, 0) + b(32, -29, 28, 22, 2) + T(rep(5, i => `M34 ${-25 + i * 3.6}H58`)) + b(40, -34, 12, 5, 0) + L('M36 -7V-5M56 -7V-5'));
+  const pmp = F.h.pmp;
   const fct = (x, y, s = 1) => at(x, y, s, body('M0 0V-26L16 -38V-26L32 -38V-26L48 -38V0Z') + b(50, -58, 8, 58, 0) + T('M50 -50H58M50 -44H58') + b(5, -18, 9, 7, 0) + b(19, -18, 9, 7, 0) + b(33, -18, 9, 18, 0));
-  const tree = (x, y, s = 1) => at(x, y, s, L('M0 0V-22') + body('M0 -44C-14 -40 -14 -20 0 -16C14 -20 14 -40 0 -44Z') + T('M0 -16V-38M0 -24l-6 -6M0 -28l6 -6'));
+  const tree = F.h.tree;
   const flame = (x, y, s = 1) => at(x, y, s, body('M0 0C-12 -6 -6 -16 0 -26C4 -18 12 -10 0 0Z') + T('M0 -2C-4 -6 -2 -10 0 -13C3 -9 4 -5 0 -2Z'));
   /* мешки, задвижка на трубе, хлоратор, ограждение, подпись */
   const bags = (x, y, n = 3, m = 2, w = 34) => rep(m, j => rep(n, i => b(x + i * (w + 2), y - 11 - j * 11, w, 11, 5)));
-  const vlv = (x, y, s = 1) => ob(x, y, s, body('M-10 -7L10 7V-7L-10 7Z') + L('M0 0V-14M-8 -14H8') + b(-13, -8, 3, 16, 0) + b(10, -8, 3, 16, 0));
+  const vlv = F.h.vlv;
   const dose = (x, y) => b(x, y - 52, 34, 52, 2) + c(x + 17, y - 38, 9) + L(`M${x + 17} ${y - 38}l5 -5`) + W(`M${x + 13} ${y - 24}h8v18h-8z`) + L(`M${x + 13} ${y - 24}V${y - 6}H${x + 21}V${y - 24}`) + c(x + 17, y - 15, 2.4);
   const rail = (x, y, X, h = 16) => L(`M${x} ${y - h}H${X}M${x} ${y - h / 2}H${X}` + rep(Math.floor((X - x) / 16) + 1, i => `M${x + i * 16} ${y}V${y - h}`));
   const sign = (x, y) => `<path class="fcur2" style="stroke-width:1.4" d="M${x} ${y}q4 -12 8 -2t8 -4t10 2"/>`;
   /* документ с заголовком */
-  const doc = (x, y, w, h, s, n = 3, z) => b(x, y, w, h, 0) + T(`M${x + 4} ${y + 4}H${x + w - 4}V${y + h - 4}H${x + 4}Z` + rep(n, i => `M${x + 9} ${y + 30 + i * 8}h${w - 18 - [0, 8, 3, 14][i % 4]}`)) + tx(x + w / 2, y + 20, s, 'middle', z);
+  const doc = (x, y, w, h, s, n = 3, z) => b(x, y, w, h, 0) + T(`M${x + 4} ${y + 4}H${x + w - 4}V${y + h - 4}H${x + 4}Z` + rep(n, i => `M${x + 9} ${y + 30 + i * 8}h${w - 18 - [0, 8, 3, 14][i % 4]}`)) + tx(x + w / 2, y + 20, s, 'middle', z) + F.h.seal(x, y, w, h, y + 30 + (n - 1) * 8);
   const tank = (x, y, w, h, u) => (u < h ? rsv(x, y, w, h, u) + level(x + w / 2, y + u) : fill(`M${x} ${y}H${x + w}V${y + h}H${x}Z`) + bt(`M${x - 6} ${y}H${x}V${y + h}H${x + w}V${y}H${x + w + 6}V${y + h + 7}H${x - 6}Z`));
   const slab = (x, y, w) => bt(`M${x - 8} ${y - 7}H${x + w + 8}V${y}H${x - 8}Z`);
   const wet = (y, h = 130, x = 0, X = 340) => W(`M${x} ${y}H${X}V${h}H${x}Z`) + C2(`M${x} ${y}H${X}`);
@@ -49,7 +49,7 @@
   const mark = (x, y, n) => c(x, y, 9.5) + tx(x, y + 5, String(n), 'middle');
   const lay = (x, y, w, k = 0, h = 16) => b(x + 12, y - 5, 8, 5, 0) + b(x + w - 22, y - 5, 8, 5, 0) + (k === 2 ? `<path fill="var(--waste)" fill-opacity=".55" stroke="currentColor" stroke-width="1.6" d="M${x} ${y - 5 - h}h${w}v${h}h-${w}z"/>` : b(x, y - 5 - h, w, h, 0)) + (k ? b(x + w - 9, y - 8 - h, 11, h + 6, 1) : ln(`M${x + 1} ${y - 5 - h * .65}H${x + w - 1}`, 'blue', 2)) + `<ellipse class="fbody" cx="${x}" cy="${y - 5 - h / 2}" rx="4" ry="${h / 2}"/>`;
   const stand = (x, y, w, h, s, n) => L(`M${x + 8} ${y}V${y - 14}M${x + w - 8} ${y}V${y - 14}`) + doc(x, y - 14 - h, w, h, s, n);
-  const uvs = (x, y, s = 1) => at(x, y, s, L('M18 -16V0M92 -16V0M10 0H26M84 0H100') + b(0, -40, 110, 24, 6) + W('M10 -36H100V-20H10Z') + T('M10 -36H100V-20H10Z') + rep(2, i => `<path class="fcur2" d="M14 ${-32 + i * 8}H96"/>`) + b(-6, -35, 6, 14, 0) + b(110, -35, 6, 14, 0) + b(38, -66, 34, 20, 2) + T('M43 -60h14M43 -54h10') + c(65, -56, 2.4) + L('M55 -46V-40'));
+  const uvs = (x, y, s = 1) => ob(x, y, s, L('M18 -16L15 0M92 -16L95 0M8 0H22M88 0H102') + b(0, -40, 110, 24, 6) + W('M5 -37H105V-19H5Z') + rep(2, i => `<path fill="none" stroke="var(--blue)" stroke-width="3.400" d="M9 ${-32.5 + i * 9}H101"/>` + T(`M6 ${-35 + i * 9}h98v5h-98z`)) + T('M9 -40v24M101 -40v24M36 -37v18M74 -37v18') + b(-6, -36, 6, 16, 0) + b(110, -36, 6, 16, 0) + T('M-8 -33h10M-8 -23h10M108 -33h10M108 -23h10') + b(20, -44, 8, 4, 0) + b(36, -68, 38, 21, 1) + T('M39 -65h18v10h-18zM41 -58l4 -3l4 2l6 -4M40 -51h16') + dots([[62, -63], [68, -63]], 1.5) + c(65, -55, 3) + L('M55 -47V-40M65 -57v3'));
   Object.assign(F.h, { mark, uvs });
   const mk = (x, y, r = 8) => c(x, y, r) + L(`M${x - r * .5} ${y}l${r * .4} ${r * .45}l${r * .65} -${r * .9}`);
   const vlvb = (x, y, s = 1) => at(x, y, s, b(-24, -26, 6, 26, 0) + b(18, -26, 6, 26, 0) + b(-18, -21, 36, 16, 0) + body('M-11 -24H11V-2H-11Z') + body('M-8 -24L-5 -40H5L8 -24Z') + b(-9, -42, 18, 4, 0) + L('M0 -42V-54M-11 -54H11'));

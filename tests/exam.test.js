@@ -7,7 +7,7 @@ const vm = require('node:vm');
 
 const dir = path.join(__dirname, '..', 'exam');
 const box = { window: {} };
-for (const f of ['data', 'sims', 'pictos', 'figures', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6', 'figures7', 'figures8', 'figures9', 'figures10', 'figures11', 'figures12', 'figures13', 'figures14', 'figures15', 'figures16', 'figures17', 'figures18', 'figures19', 'figures20', 'figures21', 'figures22', 'figures23', 'figures24', 'figures25', 'figures26', 'figures27', 'figures28', 'figures29', 'figures30', 'figures31', 'figures32', 'figures33', 'figures34', 'figures35', 'figures36', 'figures37', 'lesson']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
+for (const f of ['data', 'sims', 'pictos', 'figures', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6', 'figures7', 'figures8', 'figures9', 'parts', 'figures10', 'figures11', 'figures12', 'figures13', 'figures14', 'figures15', 'figures16', 'figures17', 'figures18', 'figures19', 'figures20', 'figures21', 'figures22', 'figures23', 'figures24', 'figures25', 'figures26', 'figures27', 'figures28', 'figures29', 'figures30', 'figures31', 'figures32', 'figures33', 'figures34', 'figures35', 'figures36', 'figures37', 'lesson']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
 const { SESHAT_EXAM: D, Sims, Pictos, Figures } = box.window;
 
 test('в курсах 295 вопросов, у каждого есть план ответа, задания и известный источник', () => {
@@ -16,6 +16,27 @@ test('в курсах 295 вопросов, у каждого есть план 
     assert.ok(q.th.length && q.x.length && q.s.length, c.id + ' ' + q.n);
     for (const [k] of q.s) assert.ok(D.src[k], k);
     for (const z of q.z) assert.ok(Sims[z], z);
+  }
+});
+
+test('разделы курсов на месте: правка вопроса не уносит заголовок раздела', () => {
+  // название раздела и число вопросов в нём; список меняют только вместе с намеренной перестройкой курса
+  const want = {
+    opv: 'Вода и нормы качества 2; Методы и схемы 10; Реагентное хозяйство 9; Смешение и хлопья 3; Отстаивание 5; Фильтры и контактные осветлители 8; Обеззараживание и дезодорация 6; Железо и марганец 3',
+    osv: 'Сточные воды и показатели 5; Приём, сброс и защита водоёмов 3; Механическая очистка 8; Активный ил и биология 5; Аэротенки и биофильтры 7; Доочистка и обеззараживание 4; Компоновка станции 2; Осадки: виды и уплотнение 8; Стабилизация и обезвоживание 8',
+    evv: 'Основы эксплуатации 1; Скважины 9; Поверхностные водозаборы 6; Сети и утечки 7; Насосные станции 2; Резервуары 6; Пуск и контроль 2; Хлор и реагенты 4; Смесители и отстойники 5; Фильтры 6',
+    rvv: 'История до наших дней 6; Сети и тоннели 7; Дождевой сток 4; Нормы и контроль 4; Крупные станции 6; Пригородные станции 8; Стройка и экология 1',
+    eco: 'Отрасль и ВКХ 5; Предприятие 3; Инвестиции и проект 5; Договоры и закупки 4; Сметная стоимость 4; Эффективность 5; Основные средства 5; Оборотные средства и кредит 3; Персонал и оплата труда 4; Себестоимость и прибыль 4; Тариф и экология 5',
+    osp: 'Законы и безопасность 8; Контроль и качество 10; Проект и участники 4; Документация 7; Способы, методы, модели 7; Стройгенплан 3; Ремонт и реконструкция 11; Управление 9; Практические вопросы 9',
+  };
+  for (const c of D.courses) assert.equal(c.u.map(u => u.t + ' ' + u.q.length).join('; '), want[c.id], c.id);
+});
+
+test('рисунки урока, доведённого до единого стандарта, не беднее порога', () => {
+  // урок добавляют сюда, когда его сцены перерисованы и просмотрены
+  const { MIN, count, graph, scenes } = require('../exam/tools/author/detail.js');
+  for (const [c, n] of [['evv', '1.1']]) for (const v of scenes(JSON.parse(fs.readFileSync(path.join(dir, 'content', `lesson-${c}.json`), 'utf8'))[n])) {
+    const s = Figures.V[v][1]; assert.ok(graph(v, s) || count(s) >= MIN, `${v}: ${count(s)}`);
   }
 });
 

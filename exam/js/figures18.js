@@ -12,7 +12,7 @@
   const rain = (n, x, y, w, h) => T(rep(n, i => `M${x + i * w / n} ${y + i * 13 % h}l-3 9`));
   const node = (x, y, w, h) => b(x, y, w, h, 0) + T(rep(3, i => `M${x + 5} ${y + 8 + i * (h - 16) / 2}H${x + w - 5}`) + rep(5, i => `M${x + 8 + i * (w - 16) / 4} ${y + 5}V${y + h - 5}`)) + dots(rep(3, i => rep(5, j => `${x + 8 + j * (w - 16) / 4},${y + 8 + i * (h - 16) / 2};`)).split(';').filter(Boolean).map(q => q.split(',').map(Number)), 1.7);
   const shelf = (x, y, w, h, z = 11) => rep(13, i => b(x + i * w, y - h, w - 2, h, 0) + T(`M${x + i * w} ${y - h + 7}h${w - 2}M${x + i * w} ${y - 8}h${w - 2}`) + tx(x + i * w + w / 2 - 1, y - h / 2 + 4, String(i + 1), 'middle', z)) + L(`M${x - 6} ${y}H${x + 13 * w + 6}`);
-  const map = (x, y, w, h) => b(x, y, w, h, 0) + W(`M${x + w * .55} ${y + 1}q${w * .16} ${h * .3} 0 ${h * .5}t${w * .06} ${h * .48}h${w * .14}q${w * .1} ${-h * .25} ${-w * .06} ${-h * .5}t${w * .06} ${-h * .48}Z`) + rep(3, i => rep(2, j => b(x + 5 + j * w * .22, y + 6 + i * h * .3, w * .15, h * .17, 0)));
+  const map = F.h.map;
   const mask = (x, y, s = 1) => guy(x, y, s) + body(`M${x + 1 * s} ${y - 34 * s}h${6 * s}v${8 * s}h${-6 * s}Z`) + L(`M${x + 6 * s} ${y - 20 * s}l${9 * s} ${3 * s}`);
   const load = (x, y, w, v) => L(`M${x} ${y - 78}V${y}H${x + w}`) + v.map((q, i) => b(x + 4 + i * (w - 6) / v.length, y - q, (w - 6) / v.length - 3, q, 0)).join('');
   const half = (x, y, s = 1, n = 3) => at(x, y, s, body(['M-42 -10C-37 -22 -34 -30 -32 -40H32C34 -30 37 -22 42 -10Z', 'M-42 -10C-35 -26 -31 -40 -29 -54H29C31 -40 35 -26 42 -10Z'][n - 2] || '') + T('M-37 -20H37M-34 -31H34') + L(rep(7, i => `M${-42 + i * 12} 0L${-36 + i * 12} -10L${-30 + i * 12} 0`)) + bt('M-50 0H50V6H-50Z'));

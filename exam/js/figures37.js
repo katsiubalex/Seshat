@@ -5,7 +5,7 @@
   const ink = (d, i, w = 2.4) => `<path fill="none" stroke="${CO[i]}" stroke-width="${w}" stroke-linejoin="round" d="${d}"/>`;
   const boat = (x, y, s = 1) => at(x, y, s, body('M0 -8H44L36 4H6Z') + T('M10 -8v6M22 -8v6'));
   /* стол: верх столешницы на 26 выше пола */
-  const desk = (x, y, w) => b(x, y - 26, w, 5, 0) + L(`M${x + 6} ${y - 21}V${y}M${x + w - 6} ${y - 21}V${y}`);
+  const desk = F.h.table26;
   /* обсерватория */
   const obs = (x, y, s = 1) => at(x, y, s, b(-26, -26, 52, 26, 0) + body('M-24 -26A24 24 0 0 1 24 -26Z') + L('M4 -26L10 -48M11 -26L18 -42') + body('M6 -34L22 -56L27 -52L11 -31Z') + b(-6, -16, 12, 16, 0));
   /* бульдозер */

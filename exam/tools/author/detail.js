@@ -10,7 +10,7 @@ const scenes = l => [...new Set([...l.s.map(s => s.v), ...(l.x || [])].filter(Bo
 module.exports = { MIN, count, graph, scenes };
 if (require.main === module) {
   const box = { window: {} };
-  for (const m of fs.readFileSync(path.join(dir, 'index.html'), 'utf8').matchAll(/js\/(pictos|figures\d*|parts)\.js/g)) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', m[1] + '.js'), 'utf8'), box);
+  for (const m of fs.readFileSync(path.join(dir, 'index.html'), 'utf8').matchAll(/js\/(pictos|figures\d*|parts|numbers)\.js/g)) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', m[1] + '.js'), 'utf8'), box);
   const V = box.window.Figures.V, [, , cid, qn] = process.argv; let all = 0, low = 0;
   for (const c of ['osp', 'eco', 'evv']) {
     const L = JSON.parse(fs.readFileSync(path.join(dir, 'content', `lesson-${c}.json`), 'utf8')); let a = 0, w = 0;

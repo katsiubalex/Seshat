@@ -38,12 +38,12 @@ const stand = (k, s) => {
 };
 /* рисунки принятых уроков, урока на приёмке и их схемы */
 const strict = F => { const { scenes } = require('./detail.js'), J = f => JSON.parse(fs.readFileSync(path.join(dir, 'content', f), 'utf8')), o = [];
-  for (const [c, l] of Object.entries(J('approved.json')).concat([['evv', ['1.14']]])) for (const n of l) for (const v of scenes(J(`lesson-${c}.json`)[n])) if (F.V[v]) o.push([v, F.V[v][1]]);
+  for (const [c, l] of Object.entries(J('approved.json')).concat([['evv', ['1.14']], ['osp', ['1']]])) for (const n of l) for (const v of scenes(J(`lesson-${c}.json`)[n])) if (F.V[v]) o.push([v, F.V[v][1]]);
   for (const k of ['os1', 'os1b', 'os2', 'v1', 'well']) o.push([k, F.F[k].s]);
   return o; };
 module.exports = () => {
   const box = { window: {} }, bad = [];
-  for (const m of fs.readFileSync(path.join(dir, 'index.html'), 'utf8').matchAll(/js\/(pictos|figures\d*|parts)\.js/g)) {
+  for (const m of fs.readFileSync(path.join(dir, 'index.html'), 'utf8').matchAll(/js\/(pictos|figures\d*|parts|numbers)\.js/g)) {
     vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', m[1] + '.js'), 'utf8'), box);
     if (m[1] === 'parts') { const h = box.window.Figures.h; for (const n of [...new Set(['tube', 'brk', 'vess', ...Object.keys(BOX), ...Object.keys(SIZE)])]) { const f = h[n]; h[n] = (...a) => f(...a) + `<!--${n}|${JSON.stringify(a)}-->`; } }
   }

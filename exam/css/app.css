@@ -18,7 +18,7 @@ body{font:400 var(--fs2)/1.5 Golos,system-ui,sans-serif;background:var(--bg);col
 button,input,select{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;text-align:left;cursor:pointer;touch-action:manipulation}
 a,.lnk{color:var(--k);text-underline-offset:3px}.lnk{text-decoration:underline;min-height:44px}.cl{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+:focus-visible{outline:2px solid color-mix(in srgb,var(--k,var(--mut)) 70%,transparent);outline-offset:2px}[data-tap] button:focus-visible{outline:0}
 h1,h2,h3{font-family:Unb,Golos,sans-serif;font-weight:600;line-height:1.25;letter-spacing:-.01em;text-wrap:balance;overflow-wrap:break-word}
 h1{font-size:var(--fs4)}h2{font-size:var(--fs3)}h3{font-size:var(--fs2)}
 .num{font-family:JBM,monospace;font-variant-numeric:tabular-nums}
@@ -139,6 +139,8 @@ input[type=range]{width:100%;height:36px;accent-color:var(--k);margin:0;touch-ac
 .list>*{border-top:1px solid var(--line)}.list>*:first-child{border-top:0}
 .li{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:10px 0}
 .li .num{flex:none;width:34px;color:var(--mut)}
+.dlg .li{width:calc(100% + 20px);margin:0 -10px;padding:10px;border-radius:var(--r)}.dlg .li:focus-visible{outline-offset:-2px}
+.dlg .li[aria-current]{background:var(--acs);border-top-color:transparent}.dlg .li[aria-current] .bar{background:color-mix(in srgb,var(--k) 32%,var(--sf))}.dlg .li[aria-current]+.li{border-top-color:transparent}
 .src{padding-left:18px;display:grid;gap:4px}
 .dlg{border:0;border-radius:14px 14px 0 0;background:var(--sf);color:var(--ink);width:100%;max-width:480px;margin:auto auto 0;padding:20px 16px calc(var(--sab) + 20px);max-height:88dvh}
 .dlg::backdrop{background:rgb(0 0 0/.45)}

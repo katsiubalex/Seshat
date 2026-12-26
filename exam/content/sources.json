@@ -728,5 +728,17 @@
   "https://publications.gc.ca/collections/collection_2008/nrc-cnrc/NR25-2-40E.pdf",
   "Hunaidi O. «Detecting Leaks in Water-Distribution Pipes», National Research Council of Canada, 2000",
   "На английском. Сравнение способов поиска и трудности с пластмассовыми трубами."
+ ],
+ "iwa250": [
+  "IWA, поиск утечек",
+  "https://www.pacificwater.org/_resources/article/files/IWA%20Leak%20Detection%20&%20Repair%20Guidance%20Notes.pdf",
+  "IWA Water Loss Task Force «Leak Location and Repair: Guidance Notes»",
+  "На английском. Три вида утечек по характеру; фоновая обычно меньше 250 л/ч, приборы её не находят."
+ ],
+ "wrc186": [
+  "Комиссия ЮАР по воде, TT 186/02",
+  "https://www.wrc.org.za/wp-content/uploads/mdocs/TT186-02.pdf",
+  "Water Research Commission «Leakage Reduction through Pressure Management in South Africa», TT 186/02",
+  "На английском. Замеры: насколько упал ночной расход после снижения напора."
  ]
 }

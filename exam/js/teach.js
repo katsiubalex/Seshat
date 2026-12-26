@@ -9,11 +9,22 @@
   /* три вида, которые нельзя спутать (RULES.md, «Вид»): вопрос со знаком «?», вариант ответа с буквой, слово в словаре без рамки */
   const ask = (h, tag = 'p') => `<${tag} class="ask"><i aria-hidden="true">?</i><span>${h}</span></${tag}>`, letter = i => `<i class="lt1" aria-hidden="true">${'АБВГДЕЖЗ'[i]}</i>`;
   const flow = a => `<ol class="qa">${a.map((x, i) => { const q = x[0].endsWith('?'); return `<li class="${q ? 'qn' : ''}"><i aria-hidden="true">${q ? '?' : i + 1}</i><b>${esc(x[0])}</b>${q ? '<i class="to" aria-hidden="true">→</i>' : ''}<span>${esc(x[1])}</span></li>`; }).join('')}</ol>`;
-  /* слова урока: в объяснении открыты, в тренажёре свёрнуты, если слово не новое */
+  /* термины урока: в объяснении открыты, в тренажёре свёрнуты, если слово не новое */
   const list = t => `<dl class="gl">${t.map(x => `<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>`;
-  const words = () => s.k === 'text' ? s.t && s.t.length ? `<h2>Новые слова</h2>${list(s.t)}` : '' : api.words.length ? `<details class="wd" ${s.t && s.t.length ? 'open' : ''}><summary>${s.t && s.t.length ? 'Новые слова' : 'Слова урока'}</summary>${list(s.t || api.words)}</details>` : '';
+  const words = () => s.k === 'text' ? s.t && s.t.length ? `<h2>Новые термины</h2>${list(s.t)}` : '' : api.words.length ? `<details class="wd" ${s.t && s.t.length ? 'open' : ''}><summary>${s.t && s.t.length ? 'Новые термины' : 'Глоссарий урока'}</summary>${list(s.t || api.words)}</details>` : '';
   const top = (h, k, q) => `${k ? `<p class="kick">${k}</p>` : ''}${q ? ask(esc(h), 'h1') : `<h1>${esc(h)}</h1>`}${s.v ? api.pic(s.v) : ''}${LEARN[s.k] ? words() : ''}`;
-  const LEARN = { sort: 1, find: 1, lab: 1, shift: 1 };
+  const LEARN = { lab: 1, shift: 1 };
+  /* порядок чтения один на всех экранах: предмет, рисунок, условие, вопрос, ответ. Вопрос стоит прямо перед действием, поэтому его отделяют от условия: [условие, вопрос] */
+  const ABBR = /(?:^|[\s(«])(?:г|ул|им|т|д|е|п|рис|табл|ст|разд|см|пр|№)\.$/;
+  const sents = t => t.split(/(?<=[.!?…]»?)\s+(?=[«(]?[А-ЯЁA-Z\d])/).reduce((a, x) => { if (a.length && ABBR.test(a[a.length - 1])) a[a.length - 1] += ' ' + x; else a.push(x); return a; }, []);
+  const split = t => { const a = sents(t); let i = a.length - 1; for (let j = i; j >= 0; j--) if (/\?»?$/.test(a[j])) { i = j; break; } while (i && /\?$/.test(a[i - 1])) i--; return [a.slice(0, i).join(' '), a.slice(i).join(' ')]; };
+  /* ситуация урока: вопрос задан полем q (при заголовке h), последним предложением условия или самим заголовком */
+  const parts = s => {
+    const p = s.p.slice(), [c, q] = split(p[p.length - 1]);
+    if (s.h) return { h: s.h, p, q: s.q };
+    if (/\?$/.test(q) || /^(Найдите|Определите|Выберите|Рассчитайте)/.test(q)) { p.pop(); if (c) p.push(c); return { h: s.q, p, q }; }
+    return /\?$/.test(s.q) ? { h: 'Ситуация', p, q: s.q } : { h: s.q, p, q: 'Какое решение верное?' };
+  };
   const max = c => c.max || Math.max(...(c.ms || [c.m]).map(m => Lab.plan(m, days(c, m), c.w, 'seq').T));
   const days = (c, m) => c.all ? c.w.map(() => c.all / m) : c.d;
   const stat = p => Array.isArray(s.d && s.d[0]) ? `<div class="st2 st3"><p><b class="num">${p.T}</b><span>дней срок</span></p><p><b class="num">${p.crew}</b><span>дней ждут бригады</span></p><p><b class="num">${p.site}</b><span>дней ждут участки</span></p></div>` : `<div class="st2"><p><b class="num">${p.T}</b><span>дней срок</span></p><p><b class="num">${p.R}</b><span>человек сразу</span></p></div>`;
@@ -31,15 +42,16 @@
     },
     pick() {
       S.o = api.shuf(s.o);
-      api.show(`${top(s.q, 'Вопрос', 1)}<div class="card read"><p class="kick">Ситуация</p>${par(s.p)}</div>${words()}<div class="opts">${S.o.map((o, i) => `<button class="opt" data-b="pick" data-v="${i}">${letter(i)}<span>${esc(o[0])}</span></button>`).join('')}</div>`); foot(btn('a="next"', 'Выберите решение', 1));
+const c = parts(s);
+      api.show(`${top(c.h)}<div class="read">${par(c.p)}</div>${words()}${ask(esc(c.q))}<div class="opts">${S.o.map((o, i) => `<button class="opt" data-b="pick" data-v="${i}">${letter(i)}<span>${esc(o[0])}</span></button>`).join('')}</div>`); foot(btn('a="next"', 'Выберите решение', 1));
     },
     sort() {
       S.q = api.shuf(s.i.map((_, i) => i)); S.log = []; S.at = 0;
-      api.show(`${top(s.h, 'Тренажёр')}<p class="mut">${esc(s.p)}</p><p class="sm mut left"></p><div class="card item"></div><div class="opts bins">${s.b.map((b, i) => `<button class="opt" data-b="bin" data-v="${i}">${letter(i)}<span>${esc(b)}</span></button>`).join('')}</div>`); one();
+      api.show(`${s.q ? top(s.h, 'Тренажёр') : top('Тренажёр')}<div class="read">${par([s.p])}</div>${words()}${ask(esc(s.q || s.h))}<p class="sm mut left"></p><div class="card item"></div><div class="opts bins">${s.b.map((b, i) => `<button class="opt" data-b="bin" data-v="${i}">${letter(i)}<span>${esc(b)}</span></button>`).join('')}</div>`); one();
     },
     find() {
-      S.sel = new Set();
-      api.show(`${top(s.h, 'Найдите нарушения')}${ask(esc(s.p))}<div class="opts">${s.i.map((x, i) => `<button class="opt mk" data-b="mark" data-v="${i}" aria-pressed="false"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></i><span>${esc(x[0])}<b class="sm vd" hidden></b><span class="sm why" hidden>${esc(x[2])}</span></span></button>`).join('')}</div>`); foot(btn('b="found"', 'Проверить', 1));
+      S.sel = new Set(); const [c, q] = split(s.p);
+      api.show(`${top(s.h, 'Тренажёр')}${c ? `<div class="read">${par([c])}</div>` : ''}${words()}${ask(esc(q))}<div class="opts">${s.i.map((x, i) => `<button class="opt mk" data-b="mark" data-v="${i}" aria-pressed="false"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></i><span>${esc(x[0])}<b class="sm vd" hidden></b><span class="sm why" hidden>${esc(x[2])}</span></span></button>`).join('')}</div>`); foot(btn('b="found"', 'Проверить', 1));
     },
     lab() {
       Object.assign(S, { t: 0, log: [], m: s.m, mode: s.crews ? 1 : s.modes[0] });
@@ -56,7 +68,7 @@
   };
   /* карточки сортировки идут по одной; S.log помнит отвеченные, S.at показывает, какая открыта: стрелка «Назад» листает их, ответ при этом не меняется */
   function one() {
-    const old = S.log[S.at], i = old ? old.i : S.q[0]; $('.left').textContent = `Осталось: ${old ? old.left : S.q.length}`; $('.item').innerHTML = ask(esc(s.i[i][0]));
+    const old = S.log[S.at], i = old ? old.i : S.q[0]; $('.left').textContent = `Осталось: ${old ? old.left : S.q.length}`; $('.item').innerHTML = esc(s.i[i][0]);
     const o = [...box.querySelectorAll('.bins .opt')]; o.forEach(b => b.classList.remove('ok', 'bad')); if (old) return sorted(old, o); foot(btn('a="next"', 'Выберите, куда отнести', 1));
   }
   function sorted({ i, v }, o) {
@@ -135,5 +147,5 @@
       }
     } else if (s.k === 'tell') { if (n && !S.open) H.open(); else if (!n && S.open) back(); }
   }
-  root.Teach = { back, wins, win, peek, ask, letter, KINDS: Object.keys(V), verdict, list: (t, e) => { api = api || {}; api.esc = e; return list(t); }, get: () => [s, api, S], set: a => { [s, api, S] = a; box = api.box; }, render(step, a) { s = step; api = a; S = {}; box = a.box; V[s.k](); }, act(k, v, b) { H[k](v, b); } };
+  root.Teach = { back, wins, win, peek, ask, split, parts, letter, KINDS: Object.keys(V), verdict, list: (t, e) => { api = api || {}; api.esc = e; return list(t); }, get: () => [s, api, S], set: a => { [s, api, S] = a; box = api.box; }, render(step, a) { s = step; api = a; S = {}; box = a.box; V[s.k](); }, act(k, v, b) { H[k](v, b); } };
 })(window);

@@ -364,9 +364,22 @@ test('порядок, который целиком виден на схеме, 
   assert.ok(D.courses.find(c => c.id === 'osp').q.find(q => q.n === '3').fd);
 });
 
-test('страница вопроса: фото, схема, урок, глоссарий, конспект, источники', () => {
-  const s = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8'), v = s.slice(s.indexOf('function vQ()')), at = ['photo(p, 1)', 'pics.join', 'Урок с тренажёром', 'Глоссарий урока', '<h2>Конспект', 'План ответа', 'q.z.map', '<h3>Источники'].map(x => v.indexOf(x));
+test('страница вопроса: фото, схема, урок, глоссарий, документы, конспект, источники', () => {
+  const s = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8'), v = s.slice(s.indexOf('function vQ()')), at = ['photo(p, 1)', 'pics.join', 'Урок с тренажёром', 'Глоссарий урока', 'Нормативные документы', '<h2>Конспект', 'План ответа', 'q.z.map', "'Источники'"].map(x => v.indexOf(x));
   assert.ok(at.every((x, i) => x > (i ? at[i - 1] : 0)), at.join());
+});
+
+test('документы стоят своим разделом, в глоссарии только термины', () => {
+  const S = JSON.parse(fs.readFileSync(path.join(dir, 'content', 'sources.json'), 'utf8'));
+  for (const [k, v] of Object.entries(S)) if (v.length > 2) assert.ok(v.length === 4 && v[2].length > 12 && /[.…]$/.test(v[3]), `${k}: нужны полное название и пояснение`);
+  for (const c of D.courses) for (const q of c.q.filter(q => q.l)) for (const s of q.l.s) for (const [w] of s.t || []) assert.ok(!/\d-ФЗ|СанПиН|ГОСТ|МДК|(^|\s)СП \d|[Пп]остановление №/.test(w), `${c.id} ${q.n}: документ «${w}» в глоссарии`);
+});
+
+test('вопрос стоит после условия, прямо перед ответами', () => {
+  const b = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', 'teach.js'), 'utf8'), b); const { Teach } = b.window;
+  assert.deepEqual([...Teach.split('Насос стоит на ул. Мира. Он шумит. Что проверить?')], ['Насос стоит на ул. Мира. Он шумит.', 'Что проверить?']);
+  assert.deepEqual({ ...Teach.parts({ q: 'Когда менять?', p: ['Подшипник изношен.'] }), p: 0 }, { h: 'Ситуация', p: 0, q: 'Когда менять?' });
+  for (const c of D.courses) for (const q of c.q.filter(q => q.l)) for (const s of q.l.s.filter(s => s.k === 'pick')) assert.match(Teach.parts(s).q, /\?$|^(Найдите|Определите|Выберите|Рассчитайте)/, `${c.id} ${q.n}`);
 });
 
 test('рамка снимка: угол двигается, рамка не выходит за поле и не схлопывается', () => {
@@ -411,7 +424,7 @@ test('вопрос, вариант ответа и новое слово офо�
   assert.match(Teach.ask('Что выбрать?', 'h1'), /^<h1 class="ask"><i aria-hidden="true">\?<\/i>/);
   assert.match(Teach.letter(1), />Б</);
   for (const [s, t] of [[teach, 'data-b="pick" data-v="${i}">${letter(i)}'], [teach, 'data-b="bin" data-v="${i}">${letter(i)}'], [app, 'data-a="sel" data-v="${i}">${Teach.letter(i)}']]) assert.ok(s.includes(t), t);
-  assert.ok( app.includes("Teach.ask(nb(x.q), 'h1')"));
+  assert.ok(app.includes("Teach.ask(nb(quest), 'h1')"));
   assert.ok(!/\.gl\{[^}]*border:/.test(css), 'у словаря нет рамки, как у кнопки');
 });
 

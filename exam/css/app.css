@@ -213,5 +213,5 @@ textarea.inp{font-family:inherit;resize:vertical;line-height:1.5}summary{cursor:
 .hero.sg{color:var(--gold);height:auto;aspect-ratio:340/168;max-height:260px;width:100%}.hero.sg svg{height:90%;max-width:94%}.load{min-height:80vh;display:grid;place-items:center;color:var(--gold)}.load svg{width:min(340px,86vw)}
 .sd{stroke-dasharray:1;animation:sd .9s ease-out both}.ss{animation:sy .5s ease-out both;transform-origin:0 44px}.sp{animation:sp .45s cubic-bezier(.2,.8,.3,1.2) both;animation-delay:calc(.35s + var(--i)*.09s)}.gl1{animation:sf .25s both;animation-delay:calc(.6s + var(--i)*.14s)}.sc{animation:sf .6s .9s both}
 .on .sp{animation:pulse 1.4s linear infinite;animation-delay:calc(var(--i)*.2s)}
-.on .gl1{animation:wr 2.8s infinite;animation-delay:calc(var(--i)*.2s)}.on .hw{animation:hw .7s ease-in-out infinite alternate;transform-origin:241px 46px}
+.on .gl1{animation:wr 2.8s infinite;animation-delay:calc(var(--i)*.2s)}.on .hw{animation:hw .7s ease-in-out infinite alternate;transform-origin:245px 46px}
 @keyframes wr{0%{opacity:0}8%,80%{opacity:1}92%,to{opacity:0}}@keyframes hw{from{transform:rotate(-1.5deg)}to{transform:rotate(2deg)}}@keyframes sd{from{stroke-dashoffset:1}}@keyframes sf{from{opacity:0}}@keyframes sp{from{opacity:0;transform:scale(0)}}@keyframes sy{from{transform:scaleY(0)}}@keyframes pulse{0%{opacity:1}70%,to{opacity:.25}}

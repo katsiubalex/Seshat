@@ -42,9 +42,9 @@
     document.querySelector('meta[name=theme-color]').content = bg;
     if (Store.inTg) try { tg.setHeaderColor(bg); tg.setBackgroundColor(bg); tg.setBottomBarColor && tg.isVersionAtLeast('7.10') && tg.setBottomBarColor(bg); } catch (e) { }
   }
-  /* правило 32 AGENTS.md: окна без рисунка нет; если экран не дал своего, ставится пиктограмма курса */
+  /* правило 32 AGENTS.md: окна без рисунка нет; если экран не дал своего, ставится знак Сешат */
   const ILL = /class="(fig|hero|unit|card pic)[ "]|src="\.\/img\//;
-  const illus = html => ILL.test(html) ? html : /<\/h1>(<\/div>)?/.test(html) ? html.replace(/<\/h1>(<\/div>)?/, m => m + hero(cIcon(cur()), 1)) : /<div class="stack[^>]*>/.test(html) ? html.replace(/<div class="stack[^>]*>/, m => m + hero(cIcon(cur()), 1)) : html + hero(cIcon(cur()), 1);
+  const illus = html => ILL.test(html) ? html : /<\/h1>(<\/div>)?/.test(html) ? html.replace(/<\/h1>(<\/div>)?/, m => m + sgn()) : /<div class="stack[^>]*>/.test(html) ? html.replace(/<div class="stack[^>]*>/, m => m + sgn()) : html + sgn();
   /* замечание автору: кнопка внизу каждого экрана, место называется так, чтобы его можно было найти */
   const REP = `<button class="rep" data-a="report" aria-haspopup="dialog">${I('<path d="M6 21V4M6 5h12l-3 4 3 4H6"/>')}<span>Есть замечание?</span></button>`;
   function where() {
@@ -149,6 +149,8 @@
   const flow = f => `<ol class="flow">${f.map(x => `<li><span>${esc(x)}</span>${stepIcon(x, f)}</li>`).join('')}</ol>`;
   const link = (u, t) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t);
   const photo = (id, big) => { const p = D.ph[id]; return `<figure class="ph"><img src="./img/${id}.webp" width="${p.w}" height="${p.h}" alt="${esc(p.t)}" ${big ? 'loading="lazy"' : ''} decoding="async"><figcaption>${esc(p.t)}<span class="mut">${link(p.p, p.a)}, ${link(p.lu, p.l)}</span></figcaption></figure>`; };
+  /* служебный экран без своего предмета: знак Сешат, рисунки отрасли остаются урокам */
+  const sgn = () => `<div class="hero sg">${Sign.svg()}</div>`;
   const hero = (svg, sm) => `<div class="hero" aria-hidden="true"${sm ? ' style="height:112px"' : ''}>${svg}</div>`;
   const uIcon = (c, n) => c.u.find(u => u.q.includes(n)).i;
   const thes = (a, k = 0) => `<ol class="th">${a.map((x, i) => `<li><span>${i + 1 + k}</span><span>${esc(x)}</span></li>`).join('')}</ol>`;
@@ -229,7 +231,7 @@
     steps.push(...(q.fd ? [...figs, ...order] : [...q.f.map(f => ({ f })), ...order, ...figs]));
     q.z.forEach((z, i) => { steps.push({ z }); steps.push(pack(c, q, drill(z), 1 << (16 + i))); });
     /* полный урок: сначала объяснения и тренажёры, потом проверка и ответ по памяти */
-    if (q.l) steps.splice(0, Infinity, ...q.l.s.map(l => ({ l })), { l: { k: 'test', v: 'proverka' } }, ...ex, { l: { k: 'tell', v: 'otvet', a: q.l.a } });
+    if (q.l) steps.splice(0, Infinity, ...q.l.s.map(l => ({ l })), { l: { k: 'test' } }, ...ex, { l: { k: 'tell', a: q.l.a } });
     const g = Lesson.find(Store.s.go.l, c.id, q.n), old = paused[c.id + q.n];
     if (old && (g ? g.i === old.top && g.k === old.n : !old.top)) { L = old; L.i = L.top; view = { t: 'L' }; return vL(); }
     const e = Lesson.restore(steps, g) || { steps, i: 0, a: [], b: 0 };
@@ -333,11 +335,11 @@
     const l = L, c = l.c; L = null; if (l.q) delete paused[c.id + l.q.n];
     if (l.mode === 'lesson') {
       const w = l.bad[l.q.n] || 0; Store.saveGo(Lesson.drop(Store.s.go.l, c.id, l.q.n)); const fx = !w && l.a.length > 0; Store.done(c.id, l.q.n, w, fx); const next = nextOf(c); view = { t: 'end', n: l.q.n }; hap('success');
-      return show(`<div class="stack" style="padding-top:6vh">${hero(icon(uIcon(c, l.q.n)))}<h1>${w ? l.q.l ? 'Вопрос пройден, есть что повторить' : 'Вопрос пройден, есть ошибки' : 'Вопрос пройден'}</h1><p>${w ? `Он уже в повторении: там будут задания, где вы ошиблись${l.q.l ? ' или не назвали пункт плана' : ''}.` : fx ? 'Ошибки вы исправили. Повторение завтра.' : 'Повторение завтра.'}</p><p class="mut">Пройдено ${doneN(c)} из ${c.q.length}. Сегодня: ${ts().today}.</p><button class="btn sec" data-a="tell">Пересказать ответ вслух</button></div>`,
+      return show(`<div class="stack" style="padding-top:6vh">${sgn()}<h1>${w ? l.q.l ? 'Вопрос пройден, есть что повторить' : 'Вопрос пройден, есть ошибки' : 'Вопрос пройден'}</h1><p>${w ? `Он уже в повторении: там будут задания, где вы ошиблись${l.q.l ? ' или не назвали пункт плана' : ''}.` : fx ? 'Ошибки вы исправили. Повторение завтра.' : 'Повторение завтра.'}</p><p class="mut">Пройдено ${doneN(c)} из ${c.q.length}. Сегодня: ${ts().today}.</p><button class="btn sec" data-a="tell">Пересказать ответ вслух</button></div>`,
         `<div class="foot"><div>${next ? `<button class="btn" data-a="nextq" data-v="${next}">Следующий вопрос</button>` : ''}<button class="btn sec" data-a="home">К курсу</button></div></div>`);
     }
     view = { t: 'end' };
-    if (l.mode === 'review') { l.qs.forEach(q => Store.result(c.id, q.n, !l.bad[q.n], l.bad[q.n] || 0, !!(l.err || {})[q.n])); Store.tick(); const b = l.qs.filter(q => l.bad[q.n]).length; return show(`<div class="stack" style="padding-top:6vh">${hero(icon(uIcon(c, l.qs[0].n)))}<h1>Повторение закончено</h1><p>Закреплено: ${l.qs.length - b}. ${b ? `Осталось повторить: ${b}.` : 'Ошибок нет.'}</p></div>`, '<div class="foot"><div><button class="btn" data-a="home">Готово</button></div></div>'); }
+    if (l.mode === 'review') { l.qs.forEach(q => Store.result(c.id, q.n, !l.bad[q.n], l.bad[q.n] || 0, !!(l.err || {})[q.n])); Store.tick(); const b = l.qs.filter(q => l.bad[q.n]).length; return show(`<div class="stack" style="padding-top:6vh">${sgn()}<h1>Повторение закончено</h1><p>Закреплено: ${l.qs.length - b}. ${b ? `Осталось повторить: ${b}.` : 'Ошибок нет.'}</p></div>`, '<div class="foot"><div><button class="btn" data-a="home">Готово</button></div></div>'); }
     l.log.forEach(([n, ok]) => { if (!ok) Store.result(c.id, n, false, l.bad[n]); });
     const badq = l.log.filter(x => !x[1]);
     show(`<div class="stack"><p class="mut" style="padding-top:16px">Результат теста</p><p class="big">${l.right}/${l.n}</p>${badq.length ? `<p>Вопросы с ошибками добавлены в повторение.</p><div class="card list">${badq.map(([n]) => `<button class="li" data-a="q" data-v="${n}"><span class="num">${label(n)}</span><span>${esc(Q(c, n).t)}</span></button>`).join('')}</div>` : '<p>Ошибок нет.</p>'}</div>`, '<div class="foot"><div><button class="btn" data-a="home">Готово</button></div></div>');
@@ -347,7 +349,7 @@
   function vRev() {
     const c = cur(), d = Store.due(c.id), later = Object.entries(Store.s.p[c.id].q).filter(([, r]) => r[2] > Store.day()).sort((a, b) => a[1][2] - b[1][2]);
     const li = n => { const q = Q(c, n); return q ? `<button class="li" data-a="q" data-v="${n}"><span class="num">${label(n)}</span><span>${esc(q.t)}</span></button>` : ''; };
-    show(`<div class="stack"><h1>Повторение</h1><p class="mut">${esc(c.t)}</p>${d.length ? `<div class="card stack"><p><span class="big">${d.length}</span></p><p>${plural(d.length, 'вопрос ждёт', 'вопроса ждут', 'вопросов ждут')} повторения. За подход до 8 вопросов.</p><button class="btn" data-a="review">Повторить</button></div><div class="card list">${d.map(li).join('')}</div>` : `${hero(cIcon(c))}<div class="card"><p>${later.length ? `На сегодня всё. Следующее повторение через ${later[0][1][2] - Store.day()} ${plural(later[0][1][2] - Store.day(), 'день', 'дня', 'дней')}.` : 'Здесь появятся пройденные вопросы. Начните с первого вопроса в курсе.'}</p></div>`}</div>`, tabs());
+    show(`<div class="stack"><h1>Повторение</h1><p class="mut">${esc(c.t)}</p>${d.length ? `<div class="card stack"><p><span class="big">${d.length}</span></p><p>${plural(d.length, 'вопрос ждёт', 'вопроса ждут', 'вопросов ждут')} повторения. За подход до 8 вопросов.</p><button class="btn" data-a="review">Повторить</button></div><div class="card list">${d.map(li).join('')}</div>` : `${sgn()}<div class="card"><p>${later.length ? `На сегодня всё. Следующее повторение через ${later[0][1][2] - Store.day()} ${plural(later[0][1][2] - Store.day(), 'день', 'дня', 'дней')}.` : 'Здесь появятся пройденные вопросы. Начните с первого вопроса в курсе.'}</p></div>`}</div>`, tabs());
   }
 
   /* экзамен */
@@ -357,7 +359,7 @@
     if (c.id === 'rvv') pick = `<h3>Билет</h3><p class="sm mut">16 билетов с листа кафедры. В них нет вопросов 12 и 32, их проверит тест.</p><div class="chips">${TICKETS.map((t, i) => `<button class="chip num" data-a="ticket" data-v="${t.join()}" data-t="Билет ${i + 1}">${i + 1}</button>`).join('')}</div><button class="btn" data-a="rnd">Случайный билет</button>`;
     else if (c.id === 'evv') pick = `<h3>Коллоквиум 1, вариант по шифру</h3><p class="sm mut">Последняя цифра шифра даёт три вопроса.</p><div class="chips">${[...Array(10)].map((_, i) => `<button class="chip num" data-a="ticket" data-v="${[i + 1, i + 11, i + 21].map(n => '1.' + n).join()}" data-t="Вариант ${i}">${i}</button>`).join('')}</div><h3>Коллоквиум 2, случайные вопросы</h3>${rndChips('2.')}`;
     else pick = `<h3>Случайные вопросы</h3><p class="sm mut">Билетов для этого курса в папке нет, поэтому набор случайный.</p>${rndChips('')}`;
-    show(`<div class="stack"><h1>Экзамен</h1><p class="mut">${esc(c.t)}</p>${hero(cIcon(c), 1)}<section class="card stack">${pick}</section><section class="card stack"><h3>Тест</h3><p class="sm mut">15 заданий из разных вопросов.</p><button class="btn sec" data-a="test">Начать тест</button></section></div>`, tabs());
+    show(`<div class="stack"><h1>Экзамен</h1><p class="mut">${esc(c.t)}</p>${sgn()}<section class="card stack">${pick}</section><section class="card stack"><h3>Тест</h3><p class="sm mut">15 заданий из разных вопросов.</p><button class="btn sec" data-a="test">Начать тест</button></section></div>`, tabs());
   }
   function startTicket(ns, t) { E = { t, ns: ns.map(String), t0: Date.now(), open: false, chk: {} }; view = { t: 'E' }; vE(); }
   function vE() {
@@ -401,7 +403,7 @@
   addEventListener('keydown', () => { delete document.documentElement.dataset.tap; }, true);
   const ask = (t, f) => { if (Store.inTg && tg.isVersionAtLeast('6.2')) tg.showConfirm(t, y => y && f()); else {
     const d = document.createElement('dialog'); d.className = 'dlg';
-    d.innerHTML = `<div class="stack">${hero(cIcon(cur()), 1)}<p>${t}</p><button class="btn" data-y="1">Да</button><button class="btn sec" data-y="">Отмена</button></div>`;
+    d.innerHTML = `<div class="stack">${sgn()}<p>${t}</p><button class="btn" data-y="1">Да</button><button class="btn sec" data-y="">Отмена</button></div>`;
     d.onclick = e => { const b = e.target.closest('[data-y]'); if (!b && e.target !== d) return; d.close(); if (b && b.dataset.y) f(); };
     d.onclose = () => d.remove(); document.body.append(d); d.showModal();
   } };

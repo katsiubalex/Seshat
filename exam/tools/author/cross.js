@@ -38,7 +38,7 @@ const stand = (k, s) => {
 };
 /* рисунки принятых уроков, урока на приёмке и их схемы */
 const strict = F => { const { scenes } = require('./detail.js'), J = f => JSON.parse(fs.readFileSync(path.join(dir, 'content', f), 'utf8')), o = [];
-  for (const [c, l] of Object.entries(J('approved.json')).concat([['evv', ['1.14']], ['osp', ['1']]])) for (const n of l) for (const v of scenes(J(`lesson-${c}.json`)[n])) if (F.V[v]) o.push([v, F.V[v][1]]);
+  for (const [c, l] of Object.entries(J('approved.json')).concat(Object.entries(J('review.json')))) for (const n of l) for (const v of scenes(J(`lesson-${c}.json`)[n])) if (F.V[v]) o.push([v, F.V[v][1]]);
   for (const k of ['os1', 'os1b', 'os2', 'v1', 'well']) o.push([k, F.F[k].s]);
   return o; };
 module.exports = () => {

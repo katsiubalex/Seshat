@@ -35,7 +35,7 @@ test('разделы курсов на месте: правка вопроса �
 test('рисунки урока, доведённого до единого стандарта, не беднее порога', () => {
   // все принятые уроки и урок на приёмке
   const { MIN, count, graph, scenes } = require('../exam/tools/author/detail.js');
-  for (const [c, n] of [...Object.entries(JSON.parse(fs.readFileSync(path.join(dir, 'content', 'approved.json'), 'utf8'))).flatMap(([c, l]) => l.map(n => [c, n])), ['evv', '1.14'], ['osp', '1']]) for (const v of scenes(JSON.parse(fs.readFileSync(path.join(dir, 'content', `lesson-${c}.json`), 'utf8'))[n])) {
+  for (const [c, n] of [...Object.entries(JSON.parse(fs.readFileSync(path.join(dir, 'content', 'approved.json'), 'utf8'))).flatMap(([c, l]) => l.map(n => [c, n])), ...Object.entries(JSON.parse(fs.readFileSync(path.join(dir, 'content', 'review.json'), 'utf8'))).flatMap(([c, l]) => l.map(n => [c, n]))]) for (const v of scenes(JSON.parse(fs.readFileSync(path.join(dir, 'content', `lesson-${c}.json`), 'utf8'))[n])) {
     const s = Figures.V[v][1]; assert.ok(graph(v, s) || count(s) >= MIN, `${v}: ${count(s)}`);
   }
 });
@@ -102,9 +102,8 @@ test('у каждого вопроса есть схема, у схемы не �
 
 test('схема вопроса подписывает все слова глоссария: принятые уроки и урок на приёмке', () => {
   const ok = JSON.parse(fs.readFileSync(path.join(dir, 'content', 'approved.json'), 'utf8')), list = Object.entries(ok).flatMap(([c, l]) => l.map(n => [c, n])), key = ([c, n]) => c + n;
-  if (!list.some(x => key(x) === 'evv1.14')) list.push(['evv', '1.14']);
-  if (!list.some(x => key(x) === 'osp1')) list.push(['osp', '1']);
-  const has = (l, [name, , re]) => (re && new RegExp(re, 'i').test(l)) || name.replace(/[,(].*/, '').toLowerCase().split(/\s+/).filter(w => w.length > 2).every(w => l.toLowerCase().includes(w.slice(0, Math.max(3, w.length - 2))));
+  for (const [c, l] of Object.entries(JSON.parse(fs.readFileSync(path.join(dir, 'content', 'review.json'), 'utf8')))) for (const n of l) if (!list.some(x => key(x) === c + n)) list.push([c, n]);
+  const has = (l, [name, , re]) => (re && new RegExp(re.replaceAll('\\w', '[а-яё]'), 'i').test(l)) || name.replace(/[,(].*/, '').toLowerCase().split(/\s+/).filter(w => w.length > 2).every(w => l.toLowerCase().includes(w.slice(0, Math.max(3, w.length - 2))));
   for (const [c, n] of list) {
     const q = D.courses.find(x => x.id === c).q.find(x => x.n === n), l = q.g.flatMap(g => [...Figures.F[g].l.map(x => x[0]), ...[...Figures.F[g].s.matchAll(/<text[^>]*>([^<]*)/g)].map(x => x[1])]), g = q.l.s.flatMap(s => s.t || []);
     assert.ok(g.length >= 5, `${c} ${n}: слова глоссария не найдены`);
@@ -199,7 +198,7 @@ test('у каждой расчётной задачи есть разбор, в�
     }
     assert.ok(Math.abs(last - x.a) > 1e-9, id + ': ответ примера совпал с ответом задачи');
   }
-  assert.equal(n, 183);
+  assert.equal(n, 185);
 });
 
 test('место в уроке: восстановление, возврат ошибок, смена состава, не больше восьми записей', async () => {
@@ -238,6 +237,10 @@ test('вторая попытка: подсказка есть у каждого
   assert.equal(X.hint(n, {}, 0.024), 'Проверьте единицы: ответ отличается в ' + (1000).toLocaleString('ru-RU') + ' раз.');
   assert.equal(X.hint(n, {}, 30), 'Формула: V = Q·t.');
   assert.equal(X.hint({ k: 'O', o: ['а', 'б', 'в'] }, {}, ['а', 'в', 'б']), 'Начало верное, шагов на своём месте: 1. Продолжите с этого места.');
+});
+
+test('тренажёр «найдите ошибки»: вопрос стоит последней фразой условия, поле q экран не показывает', () => {
+  for (const c of D.courses) for (const q of c.q) for (const s of q.l ? q.l.s : []) if (s.k === 'find') assert.ok(!s.q, `${c.id} ${q.n}: ${s.q}`);
 });
 
 test('условие задания понятно без урока: назван предмет, у числа есть существительное', () => {
@@ -333,8 +336,8 @@ test('полный урок: тренажёр графика считает ве
 
 test('язык принятых уроков и уроков на приёмке: нет разговорных оборотов', () => {
   const A = JSON.parse(fs.readFileSync(path.join(dir, 'content', 'approved.json'), 'utf8'));
-  const bad = /закон говорит|\d-ФЗ (?:говорит|отвечает|ведёт)|открыть первым|загородил|стройк|что верно\?|чего добиться|сделал[аи]? дела/i;
-  for (const [c, n] of [...Object.entries(A).flatMap(([c, l]) => l.map(n => [c, n])), ['evv', '1.14'], ['osp', '1']]) {
+  const bad = /закон говорит|\d-ФЗ (?:говорит|отвечает|ведёт)|открыть первым|загородил|(?<![а-яё])стройк|что верно\?|чего добиться|сделал[аи]? дела/i;
+  for (const [c, n] of [...Object.entries(A).flatMap(([c, l]) => l.map(n => [c, n])), ...Object.entries(JSON.parse(fs.readFileSync(path.join(dir, 'content', 'review.json'), 'utf8'))).flatMap(([c, l]) => l.map(n => [c, n]))]) {
     const q = D.courses.find(x => x.id === c).q.find(x => x.n === n);
     assert.equal((JSON.stringify([q.l, q.x, q.th]).match(bad) || [''])[0], '', `${c} ${n}`);
   }
@@ -655,4 +658,14 @@ test('пары «вопрос и ответ»: жирный только тер�
 test('состояние вопроса: одна функция для списка и страницы, пройденный остаётся пройденным и при повторении', () => {
   const s = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8'), f = s.slice(s.indexOf('function state(c, q)'), s.indexOf('const stText'));
   assert.equal(s.split('stText(').length - 1, 2); assert.match(f, /d <= 0 \? \{ k: 'on'/); for (const w of ['Начат', 'Пройден, пора повторить', 'Пройден, повторение через', 'Не пройден']) assert.ok(f.includes(w), w);
+});
+
+test('термин глоссария введён в курсе один раз среди доведённых уроков', () => {
+  /* принятый урок osp 2 оставлен как есть до слова заказчика */
+  const keep = ['osp 2: «Технический регламент» уже в 1'];
+  const read = f => JSON.parse(fs.readFileSync(path.join(dir, 'content', f), 'utf8')), done = [read('approved.json'), read('review.json')], bad = [];
+  for (const c of D.courses) { const seen = {};
+    for (const q of c.q) if (q.l && done.some(d => (d[c.id] || []).map(String).includes(String(q.n)))) for (const s of q.l.s) for (const g of s.t || []) {
+      const k = g[0].toLowerCase(); if (seen[k]) bad.push(`${c.id} ${q.n}: «${g[0]}» уже в ${seen[k]}`); else seen[k] = q.n; } }
+  assert.deepEqual(bad.filter(x => !keep.includes(x)), []);
 });

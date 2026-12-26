@@ -40,6 +40,14 @@ test('рисунки урока, доведённого до единого ст
   }
 });
 
+test('труба не идёт через ферму и насос, оборудование помещается в здание, углы труб сомкнуты', () => assert.deepEqual(require('../exam/tools/author/cross.js')(), []));
+
+test('служебные экраны показывают знак Сешат', () => {
+  const app = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8');
+  assert.ok(!/k: '(test|tell)', v:/.test(app)); assert.ok(!/hero\(cIcon/.test(app)); assert.match(app, /const sgn = \(\) => .*Sign\.svg/);
+  assert.match(fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), /id="app"[^>]*data-load[\s\S]*js\/sign\.js/);
+});
+
 test('файлы приложения подключены с текущей версией и существуют', () => {
   const { version } = require('../package.json');
   const refs = [...fs.readFileSync(path.join(dir, 'index.html'), 'utf8').matchAll(/(?:href|src)="\.\/([^"]+)"/g)].map(m => m[1]);

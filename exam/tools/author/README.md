@@ -13,6 +13,7 @@
 7. `python3 exam/tools/build.py`: строк с `!` быть не должно.
 8. `node exam/tools/author/check.js <курс>`: ошибки исправить, число задач N вписать в `tests/exam.test.js` (тест разборов).
    `node exam/tools/author/detail.js <курс> <вопрос>`: предметные сцены, которые беднее образцов; их перерисовывают.
+   `node exam/tools/author/cross.js`: трубы через ферму крыши и поверх насоса или двигателя, насосы и фильтры, которым тесно в здании, разорванные углы труб; должно быть 0. Остальные наложения смотрят глазами.
 9. `node exam/tools/author/shots.js`: `geo` должен дать 0, листы `sheet` и хотя бы один обзор `over` посмотреть глазами.
 10. `python3 exam/tools/author/release.py <версия> '<текст>'`, затем `python3 exam/tools/build.py`, `node exam/tools/landing.js`, `node tools/build-content.js`, `npm test`.
 11. Коммит, PR с разделами из `AGENTS.md`. Слияние делает заказчик.

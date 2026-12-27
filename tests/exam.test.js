@@ -42,7 +42,7 @@ test('арматура скважины нарисована в павильон
 test('скважина с уровнями показана с водоносным пластом, уровни подписаны терминами', () => {
   let n = 0;
   for (const [id, v] of Object.entries(Figures.V)) {
-    if (!/class="fbet"/.test(v[1]) || !/class="lvm"/.test(v[1])) continue;
+    if (!/class="fbet"|class="sch"/.test(v[1]) || !/class="lvm"/.test(v[1])) continue;
     n++;
     assert.match(v[1], /class="fcem" d="M0 /, `${id}: нет водоносного песка`);
     assert.doesNotMatch(v[1], /насос стоит|насос работает/i, id);

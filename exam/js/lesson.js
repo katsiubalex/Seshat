@@ -2,8 +2,10 @@
 (function (root) {
   const MAX = 8, same = (e, c, n) => e.c === c && e.n === n; /* восемь записей помещаются в одно значение облака Telegram, предел 4096 знаков */
   root.Lesson = {
-    /* урок есть у вопросов курса с пометкой les и у любого вопроса с полным уроком; в остальных курсах уроки снова появятся вместе с тренажёрами */
-    has: (c, q) => !!(c.les || q && q.l),
+    has: (c, q) => !!(q && q.l),
+    /* beta-урок с пометкой hid ученику не показывается; его слова остаются глоссарием на странице вопроса (gl).
+       all: обзор all.html открывает шаги и скрытых уроков */
+    hide(courses, all) { if (!all) for (const c of courses) for (const q of c.q) if (q.l && q.l.hid) { q.gl = q.l.s.flatMap(s => s.t || []); delete q.l; } },
     find: (l, c, n) => l.find(e => same(e, c, n)) || null,
     last: (l, c) => l.find(e => e.c === c) || null,
     drop: (l, c, n) => l.filter(e => !same(e, c, n)),

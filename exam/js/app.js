@@ -53,7 +53,7 @@
     return { c: c.id, n: q ? q.n : '', name: [c.t, q && full(q.n), part].filter(Boolean).join(', ') + (h ? `: «${h.slice(0, 90)}»` : '') };
   }
   function show(html, foot, keep) {
-    const y = scrollY; app.innerHTML = illus(html); app.insertAdjacentHTML('beforeend', REP); bot.innerHTML = foot || '';
+    const y = scrollY; document.body.classList.remove('tipon'); app.innerHTML = illus(html); app.insertAdjacentHTML('beforeend', REP); bot.innerHTML = foot || '';
     const f = bot.firstElementChild; app.style.paddingBottom = f ? f.offsetHeight + 20 + 'px' : '';
     scrollTo(0, keep ? y : 0);
     if (Store.inTg) try { view ? tg.BackButton.show() : tg.BackButton.hide(); L && L.mode !== 'lesson' ? tg.enableClosingConfirmation() : tg.disableClosingConfirmation(); if (tg.isVersionAtLeast('7.7')) L ? tg.disableVerticalSwipes() : tg.enableVerticalSwipes(); } catch (e) { }
@@ -159,6 +159,32 @@
   const tall = id => (Figures.V[id] || [])[2] || (Figures.F[id] || {}).h;
   const ill = (id, sm) => `<div class="ill${sm && !tall(id) ? ' sm' : ''}">${Figures.pic(id)}</div>`;
   /* схема с номерами и подписями рядом с объяснением */
+  /* окно с названием номера: появляется внизу по нажатию на номер схемы, закрывается нажатием на любое другое место.
+     Лежит в bot, поэтому при смене экрана исчезает само */
+  const BOX = '.figbox,.ill';
+  const mark1 = (f, v) => f.querySelectorAll('.pin,.leg button').forEach(e => e.classList.toggle('sel', (e.dataset.pin ?? e.dataset.v) === v));
+  function tipOff() {
+    const t = bot.querySelector('.tip'); if (!t) return false;
+    t.remove(); document.body.classList.remove('tipon'); app.querySelectorAll('.pin.sel,.leg .sel').forEach(e => e.classList.remove('sel')); return true;
+  }
+  /* круг номера меньше пальца, поэтому берём ближайший номер не дальше 20 единиц рисунка от нажатия */
+  function pinAt(e) {
+    const g = e.target.closest('svg.fig'), f = g && g.closest(BOX); if (!f || !f.querySelector('.leg,.lgs')) return null;
+    const m = g.getScreenCTM(); let best = null, d = 20;
+    g.querySelectorAll('.pin').forEach(p => { const c = p.firstElementChild, k = Math.hypot((e.clientX - m.e) / m.a - c.getAttribute('cx'), (e.clientY - m.f) / m.d - c.getAttribute('cy')); if (k < d) { d = k; best = p; } });
+    return best;
+  }
+  function tipOn(p) {
+    const f = p.closest(BOX), v = p.dataset.pin, was = p.classList.contains('sel') && bot.querySelector('.tip'); tipOff(); if (was) return;
+    const n = f.querySelector(`.leg [data-v="${v}"] span:last-child`), li = f.querySelectorAll('.lgs li')[v], x = n ? n.textContent : li.lastChild.textContent;
+    mark1(f, v); hap('sel');
+    const foot = bot.firstElementChild, h = foot ? foot.offsetHeight : 0, t = document.createElement('div'); t.className = 'tip'; t.setAttribute('role', 'status');
+    t.innerHTML = `<div><span class="n">${+v + 1}</span><span>${esc(x)}</span></div>`; bot.append(t); document.body.classList.add('tipon');
+    /* в обзоре (all.html) рамка выше экрана: поднимаем окно к видимому краю */
+    let up = 0; try { const q = window.frameElement; if (q) up = Math.max(0, q.getBoundingClientRect().bottom - parent.innerHeight); } catch (e) { }
+    t.style.bottom = up ? up + 12 + 'px' : h ? h + 10 + 'px' : '';
+    const over = p.getBoundingClientRect().bottom + 12 - t.getBoundingClientRect().top; if (over > 0 && !up) scrollBy({ top: over, behavior: 'smooth' });
+  }
   const illN = id => `<div class="ill">${Figures.svg(id)}<ol class="lgs">${Figures.F[id].l.map((x, i) => `<li><b>${i + 1}</b>${esc(x[0])}</li>`).join('')}</ol></div>`;
   /* рисунок к заданию: свой, если он нарисован; иначе схема вопроса, если её надписи не выдают ответ, иначе фото, иначе пиктограмма раздела */
   const illX = (c, q, x) => { if (x.v) return ill(x.v, 1); const g = Lesson.pic(q, x, Figures); return g ? ill(g, 1) : (q.p || []).length ? photo(q.p[0]) : hero(icon(uIcon(c, q.n)), 1); };
@@ -428,7 +454,7 @@
     ticket: (v, b) => startTicket(v.split(','), b.dataset.t), rnd: () => { const i = Math.random() * 16 | 0; startTicket(TICKETS[i], 'Билет ' + (i + 1)); }, rndn: (v, b) => startTicket(shuf(cur().q.filter(q => q.n.startsWith(b.dataset.p))).slice(0, +v).map(q => q.n), 'Случайные вопросы'),
     chk: (v, b) => { E.chk[v] = !E.chk[v]; b.setAttribute('aria-pressed', !!E.chk[v]); hap('sel'); },
     theme: v => { ts().theme = v; Store.saveMeta(); theme(); vMe(); }, src: () => { view = { t: 'src' }; render(); }, reset: () => ask('Удалить прогресс этого курса? Вернуть его нельзя.', () => { Store.reset(cur().id); render(); }),
-    pin: (v, b) => { const f = b.closest('.figbox'); f.querySelectorAll('.pin,.leg button').forEach(e => e.classList.toggle('sel', (e.dataset.pin ?? e.dataset.v) === v)); hap('sel'); },
+    pin: (v, b) => { tipOff(); mark1(b.closest('.figbox'), v); hap('sel'); },
     sel: v => { if (A.done) return; A.sel = +v; app.querySelectorAll('.opt').forEach((b, i) => b.classList.toggle('sel', i === A.sel)); hap('sel'); ready(true); },
     put: v => { if (!A.done) { A.seq.push(+v); drawO(); hap('sel'); } }, un: v => { if (!A.done) { A.seq.splice(+v, 1); drawO(); } },
     pl: (v, b) => { if (b.classList.contains('ok')) return; A.left = +v; app.querySelectorAll('[data-a=pl]').forEach(e => e.classList.toggle('sel', e === b)); if (A.right != null) pair(); },
@@ -460,7 +486,8 @@
     render(); if (v === 'courses') dlgCourses(); if (v === 'date') dlgDate(c.id); if (v === 'report') act.report();
   }
   document.addEventListener('click', e => {
-    const p = e.target.closest('.pin'); if (p && p.closest('.figbox')) return act.pin(p.dataset.pin, p);
+    const p = pinAt(e); if (p) return tipOn(p);
+    tipOff();
     const a = e.target.closest('a[href^=http]'); if (a && Store.inTg) { e.preventDefault(); return a.href.startsWith('https://t.me/') ? tg.openTelegramLink(a.href) : tg.openLink(a.href); }
     const t = e.target.closest('[data-b]'); if (t && !t.disabled) return Teach.act(t.dataset.b, t.dataset.v, t);
     const b = e.target.closest('[data-a]'); if (b && !b.disabled && !view && tab === 'path') pos[cur().id] = scrollY;
@@ -471,7 +498,7 @@
     if (e.target.dataset.r) Teach.act(e.target.dataset.r, e.target.value);
     if (e.target.id === 'num') ready(/\d/.test(e.target.value));
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'num') { const b = bot.querySelector('[data-a=check]'); if (b && !b.disabled) check(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') tipOff(); if (e.key === 'Enter' && e.target.id === 'num') { const b = bot.querySelector('[data-a=check]'); if (b && !b.disabled) check(); } });
   /* настройка «Fullscreen» в @BotFather не действует на кнопки в чате, поэтому полный экран запрашиваем сами; на компьютере остаётся окно */
   if (Store.inTg) { tg.ready(); tg.expand(); if (/^(ios|android)/.test(tg.platform) && tg.isVersionAtLeast('8.0') && !tg.isFullscreen) tg.requestFullscreen(); tg.onEvent('themeChanged', theme); tg.BackButton.onClick(back); }
   matchMedia('(prefers-color-scheme:dark)').addEventListener('change', theme);

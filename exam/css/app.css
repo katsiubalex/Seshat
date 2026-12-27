@@ -119,6 +119,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:var(--sat);backgrou
 .fk0{fill:var(--gold)}.fk1{fill:var(--blue)}.fk2{fill:var(--waste)}.fk0,.fk1,.fk2{fill-opacity:.88;stroke:var(--sf);stroke-width:1}.fx.fkt{font-size:13px;fill:var(--onk);stroke:none}.fn0,.fn1,.fn2{fill:none;stroke:var(--gold);stroke-width:2.6;stroke-linejoin:round}.fn1{stroke:var(--blue)}.fn2{stroke:var(--waste)}
 /* номер предмета на любом рисунке: жёлтый круг во всех курсах, у выбранного круг залит */
 .pin{cursor:pointer}.pin circle,.fno circle{fill:var(--sf);stroke:var(--gold);stroke-width:1.4}.pin text,.fno text{fill:var(--ink);font:400 14px Gost,JBM,monospace;text-anchor:middle;pointer-events:none}
+.tip{position:fixed;inset:auto 0 calc(var(--sab) + 12px);z-index:7;padding:0 16px;pointer-events:none;animation:tip .16s ease-out}@keyframes tip{from{opacity:0;transform:translateY(8px)}}
+.tip>div{max-width:448px;margin:auto;display:flex;gap:12px;align-items:center;padding:12px 14px;background:var(--sf);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 24px rgb(0 0 0/.22);line-height:1.4;pointer-events:auto}
+.tip .n{flex:none;min-width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--onk);display:grid;place-items:center;font:600 13px/1 JBM,monospace}
+/* iOS передаёт нажатие на пустое место, только если у него cursor:pointer */
+@media(hover:none){.tipon{cursor:pointer}}
 .pin.sel circle{fill:var(--gold);r:11px}.pin.sel text{fill:var(--onk)}
 /* модель */
 .sim output{font:600 var(--fs5)/1.1 JBM,monospace;white-space:nowrap}

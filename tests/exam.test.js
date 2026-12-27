@@ -755,3 +755,10 @@ test('знаки арматуры на трубе не слипаются', () =
   for (const [P, k] of [[uzm, .75], [uzl, 1]]) for (let i = 1; i < P.length; i++)
     assert.ok(P[i] - half[i][0] * k - P[i - 1] - half[i - 1][1] * k >= 5, `знаки ${i - 1} и ${i}: ${P[i - 1]}, ${P[i]}`);
 });
+
+test('у каждого номера схемы есть название для окна', () => {
+  for (const id of Object.keys(Figures.F)) {
+    const pins = [...Figures.svg(id).matchAll(/data-pin="(\d+)"/g)].map(m => +m[1]);
+    for (const v of pins) assert.ok(Figures.F[id].l[v] && Figures.F[id].l[v][0], `${id}: номер ${v + 1}`);
+  }
+});

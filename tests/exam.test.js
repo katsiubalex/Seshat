@@ -32,6 +32,13 @@ test('разделы курсов на месте: правка вопроса �
   for (const c of D.courses) assert.equal(c.u.map(u => u.t + ' ' + u.q.length).join('; '), want[c.id], c.id);
 });
 
+test('арматура скважины нарисована в павильоне, а не на улице', () => {
+  const src = fs.readFileSync(path.join(dir, 'js', 'figures31.js'), 'utf8');
+  const found = src.split(/\n(?= {4}\w+: \[)/).slice(1).filter(s => s.includes('det('));
+  assert.ok(found.length >= 10);
+  for (const s of found) assert.ok(s.includes('pvl('), s.trim().split(':')[0]);
+});
+
 test('рисунки урока, доведённого до единого стандарта, не беднее порога', () => {
   // все принятые уроки и урок на приёмке
   const { min, count, graph, scenes } = require('../exam/tools/author/detail.js');

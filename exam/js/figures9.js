@@ -18,6 +18,13 @@
   const rsol = (d, m, o = .5) => `<path fill="${MED[m]}" fill-opacity="${o}" fill-rule="evenodd" d="${d}"/>`;
   /* ярлык вещества: x, y центр, s формула или короткое имя */
   const rtag = (x, y, m, s) => { const w = Math.max(24, [...s].length * 7.4 + 12); return `<rect x="${x - w / 2}" y="${y - 9}" width="${w}" height="18" rx="4" fill="var(--sf)" stroke="${MED[m]}" stroke-width="2.4"/>` + tx(x, y + 4.8, s, 'middle', 13); };
+  /* труба снаружи по ГОСТ Р 71918-2024: окраска группы вещества, предупреждающие кольца, щиток со словом и острым концом по потоку. Коды красок и число колец: RULES.md, «Цвета реагентов» */
+  const GST = { w: ['вода', '#fff'], p: ['пар', '#fff'], a: ['воздух', '#111'], g: ['газ', '#111'], k: ['кислота', '#111'], h: ['щёлочь', '#111'], l: ['жидкость', '#fff'], o: ['прочее', '#111'] };
+  const ring = (x, y, w, q, m) => { const e = q === 'y' && /[gk]/.test(m) ? '#111' : q === 'z' && m === 'w' ? '#fff' : '', t = y - w / 2, r = Math.max(2.5, w * .11), R = r + Math.max(2, w * .06); return (e ? `<rect x="${x - R}" y="${t}" width="${2 * R}" height="${w}" fill="${e}"/>` : '') + `<rect x="${x - r}" y="${t}" width="${2 * r}" height="${w}" fill="var(--g-${{ y: 'g', r: 'p', z: 'w' }[q]})"/>`; };
+  const plate = (x, y, m, s, d = 1, h = 22) => { const w = [...s].length * 8 + 12, r = h / 2, X = x - d * (w + r) / 2, e = X + d * w; return `<path fill="var(--g-${m})" stroke="#111" stroke-width="1.5" stroke-linejoin="round" d="M${X} ${y - r}H${e}L${e + d * r} ${y}L${e} ${y + r}H${X}Z"/>` + tx(X + d * w / 2, y + 5, s, 'middle', 13).replace('<text ', `<text fill="${GST[m][1]}" `).replace('style="', `style="fill:${GST[m][1]};stroke:none;`); };
+  const gpipe = (x0, x1, y, w, m, o = {}) => `<rect x="${x0}" y="${y - w / 2}" width="${x1 - x0}" height="${w}" fill="var(--g-${m})"/>` + (o.r || []).map(([x, q]) => ring(x, y, w, q, m)).join('') + `<path fill="none" stroke="var(--ink)" stroke-width="1.5" d="M${x0} ${y - w / 2}H${x1}M${x0} ${y + w / 2}H${x1}"/>` + (o.s ? plate(o.s[0], y, m, o.s[1], o.s[2]) : '');
+  /* предупреждающий знак: чёрный рисунок на жёлтом треугольнике, череп для ядовитого */
+  const poison = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path fill="var(--g-g)" stroke="#111" stroke-width="2" stroke-linejoin="round" d="M0 -17L18 14H-18Z"/><path fill="#111" d="M-5.500 1a5.500 5.500 0 1 1 11 0q0 3 -2.500 4v2.500h-6v-2.500q-2.500 -1 -2.500 -4Z"/><circle cx="-2.200" cy="1" r="1.400" fill="var(--g-g)"/><circle cx="2.200" cy="1" r="1.400" fill="var(--g-g)"/><path fill="none" stroke="#111" stroke-width="1.600" stroke-linecap="round" d="M-7 8.500L7 11.500M7 8.500L-7 11.500"/></g>`;
   const tube = (d, w = 7, m = 'w') => `<path class="fwo" style="stroke-width:${w}" d="${d}"/><path class="fwi" style="stroke-width:${w - 3};stroke:${MED[m]}" d="${d}"/>` + (REA[m] ? `<path fill="none" stroke="var(--sf)" stroke-width="${Math.max(1.3, (w - 3) * .36).toFixed(1)}" stroke-linecap="${/\.1/.test(REA[m]) ? 'round' : 'butt'}" stroke-dasharray="${REA[m]}" d="${d}"/>` : '');
   /* разрыв: волнистая линия там, где труба идёт дальше, а рисунок её не показывает */
 /* обрыв горизонтальной трубы: tube кончается в X, стенки идут до волны в x и точно на ней заканчиваются; w та же, что у tube */
@@ -69,5 +76,5 @@
     genplan: ['Генплан станции: разные сооружения', b(6, 8, 328, 114, 0) + T('M10 12H330V118H10Z') + rep(8, i => b(24 + i % 4 * 26, 24 + (i / 4 | 0) * 34, 22, 30, 0) + T(`M${35 + i % 4 * 26} ${24 + (i / 4 | 0) * 34}v30`)) + b(156, 24, 58, 40, 0) + T('M156 24L170 38H200L214 24M156 64L170 50H200L214 64M170 38V50M200 38V50') + c(182, 92, 9) + c(182, 92, 6) + c(182, 92, 1.5) + L('M250 26L276 26L276 40L306 40V70H262V54H250Z') + T('M250 54H262M276 40V54H306') + L('M128 58H156M214 46H250M182 64V83M191 92H280V70') + A('M330 104H300')]
   };
   Object.assign(F.V, V);
-  Object.assign(F.h, { rsol, rtag, sheet, seal, stamp, tube, brk, wire, volt, stn, build, filt });
+  Object.assign(F.h, { gpipe, plate, poison, rsol, rtag, sheet, seal, stamp, tube, brk, wire, volt, stn, build, filt });
 })(window);

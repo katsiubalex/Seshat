@@ -649,6 +649,13 @@ test('среда в трубах: у воды, стоков, воздуха и �
   for (const f of fs.readdirSync(path.join(dir, 'js')).filter(f => /^figures\d*\.js$/.test(f))) { const m = js(f).match(/const CO = \[(.*?)\]/); if (m) assert.match(m[1], /^'var\(--gold\)', 'var\(--sup\)', 'var\(--waste\)'/, f); }
 });
 
+test('окраска труб снаружи по ГОСТ Р 71918-2024: краски для двух тем, каймы у колец, на ярлыках и щитках только слова', () => {
+  const css = fs.readFileSync(path.join(dir, 'css', 'app.css'), 'utf8'), b = { window: {} }; for (const f of ['figures', 'parts', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6', 'figures7', 'figures8', 'figures9'].filter(f => fs.existsSync(path.join(dir, 'js', f + '.js')))) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), b);
+  for (const k of 'wpagkhlo') assert.equal(css.split(`--g-${k}:#`).length, 3, k);
+  const { gpipe } = b.window.Figures.h; assert.match(gpipe(0, 100, 20, 20, 'g', { r: [[50, 'y']] }), /fill="#111"/); assert.match(gpipe(0, 100, 20, 20, 'w', { r: [[50, 'z']] }), /fill="#fff"/); assert.doesNotMatch(gpipe(0, 100, 20, 20, 'h', { r: [[50, 'y']] }), /fill="#111"/);
+  for (const f of fs.readdirSync(path.join(dir, 'js')).filter(f => /^figures\d*\.js$/.test(f))) { const js = fs.readFileSync(path.join(dir, 'js', f), 'utf8'); for (const m of js.matchAll(/(?:rtag\([^()']*'\w+', |s: \[\d+, )'([^']*)'/g)) assert.doesNotMatch(m[1], /[A-Za-z₀-₉]/, `${f}: ${m[1]}`); }
+});
+
 test('карточки: номер и предмет без слова «место»; документы темы без ссылок, все адреса в источниках', () => {
   for (const c of D.courses) for (const q of c.q.filter(q => q.l)) for (const s of q.l.s) for (const x of s.i || []) assert.doesNotMatch(String(x[0]), /^Место \d/, `${c.id} ${q.n}`);
   const s = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8'), at = s.indexOf('docs = q =>'), docs = s.slice(at, s.indexOf('\n', at));

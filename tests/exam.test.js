@@ -39,6 +39,35 @@ test('арматура скважины нарисована в павильон
   for (const s of found) assert.ok(s.includes('pvl('), s.trim().split(':')[0]);
 });
 
+test('отметка уровня стоит отдельно от цемента и от соседней отметки', () => {
+  let n = 0;
+  for (const [id, v] of Object.entries(Figures.V)) {
+    if (!/class="lvm"/.test(v[1])) continue;
+    const m = [...v[1].matchAll(/class="lvm" data-b="([^"]+)"/g)].map(x => x[1].split(' ').map(Number));
+    const cem = [...v[1].matchAll(/class="fcem" d="M([\d.]+) ([\d.]+)H[\d.]+V([\d.]+)H[\d.]+ZM[\d.]+ [\d.]+H([\d.]+)V/g)].map(x => [+x[1], +x[2], +x[4], +x[3]]);
+    m.forEach((a, i) => {
+      n++;
+      assert.ok(a[2] <= 338, `${id}: отметка выходит за край`);
+      for (const c of cem) assert.ok(a[0] >= c[2] + 3 || a[2] <= c[0] - 3 || a[1] >= c[3] + 3 || a[3] <= c[1], `${id}: отметка у цемента ${a} ${c}`);
+      for (const b of m.slice(i + 1)) assert.ok(a[0] >= b[2] || a[2] <= b[0] || a[1] >= b[3] || a[3] <= b[1], `${id}: отметки пересекаются ${a} ${b}`);
+    });
+  }
+  assert.ok(n > 40, String(n));
+});
+
+test('заливка воды в пласте и линия уровня идут по одному контуру', () => {
+  const all = [...Object.entries(Figures.V).map(([k, v]) => [k, v[1]]), ...Object.entries(Figures.F).map(([k, v]) => [k, v.s])];
+  let n = 0;
+  const seg = d => [...d.matchAll(/([\d.]+)(?: ([\d.]+))?Q([\d.]+ [\d.]+ [\d.]+ [\d.]+)/g)].map(m => m[3]);
+  for (const [id, s] of all) {
+    const fills = [...String(s).matchAll(/<path fill="var\(--sup\)" fill-opacity="\.16" d="([^"]+)"/g)].flatMap(m => seg(m[1]));
+    if (!fills.length) continue;
+    const rest = String(s).replace(/<path fill="var\(--sup\)" fill-opacity="\.16" d="[^"]+"\/>/g, '');
+    for (const q of fills) { n++; assert.ok(rest.includes('Q' + q), `${id}: ${q}`); }
+  }
+  assert.ok(n > 80, String(n));
+});
+
 test('рисунки урока, доведённого до единого стандарта, не беднее порога', () => {
   // все принятые уроки и урок на приёмке
   const { min, count, graph, scenes } = require('../exam/tools/author/detail.js');

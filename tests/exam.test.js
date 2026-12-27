@@ -682,3 +682,10 @@ test('термин глоссария введён в курсе один раз
       const k = g[0].toLowerCase(); if (seen[k]) bad.push(`${c.id} ${q.n}: «${g[0]}» уже в ${seen[k]}`); else seen[k] = q.n; } }
   assert.deepEqual(bad.filter(x => !keep.includes(x)), []);
 });
+
+test('уроки: нет пояснения «номера показаны на рисунке», в том числе с неразрывным пробелом', () => {
+  for (const c of ['osp', 'eco', 'evv']) {
+    const t = fs.readFileSync(path.join(dir, 'content', `lesson-${c}.json`), 'utf8').replace(/[\s\u2060]+/g, ' ');
+    assert.ok(!/номера показаны на рисунке/i.test(t), c);
+  }
+});

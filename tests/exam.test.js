@@ -497,8 +497,8 @@ test('порядок, который целиком виден на схеме, 
   assert.ok(D.courses.find(c => c.id === 'osp').q.find(q => q.n === '3').fd);
 });
 
-test('страница вопроса: фото, схема, урок, глоссарий, документы, конспект, источники', () => {
-  const s = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8'), v = s.slice(s.indexOf('function vQ()')), at = ['photo(p, 1)', 'pics.join', 'Урок с тренажёром', 'Глоссарий урока', 'Нормативные документы', '<h2>Конспект', 'План ответа', 'q.z.map', "'Источники'"].map(x => v.indexOf(x));
+test('страница вопроса: фото, схема, урок, конспект, глоссарий, документы, источники', () => {
+  const s = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8'), v = s.slice(s.indexOf('function vQ()')), at = ['photo(p, 1)', 'pics.join', 'Урок с тренажёром', '<h2>Конспект', 'План ответа', 'q.z.map', "fold('Глоссарий урока'", "fold('Нормативные документы'", "fold('Источники'"].map(x => v.indexOf(x));
   assert.ok(at.every((x, i) => x > (i ? at[i - 1] : 0)), at.join());
 });
 

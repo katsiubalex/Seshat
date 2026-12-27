@@ -746,3 +746,12 @@ test('уроки: нет пояснения «номера показаны на
     assert.ok(!/номера показаны на рисунке/i.test(t), c);
   }
 });
+
+test('знаки арматуры на трубе не слипаются', () => {
+  const half = [[4, 4], [7, 7], [5, 11], [9, 9], [9, 9], [9, 9]];
+  const src = fs.readFileSync(path.join(dir, 'js', 'figures31.js'), 'utf8');
+  const uzm = src.match(/\[([\d., ]+)\]\.map\(\(v, n\) => sgn\(n, x \+ v, y, \.75\)\)/)[1].split(',').map(Number);
+  const uzl = [...src.match(/skp\(48, g, y, \[([\d, ]+)\]/)[1].split(',').map(Number), 226];
+  for (const [P, k] of [[uzm, .75], [uzl, 1]]) for (let i = 1; i < P.length; i++)
+    assert.ok(P[i] - half[i][0] * k - P[i - 1] - half[i - 1][1] * k >= 5, `знаки ${i - 1} и ${i}: ${P[i - 1]}, ${P[i]}`);
+});

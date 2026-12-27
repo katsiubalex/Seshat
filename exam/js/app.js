@@ -154,7 +154,7 @@
   const hero = (svg, sm) => `<div class="hero" aria-hidden="true"${sm ? ' style="height:112px"' : ''}>${svg}</div>`;
   const uIcon = (c, n) => c.u.find(u => u.q.includes(n)).i;
   const thes = (a, k = 0) => `<ol class="th">${a.map((x, i) => `<li><span>${i + 1 + k}</span><span>${esc(x)}</span></li>`).join('')}</ol>`;
-  const figure = id => `<div class="figbox">${Figures.svg(id)}<div class="leg">${Figures.F[id].l.map((x, i) => `<button data-a="pin" data-v="${i}"><span class="n">${i + 1}</span><span>${x[0]}</span></button>`).join('')}</div></div>`;
+  const figure = (id, fold) => `<div class="figbox">${Figures.svg(id)}${fold ? '<details class="wd"><summary>Обозначения</summary>' : ''}<div class="leg">${Figures.F[id].l.map((x, i) => `<button data-a="pin" data-v="${i}"><span class="n">${i + 1}</span><span>${x[0]}</span></button>`).join('')}</div>${fold ? '</details>' : ''}</div>`;
   /* у высокого рисунка размер задаёт ширина, иначе он сожмётся до высоты карточки */
   const tall = id => (Figures.V[id] || [])[2] || (Figures.F[id] || {}).h;
   const ill = (id, sm) => `<div class="ill${sm && !tall(id) ? ' sm' : ''}">${Figures.pic(id)}</div>`;
@@ -191,7 +191,7 @@
   function vQ() {
     const c = cur(), q = Q(c, view.n), r = Store.rec(c.id, q.n), les = Lesson.has(c, q), g = les && Lesson.find(Store.s.go.l, c.id, q.n);
     /* порядок страницы задан заказчиком (RULES.md): фото, схема, урок, глоссарий, документы, конспект */
-    const pics = q.g.map(g => `<section class="card stack"><h3>${Figures.F[g].t}</h3>${figure(g)}</section>`);
+    const pics = q.g.map(g => `<section class="card stack"><h3>${Figures.F[g].t}</h3>${figure(g, 1)}</section>`);
     show(`<div class="stack"><div class="lt"><button class="ib" data-a="back" aria-label="Назад">${IC.back}</button><span class="mut">${full(q.n)}</span></div>
       <h1>${esc(q.t)}</h1>${stText(state(c, q))}
       ${g ? '<p class="sm"><button class="lnk" data-a="anew">Начать урок заново</button></p>' : ''}

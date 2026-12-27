@@ -39,12 +39,23 @@ test('арматура скважины нарисована в павильон
   for (const s of found) assert.ok(s.includes('pvl('), s.trim().split(':')[0]);
 });
 
+test('скважина с уровнями показана с водоносным пластом, уровни подписаны терминами', () => {
+  let n = 0;
+  for (const [id, v] of Object.entries(Figures.V)) {
+    if (!/class="fbet"/.test(v[1]) || !/class="lvm"/.test(v[1])) continue;
+    n++;
+    assert.match(v[1], /class="fcem" d="M0 /, `${id}: нет водоносного песка`);
+    assert.doesNotMatch(v[1], /насос стоит|насос работает/i, id);
+  }
+  assert.ok(n > 15, String(n));
+});
+
 test('отметка уровня стоит отдельно от цемента и от соседней отметки', () => {
   let n = 0;
   for (const [id, v] of Object.entries(Figures.V)) {
     if (!/class="lvm"/.test(v[1])) continue;
     const m = [...v[1].matchAll(/class="lvm" data-b="([^"]+)"/g)].map(x => x[1].split(' ').map(Number));
-    const cem = [...v[1].matchAll(/class="fcem" d="M([\d.]+) ([\d.]+)H[\d.]+V([\d.]+)H[\d.]+ZM[\d.]+ [\d.]+H([\d.]+)V/g)].map(x => [+x[1], +x[2], +x[4], +x[3]]);
+    const cem = [...v[1].matchAll(/class="fbet" d="M([\d.]+) ([\d.]+)H[\d.]+V([\d.]+)H[\d.]+ZM[\d.]+ [\d.]+H([\d.]+)V/g)].map(x => [+x[1], +x[2], +x[4], +x[3]]);
     m.forEach((a, i) => {
       n++;
       assert.ok(a[2] <= 338, `${id}: отметка выходит за край`);

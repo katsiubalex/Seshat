@@ -34,9 +34,9 @@ test('разделы курсов на месте: правка вопроса �
 
 test('рисунки урока, доведённого до единого стандарта, не беднее порога', () => {
   // все принятые уроки и урок на приёмке
-  const { MIN, count, graph, scenes } = require('../exam/tools/author/detail.js');
+  const { min, count, graph, scenes } = require('../exam/tools/author/detail.js');
   for (const [c, n] of [...Object.entries(JSON.parse(fs.readFileSync(path.join(dir, 'content', 'approved.json'), 'utf8'))).flatMap(([c, l]) => l.map(n => [c, n])), ...Object.entries(JSON.parse(fs.readFileSync(path.join(dir, 'content', 'review.json'), 'utf8'))).flatMap(([c, l]) => l.map(n => [c, n]))]) for (const v of scenes(JSON.parse(fs.readFileSync(path.join(dir, 'content', `lesson-${c}.json`), 'utf8'))[n])) {
-    const s = Figures.V[v][1]; assert.ok(graph(v, s) || count(s) >= MIN, `${v}: ${count(s)}`);
+    const s = Figures.V[v][1]; assert.ok(graph(v, s) || count(s) >= min(s), `${v}: ${count(s)}`);
   }
 });
 

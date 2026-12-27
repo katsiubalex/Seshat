@@ -1,0 +1,3 @@
+const {homedir}=require('os'),path=require('path'),fs=require('fs');const pw=require(path.join(homedir(),'node_modules/playwright-core'));
+(async()=>{let ex=pw.chromium.executablePath();if(!fs.existsSync(ex)){const d=path.join(homedir(),'.cache/ms-playwright');ex=fs.readdirSync(d).filter(x=>/^chromium-/.test(x)).flatMap(x=>['chrome-linux64','chrome-linux'].map(y=>path.join(d,x,y,'chrome'))).find(fs.existsSync)}
+const b=await pw.chromium.launch({executablePath:ex});const p=await b.newPage({viewport:{width:1540,height:1000}});await p.goto('http://127.0.0.1:8123/exam/_n.html');await p.waitForTimeout(500);const H=await p.evaluate(()=>document.documentElement.scrollHeight);console.log(H);await p.screenshot({path:'/tmp/n.png',fullPage:true});await b.close()})()

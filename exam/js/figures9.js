@@ -9,9 +9,16 @@
   const stamp = (x, y, r = 10) => c(x, y, r) + c(x, y, r - 3) + T(`M${x - r + 4} ${y}H${x + r - 4}`);
   /* здание насосной станции в разрезе: x, ширина 100, земля на y */
   /* труба одной толщины со стенками, концы открыты: доводится до сооружения, до воды или до края рисунка */
-  /* среда в трубе показана цветом, одинаково во всех курсах: w вода, s стоки, a воздух, r реагент; '' пустая труба, которую монтируют или ремонтируют */
-  const MED = { w: 'var(--sup)', s: 'var(--waste)', a: 'var(--blue)', r: 'var(--dis)', '': 'var(--sf)' };
-  const tube = (d, w = 7, m = 'w') => `<path class="fwo" style="stroke-width:${w}" d="${d}"/><path class="fwi" style="stroke-width:${w - 3};stroke:${MED[m]}" d="${d}"/>`;
+  /* среда в трубе показана цветом, одинаково во всех курсах: w вода, s стоки, a воздух; '' пустая труба, которую монтируют или ремонтируют */
+  const MED = { w: 'var(--sup)', s: 'var(--waste)', a: 'var(--blue)', '': 'var(--sf)' };
+  /* реагенты: цвет показывает действие, узор в трубе повторяет его для тех, кто не различает цвета, вещество называет ярлык rtag. Коды и состав групп: RULES.md, «Цвета реагентов» */
+  const REA = { cl: '', ox: '.1 6', co: '7 5', fl: '14 4', al: '3 3', ac: '9 4 .1 4', so: '.1 3.2', ad: '2 9' };
+  for (const k in REA) MED[k] = `var(--r-${k})`;
+  /* раствор реагента в баке, в скважине, в воде: o .8 рабочий раствор, .5 слабый раствор, .25 обработанная вода */
+  const rsol = (d, m, o = .5) => `<path fill="${MED[m]}" fill-opacity="${o}" fill-rule="evenodd" d="${d}"/>`;
+  /* ярлык вещества: x, y центр, s формула или короткое имя */
+  const rtag = (x, y, m, s) => { const w = Math.max(24, [...s].length * 7.4 + 12); return `<rect x="${x - w / 2}" y="${y - 9}" width="${w}" height="18" rx="4" fill="var(--sf)" stroke="${MED[m]}" stroke-width="2.4"/>` + tx(x, y + 4.8, s, 'middle', 13); };
+  const tube = (d, w = 7, m = 'w') => `<path class="fwo" style="stroke-width:${w}" d="${d}"/><path class="fwi" style="stroke-width:${w - 3};stroke:${MED[m]}" d="${d}"/>` + (REA[m] ? `<path fill="none" stroke="var(--sf)" stroke-width="${Math.max(1.3, (w - 3) * .36).toFixed(1)}" stroke-linecap="${/\.1/.test(REA[m]) ? 'round' : 'butt'}" stroke-dasharray="${REA[m]}" d="${d}"/>` : '');
   /* разрыв: волнистая линия там, где труба идёт дальше, а рисунок её не показывает */
 /* обрыв горизонтальной трубы: tube кончается в X, стенки идут до волны в x и точно на ней заканчиваются; w та же, что у tube */
   const brk = (X, x, y, w = 7, m = 'w') => { const r = w / 2 - .75, h = r + 5, q = n => 1.8 * n * (1 - n / h), D = q(r), e = q(r - .75), v = r - .75, z = X + (X < x ? -1 : 1); return `<path fill="${MED[m]}" d="M${z} ${y - v}H${x + e}Q${x + .9 * v} ${y - v / 2} ${x} ${y}Q${x - .9 * v} ${y + v / 2} ${x - e} ${y + v}H${z}Z"/><path fill="none" stroke="var(--ink)" stroke-width="1.5" d="M${X} ${y - r}H${x + D}M${X} ${y + r}H${x - D}"/><path class="fax" stroke-linecap="round" d="M${x} ${y - h}Q${x + h * .9} ${y - h / 2} ${x} ${y}Q${x - h * .9} ${y + h / 2} ${x} ${y + h}"/>`; };
@@ -62,5 +69,5 @@
     genplan: ['Генплан станции: разные сооружения', b(6, 8, 328, 114, 0) + T('M10 12H330V118H10Z') + rep(8, i => b(24 + i % 4 * 26, 24 + (i / 4 | 0) * 34, 22, 30, 0) + T(`M${35 + i % 4 * 26} ${24 + (i / 4 | 0) * 34}v30`)) + b(156, 24, 58, 40, 0) + T('M156 24L170 38H200L214 24M156 64L170 50H200L214 64M170 38V50M200 38V50') + c(182, 92, 9) + c(182, 92, 6) + c(182, 92, 1.5) + L('M250 26L276 26L276 40L306 40V70H262V54H250Z') + T('M250 54H262M276 40V54H306') + L('M128 58H156M214 46H250M182 64V83M191 92H280V70') + A('M330 104H300')]
   };
   Object.assign(F.V, V);
-  Object.assign(F.h, { sheet, seal, stamp, tube, brk, wire, volt, stn, build, filt });
+  Object.assign(F.h, { rsol, rtag, sheet, seal, stamp, tube, brk, wire, volt, stn, build, filt });
 })(window);

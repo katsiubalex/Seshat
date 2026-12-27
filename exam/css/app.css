@@ -185,6 +185,9 @@ a.li{color:inherit;text-decoration:none}
 .qa{list-style:none;padding:0;display:grid;background:var(--sf);border:1px solid var(--line);border-radius:var(--r)}
 .qa li{display:grid;grid-template-columns:26px 1fr;gap:4px 12px;align-items:center;padding:12px 14px}.qa li+li{border-top:1px solid var(--line)}
 .qa i{background:var(--acs)}.qa span{grid-column:2;color:var(--mut)}.qa .qn>b{font-weight:400}.qa .qn span{color:var(--ink)}.qa .qn span b{font-weight:600}.qa .to{background:none;color:var(--k);font-size:16px}
+.fold{padding:0 16px}.fold>summary{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none}.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:'';flex:none;width:8px;height:8px;margin:-4px 4px 0;border:solid var(--k);border-width:0 2px 2px 0;transform:rotate(45deg)}.fold[open]>summary::after{margin-top:4px;transform:rotate(225deg)}
+.fold[open]{padding-bottom:16px}.fold>.gl{padding:0;background:none}
 .gl{display:grid;gap:12px;padding:14px 16px;border-radius:var(--r);background:var(--acs)}
 .gl div+div{border-top:1px dashed color-mix(in srgb,var(--k) 45%,transparent);padding-top:12px}.gl dt{font-weight:600;color:color-mix(in srgb,var(--k) 78%,var(--ink))}.gl dd{margin:2px 0 0}
 .item{min-height:76px;display:grid;align-content:center;font-size:17px;font-weight:500}

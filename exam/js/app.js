@@ -188,23 +188,25 @@
   const illN = id => `<div class="ill">${Figures.svg(id)}<ol class="lgs">${Figures.F[id].l.map((x, i) => `<li><b>${i + 1}</b>${esc(x[0])}</li>`).join('')}</ol></div>`;
   /* рисунок к заданию: свой, если он нарисован; иначе схема вопроса, если её надписи не выдают ответ, иначе фото, иначе пиктограмма раздела */
   const illX = (c, q, x) => { if (x.v) return ill(x.v, 1); const g = Lesson.pic(q, x, Figures); return g ? ill(g, 1) : (q.p || []).length ? photo(q.p[0]) : hero(icon(uIcon(c, q.n)), 1); };
+  /* справочный раздел внизу страницы вопроса: заголовок виден, содержимое открывается нажатием */
+  const fold = (t, h) => `<details class="card fold"><summary><h3>${t}</h3></summary>${h}</details>`;
   function vQ() {
     const c = cur(), q = Q(c, view.n), r = Store.rec(c.id, q.n), les = Lesson.has(c, q), g = les && Lesson.find(Store.s.go.l, c.id, q.n);
-    /* порядок страницы задан заказчиком (RULES.md): фото, схема, урок, глоссарий, документы, конспект */
-    const pics = q.g.map(g => `<section class="card stack"><h3>${Figures.F[g].t}</h3>${figure(g, 1)}</section>`);
+    /* порядок страницы задан заказчиком (RULES.md): фото, схема, урок, конспект, глоссарий, документы, источники */
+    const pics = q.g.map((g, i) => `<section class="card stack"><h3>${Figures.F[g].t}</h3>${i ? '' : '<p class="sm mut">Нажмите на номер, чтобы увидеть название</p>'}${figure(g, 1)}</section>`);
     show(`<div class="stack"><div class="lt"><button class="ib" data-a="back" aria-label="Назад">${IC.back}</button><span class="mut">${full(q.n)}</span></div>
       <h1>${esc(q.t)}</h1>${stText(state(c, q))}
       ${g ? '<p class="sm"><button class="lnk" data-a="anew">Начать урок заново</button></p>' : ''}
       ${(q.p || []).map(p => photo(p, 1)).join('')}
       ${pics.join('')}
       ${q.l ? `<section class="card stack"><h3>Урок с тренажёром${mark(q.l.ok ? 'alpha' : 'beta')}</h3><p>${esc(q.l.h)}</p><p class="mut">После урока вы сможете:</p><ul class="src">${q.l.c.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
-      ${q.l ? `<section class="stack"><h3>Глоссарий урока</h3>${Teach.list(q.l.s.flatMap(x => x.t || []), nb)}</section>` : ''}
-      ${q.s.some(isDoc) ? `<section class="stack"><h3>Нормативные документы</h3><dl class="gl dc">${docs(q)}</dl></section>` : ''}
       ${q.l ? '<h2>Конспект</h2>' : ''}
       <section class="card stack"><h3>План ответа</h3>${thes(q.th)}</section>
       ${q.f.length && !q.fd ? `<section class="card stack"><h3>${['eco', 'osp'].includes(cur().id) ? 'Порядок' : 'Технологическая схема'}</h3>${q.f.map(flow).join('')}</section>` : ''}
       ${q.z.map((z, i) => `<section class="card stack sim" data-sim="${z}"></section>`).join('')}
-      <section class="card stack" style="gap:8px"><h3>Источники</h3><ul class="src sm">${srcs(q)}</ul></section></div>`,
+      ${q.l ? fold('Глоссарий урока', Teach.list(q.l.s.flatMap(x => x.t || []), nb)) : ''}
+      ${q.s.some(isDoc) ? fold('Нормативные документы', `<dl class="gl dc">${docs(q)}</dl>`) : ''}
+      ${fold('Источники', `<ul class="src sm">${srcs(q)}</ul>`)}</div>`,
       !les ? '<div class="foot"><div><button class="btn" data-a="tell">Пересказать и сверить с планом</button></div></div>' : `<div class="foot"><div style="grid-template-columns:1fr 1.4fr"><button class="btn sec" data-a="tell">Пересказ</button><button class="btn" data-a="learn">${g ? 'Продолжить урок' : r && r[0] ? 'Повторить урок' : 'Начать урок'}</button></div></div>`);
     app.querySelectorAll('[data-sim]').forEach(b => sim(b, b.dataset.sim));
   }

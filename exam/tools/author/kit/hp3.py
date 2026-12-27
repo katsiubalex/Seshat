@@ -152,3 +152,22 @@ def pal(x,g,n=3,m=2): # поддон с мешками
     return J(f"b({x-2}, {g-5}, {m*34+2}, 5, 0) + T('M{x+4} {g-5}v5M{x+m*17} {g-5}v5M{x+m*34-6} {g-5}v5')",*[bag(x+j*34,g-5-i*14,28) for j in range(m) for i in range(n)])
 def brl(x,g,k=1): return grp(x,g,k,"b(-14, -40, 28, 40, 3) + b(-15, -29, 30, 3, 0) + b(-15, -14, 30, 3, 0)","T('M-14 -36h28M-8 -22h16M-8 -19h10') + b(4, -43, 6, 3, 0)")
 def mtr(x,y): return J(f"b({x-9}, {y-16}, 18, 16, 2) + T('M{x-9} {y-12}h18M{x-9} {y-8}h18M{x-9} {y-4}h18')")
+# из s207.py
+# перегородчатый смеситель в разрезе вдоль канала: вода то над, то под перегородкой, уровень падает на dy за поворот
+def psm(x0,x1,yt,yb,yw,n=6,dy=2,skip=(),sl=0):
+    s=(x1-x0-12)/(n+1);xs=[x0+6+s*(i+1) for i in range(n)];r=[otk(x0,x1,yt,yb,None,6)]
+    e=[x0+6]+xs+[x1-6];r.append(wt(f"M{x0+6} {yb-6}"+''.join(f"V{yw+dy*i:.1f}H{e[i+1]:.1f}" for i in range(n+1))+f"V{yb-6}Z",.65))
+    r.append("T('"+''.join(f"M{e[i]+3:.0f} {yw+dy*i:.1f}H{e[i+1]-3:.0f}" for i in range(n+1))+"')")
+    if sl: r.append(silt(x0+6,x1-6,yb-6,sl))
+    for i,x in enumerate(xs):
+        if i in skip: r.append(f"T('M{x-2:.0f} {yt+8}V{yb-24}M{x+2:.0f} {yt+8}V{yb-24}')");continue
+        r.append(f"b({x-2:.0f}, {yt+4}, 4, {yb-yt-28}, 0)" if i%2==0 else f"b({x-2:.0f}, {yw+dy*i+14:.0f}, 4, {yb-6-yw-dy*i-14:.0f}, 0)")
+    return J(*r)
+def dstr(x0,x1,y,n=6,cl=()): # распределитель: труба с отверстиями, струи вниз; cl — забитые
+    s=(x1-x0)/n;P=[x0+s*(i+.5) for i in range(n)]
+    return J(f"b({x0}, {y-5}, {x1-x0}, 10, 3)","ink('"+''.join(f"M{p:.0f} {y+7}v9M{p-3:.0f} {y+12}l3 5l3 -5" for i,p in enumerate(P) if i not in cl)+"', 1, 1.5)",' + '.join(f"c({p:.0f}, {y+3}, 1.6)" for i,p in enumerate(P)),*[f"body('M{P[i]-5:.0f} {y+9}l3 -6h5l3 6l-5 3z')" for i in cl])
+def bott(x,g,t=.6): return J(f"b({x-7}, {g-24}, 14, 24, 2) + b({x-4}, {g-30}, 8, 6, 0)",wt(f"M{x-6} {g-24*t:.0f}h12V{g-1}h-12z",.7),f"T('M{x-4} {g-18}h8')")
+def dvr(x,y,k=1): return grp(x,y,k,"body('M-16 -6Q-2 -11 12 -6V5Q-2 9 -16 5Z') + c(20, -1, 7) + b(17, -5, 9, 7, 3)","body('M-16 -4L-36 -8L-50 -14L-52 -8L-36 -2L-16 1Z') + body('M-16 1L-34 6L-48 4L-50 10L-34 12L-14 5Z')","b(-14, -16, 24, 9, 4) + ink('M10 -12q10 -4 12 4', 0, 1.8)","L('M8 3L26 12L36 8') + c(38, 7, 3)","T('M-10 -12h16M-8 0h14')") # водолаз горизонтально вправо
+def vlx(x,y,cl=1): return J(f"body('M{x-7} {y-7}L{x+7} {y+7}V{y-7}L{x-7} {y+7}Z') + L('M{x} {y}V{y-14}M{x-6} {y-14}h12')",f"ink('M{x-9} {y+11}h18', 0, 2.6)" if cl else "")
+def tur(x,g,k=1,s=1): return f"`<g transform=\"translate({x} {g}) scale({k*s} {k})\">`+"+J("body('M16 -8Q24 -16 32 -12Q36 -6 28 -4L16 -4Z') + body('M-18 -4L-24 4H-14L-8 -3ZM10 -3L14 4H22L16 -5Z')","body('M-22 -5Q-16 -24 0 -24Q16 -24 20 -5Z')","T('M-14 -14L-6 -20H6L14 -14M-6 -20L-8 -5M6 -20L8 -5M-19 -10h38') + c(28, -9, 1.2)")+"+`</g>`"
+def plm(x,g,h=70): return J(f"ink('M{x} {g}q-6 -{h//2} 4 -{h}', 0, 4)",f"body('M{x+4} {g-h}q-22 -12 -30 8q14 -8 30 -8q22 -12 30 8q-14 -8 -30 -8q-12 -22 -26 -10q16 0 26 10q12 -22 26 -10q-16 0 -26 10z')")

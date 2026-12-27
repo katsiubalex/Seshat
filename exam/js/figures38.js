@@ -149,4 +149,6 @@
     l2t6: ['Инженер завода насосов за столом с документами', room(166) + desk(62, 166, 134) + rp(3, i => b(70 + i * 40, 136, 34, 4, 0) + dc(70 + i * 40, 84, 34, 52, '', [P.chk, P.std, P.sign][i].replace(/^/, '<g transform="translate(0 -6) scale(.7)">') + '</g>', 1)).join('') + guy(38, 166, 2.100, 1) + say(50, 26, 168, 'а это обязательно?', 42, 94) + pmp(222, 166, 1.700), 172],
     l2t7: ['Дозатор хлора с баллоном и открытый бак с водой', T('M170 10V152') + flr(148, 6, 164) + cil(24, 148, 78) + tube('M31.500 64V46H98V66', 6, 'cl') + hlr(74, 148, 1.200) + tx(136, 60, 'хлор', 'middle', 13) + flr(148, 176, 334) + tank(204, 70, 100, 71, 16) + tube('M320 40H254V74', 7) + brk(320, 326, 40, 7) + tx(222, 48, 'вода', 'middle', 13) + vsg(290, 40), 156]
   });
+  /* детали этого файла для схем вопросов в figures39.js */
+  F.h.parts2 = { dc, PI: P, flr, room, cil, drm, hlr, std, onD, lib, insp, pit, vsg, rp, red, tn, tapk, fct, fhy, gas, tst };
 })(typeof window !== 'undefined' ? window : globalThis);

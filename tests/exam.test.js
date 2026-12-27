@@ -637,10 +637,23 @@ test('окно курсов: отмечен выбранный курс, фок�
   assert.ok(css.includes('.dlg .li[aria-current]{background:var(--acs)') && css.includes('[data-tap] button:focus-visible{outline:0}'));
 });
 
-test('среда в трубах: у воды, стоков, воздуха и реагента свои цвета, белая труба только пустая', () => {
+test('среда в трубах: у воды, стоков, воздуха и каждой группы реагентов свои цвета, белая труба только пустая', () => {
   const js = f => fs.readFileSync(path.join(dir, 'js', f), 'utf8');
-  assert.match(js('figures9.js'), /MED = \{ w: 'var\(--sup\)', s: 'var\(--waste\)', a: 'var\(--blue\)', r: 'var\(--dis\)'/);
+  assert.match(js('figures9.js'), /MED = \{ w: 'var\(--sup\)', s: 'var\(--waste\)', a: 'var\(--blue\)', ''/);
+  const css = fs.readFileSync(path.join(dir, 'css', 'app.css'), 'utf8'), rules = fs.readFileSync(path.join(dir, 'RULES.md'), 'utf8'), codes = ['cl', 'ox', 'co', 'fl', 'al', 'ac', 'so', 'ad'];
+  const REA = js('figures9.js').match(/const REA = \{(.*?)\};/)[1]; assert.deepEqual([...REA.matchAll(/(\w+): '/g)].map(m => m[1]), codes);
+  assert.equal(new Set([...REA.matchAll(/'([^']*)'/g)].map(m => m[1])).size, codes.length, 'узоры реагентов не повторяются');
+  for (const k of codes) { assert.equal(css.split(`--r-${k}:#`).length, 3, `цвет ${k} задан для двух тем`); assert.ok(rules.includes(`| \`${k}\` |`), `группа ${k} описана в RULES.md`); }
+  for (const th of [/:root\{([^}]*)/, /\[data-theme=dark\]\{([^}]*)/]) { const v = Object.fromEntries([...css.match(th)[1].matchAll(/--([\w-]+):(#\w+)/g)].map(m => [m[1], m[2]])), all = [...codes.map(k => v['r-' + k]), v.sup, v.waste, v.blue, v.gold, v.bad]; assert.equal(new Set(all).size, all.length, 'цвет реагента не занят другим смыслом'); }
+  for (const f of fs.readdirSync(path.join(dir, 'js')).filter(f => /^figures\d*\.js$/.test(f))) assert.doesNotMatch(js(f), /tube\([^()]*, 'r'\)/, f);
   for (const f of fs.readdirSync(path.join(dir, 'js')).filter(f => /^figures\d*\.js$/.test(f))) { const m = js(f).match(/const CO = \[(.*?)\]/); if (m) assert.match(m[1], /^'var\(--gold\)', 'var\(--sup\)', 'var\(--waste\)'/, f); }
+});
+
+test('окраска труб снаружи по ГОСТ Р 71918-2024: краски для двух тем, каймы у колец, на ярлыках и щитках только слова', () => {
+  const css = fs.readFileSync(path.join(dir, 'css', 'app.css'), 'utf8'), b = { window: {} }; for (const f of ['figures', 'parts', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6', 'figures7', 'figures8', 'figures9'].filter(f => fs.existsSync(path.join(dir, 'js', f + '.js')))) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), b);
+  for (const k of 'wpagkhlo') assert.equal(css.split(`--g-${k}:#`).length, 3, k);
+  const { gpipe } = b.window.Figures.h; assert.match(gpipe(0, 100, 20, 20, 'g', { r: [[50, 'y']] }), /fill="#111"/); assert.match(gpipe(0, 100, 20, 20, 'w', { r: [[50, 'z']] }), /fill="#fff"/); assert.doesNotMatch(gpipe(0, 100, 20, 20, 'h', { r: [[50, 'y']] }), /fill="#111"/);
+  for (const f of fs.readdirSync(path.join(dir, 'js')).filter(f => /^figures\d*\.js$/.test(f))) { const js = fs.readFileSync(path.join(dir, 'js', f), 'utf8'); for (const m of js.matchAll(/(?:rtag\([^()']*'\w+', |s: \[\d+, )'([^']*)'/g)) assert.doesNotMatch(m[1], /[A-Za-z₀-₉]/, `${f}: ${m[1]}`); }
 });
 
 test('карточки: номер и предмет без слова «место»; документы темы без ссылок, все адреса в источниках', () => {

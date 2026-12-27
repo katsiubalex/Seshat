@@ -66,6 +66,16 @@ test('отметка уровня стоит отдельно от цемент�
   assert.ok(n > 40, String(n));
 });
 
+test('на групповой схеме у каждой скважины свой счётчик', () => {
+  let n = 0;
+  for (const [id, v] of [...Object.entries(Figures.V).map(([k, v]) => [k, v[1]]), ['golvod', Figures.F.golvod.s]]) {
+    const wells = (v.match(/class="knr"/g) || []).length;
+    if (wells < 3) continue;
+    n++;
+    assert.ok((v.match(/M-9 -5\.500H9V5\.500H-9Z/g) || []).length >= wells, `${id}: скважин ${wells}, счётчиков меньше`);
+  }
+  assert.ok(n >= 4, String(n));
+});
 test('заливка воды в пласте и линия уровня идут по одному контуру', () => {
   const all = [...Object.entries(Figures.V).map(([k, v]) => [k, v[1]]), ...Object.entries(Figures.F).map(([k, v]) => [k, v.s])];
   let n = 0;

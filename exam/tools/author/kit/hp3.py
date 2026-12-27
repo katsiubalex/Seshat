@@ -107,3 +107,32 @@ def hocl(x,y): return J(f"L('M{x-22} {y+8}L{x} {y-4}L{x+24} {y+10}')",atm(x,y-5,
 def ocl(x,y): return J(f"L('M{x-13} {y}H{x+13}')",atm(x-13,y,'O'),atm(x+14,y,'Cl',13,1))
 def nh2cl(x,y): return J(f"L('M{x-22} {y+12}L{x} {y-3}L{x+22} {y+12}M{x} {y-3}V{y-26}')",atm(x,y-3,'N'),atm(x-23,y+13,'H',9),atm(x+24,y+13,'Cl',13,1),atm(x,y-26,'H',9))
 def chcl(x,y): return J(f"L('M{x-26} {y+6}L{x} {y}L{x+26} {y+6}M{x} {y}V{y+28}M{x} {y}V{y-26}')",atm(x,y,'C'),atm(x-27,y+7,'Cl',13,1),atm(x+27,y+7,'Cl',13,1),atm(x,y+29,'Cl',13,1),atm(x,y-25,'H',9))
+
+import random as _rn
+def hz(x0,x1,y0,y1,n,s=1,r=1.6): # облако газа: точки
+    q=_rn.Random(s);return " + ".join(f"c({x0+(x1-x0)*(i+.5)/n:.0f}, {q.uniform(y0,y1):.0f}, {r})" for i in range(n))
+dt=lambda *p: " + ".join(f"c({x}, {y}, 1.6)" for x,y in p)
+def shop(y=26): return "T('M0 %d H340')"%y
+def scb(x,g,s,d=1): # человек с аппаратом на сжатом воздухе: баллон за спиной
+    b=x-d*8.2*s
+    return J(f"b({b-2.6*s:.1f}, {g-26*s:.1f}, {5.2*s:.1f}, {14*s:.1f}, {2.4*s:.1f}) + b({b-1.2*s:.1f}, {g-28*s:.1f}, {2.4*s:.1f}, {2.4*s:.1f}, 0)",f"guy({x}, {g}, {s}, 1)",f"c({x}, {g-32*s:.1f}, {3.4*s:.1f}) + T('M{x-2.4*s:.1f} {g-33*s:.1f}h{4.8*s:.1f}')",f"ink('M{x} {g-29*s:.1f}q{-d*3*s:.1f} {3*s:.1f} {-d*6*s:.1f} {3*s:.1f}', 0, 2)")
+def cyb(x,g,cp=1,v=1): # баллон хлора 24x62: колпак или открытый вентиль
+    return J(f"b({x-11}, {g-58}, 22, 55, 7) + b({x-13}, {g-4}, 26, 4, 0) + T('M{x-11} {g-42}h22M{x-11} {g-37}h22M{x-6} {g-14}h12')",f"b({x-7}, {g-72}, 14, 15, 4) + T('M{x-7} {g-62}h14')" if cp else (f"b({x-3}, {g-68}, 6, 10, 0) + b({x+3}, {g-65}, 6, 4, 0) + L('M{x} {g-68}V{g-73}M{x-7} {g-73}h14')" if v else ""))
+def vgr(x,y,w=30,h=20): return f"b({x}, {y}, {w}, {h}, 1) + T('"+''.join(f"M{x+3} {y+4+i*4}h{w-6}" for i in range(int((h-4)//4)))+"')"
+def fan(x,y,r=13): return J(f"c({x}, {y}, {r}) + c({x}, {y}, 2.5) + body('M{x} {y}l-3 -{r-3}h7zM{x} {y}l{r-3} 3v-7zM{x} {y}l3 {r-3}h-7zM{x} {y}l-{r-3} -3v7z')")
+def lmp(x,y,on=1): return J(f"b({x-6}, {y-3}, 12, 5, 0) + body('M{x-5} {y-3}V{y-10}Q{x} {y-17} {x+5} {y-10}V{y-3}Z')",f"ink('M{x-9} {y-11}l-7 -3M{x+9} {y-11}l7 -3M{x-5} {y-18}l-3 -6M{x+5} {y-18}l3 -6M{x} {y-20}v-7', 0, 1.8)" if on else "")
+def cab(x,g,w=40,h=70,*a): return J(f"b({x}, {g-h}, {w}, {h}, 1) + b({x+3}, {g-h+4}, {w-6}, {h-10}, 0)",*a)
+def gmk(x,y,k=1): return grp(x,y,k,"body('M-9 -10Q0 -17 9 -10V2Q0 10 -9 2Z') + c(-4, -5, 3) + c(4, -5, 3)","b(-5, 5, 10, 11, 1) + T('M-5 9h10M-5 12h10')") # противогаз
+def abs_(x,y,k=1): return grp(x,y,k,"b(-6, -18, 12, 34, 5) + b(-3, -23, 6, 5, 0)","T('M-6 -8h12M-6 4h12')","ink('M3 -21q14 2 10 16', 0, 2)","c(13, 0, 6) + T('M9 -1h8')") # баллон с маской
+def skr(x,y,k=1): return grp(x,y,k,"T('M-16 0h32')","c(0, 0, 12) + c(0, 0, 3)") 
+def scrub(x,g,w=54,h=92): # колонна поглощения: раствор, орошение, загрузка
+    return J(f"b({x}, {g-h}, {w}, {h}, 4)",wt(f"M{x+2} {g-22}H{x+w-2}V{g-4}Q{x+w-2} {g-2} {x+w-5} {g-2}H{x+5}Q{x+2} {g-2} {x+2} {g-4}Z",.75),f"T('M{x+2} {g-22}H{x+w-2}M{x+8} {g-15}h14M{x+24} {g-9}h14')",f"b({x+3}, {g-60}, {w-6}, 22, 0) + T('"+''.join(f"M{x+5+i*8} {g-40}l8 -18M{x+5+i*8} {g-58}l8 18" for i in range(int((w-10)//8)))+"')",f"L('M{x+8} {g-h+10}H{x+w-8}')","ink('"+''.join(f"M{x+12+i*10} {g-h+14}v7" for i in range(int((w-16)//10)))+"', 1, 1.6)")
+def ves(x,g,w,m): return J(f"b({x}, {g-7}, {w}, 7, 1) + b({x+w-34}, {g-7-m}, 30, 14, 1) + T('M{x+w-30} {g-m-3}h22M{x+w-30} {g-m+1}h14') + L('M{x+w-19} {g-7}V{g+7-m}')")
+def flc(x,y): return J(f"b({x-8}, {y-14}, 16, 28, 3) + T('M{x-8} {y-6}l16 6M{x-8} {y}l16 6M{x-8} {y+6}l12 5M{x-8} {y-6}h16') + b({x-4}, {y-18}, 8, 4, 0)")
+def isp(x,g,w=46,h=64): return J(otk(x,x+w,g-h,g,g-h+12,5),f"L('M{x+12} {g-h-8}V{g-14}H{x+20}V{g-h+20}H{x+27}V{g-14}H{x+34}V{g-h-8}')")
+def fro(x,y0,y1,s=7): return "ink('"+''.join(f"M{x-s} {y}h-5M{x+s} {y+3}h5M{x-s} {y+1}l-4 4M{x+s} {y+2}l4 -4" for y in range(int(y0),int(y1),9))+"', 1, 1.5)"
+def cap(x,y,k,liq=1): # контейнер в разрезе, вентили друг над другом
+    return J(f"body('M{x} {y+12}Q{x} {y} {x+12} {y}H{x+k-10}Q{x+k} {y} {x+k} {y+12}V{y+36}Q{x+k} {y+48} {x+k-10} {y+48}H{x+12}Q{x} {y+48} {x} {y+36}Z')",wt(f"M{x+2} {y+24}H{x+k-2}V{y+36}Q{x+k-2} {y+46} {x+k-10} {y+46}H{x+12}Q{x+2} {y+46} {x+2} {y+36}Z",.75),f"T('M{x+2} {y+24}H{x+k-2}M{x+12} {y+31}h18M{x+36} {y+37}h20') + b({x+k}, {y+8}, 8, 6, 0) + b({x+k}, {y+34}, 8, 6, 0) + b({x+10}, {y+48}, 9, 7, 0) + b({x+k-20}, {y+48}, 9, 7, 0)",f"L('M{x+k} {y+11}H{x+k-12}V{y+6}M{x+k} {y+37}H{x+k-12}V{y+43}')")
+def bal(x,g,up=1):
+    if up: return J(f"b({x-12}, {g-62}, 24, 58, 8)",wt(f"M{x-11} {g-28}H{x+11}V{g-12}Q{x+11} {g-5} {x+4} {g-5}H{x-4}Q{x-11} {g-5} {x-11} {g-12}Z",.75),f"T('M{x-11} {g-28}h22M{x-6} {g-20}h9') + b({x-4}, {g-71}, 8, 9, 0) + b({x-14}, {g-4}, 28, 4, 0)")
+    return J(f"b({x-12}, {g-70}, 24, 56, 8)",wt(f"M{x-11} {g-42}H{x+11}V{g-22}Q{x+11} {g-15} {x+4} {g-15}H{x-4}Q{x-11} {g-15} {x-11} {g-22}Z",.75),f"T('M{x-11} {g-42}h22M{x-6} {g-34}h9') + b({x-4}, {g-14}, 8, 9, 0) + L('M{x-20} {g}V{g-60}H{x-12}M{x+20} {g}V{g-60}H{x+12}')")

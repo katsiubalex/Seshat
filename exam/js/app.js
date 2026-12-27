@@ -1,6 +1,7 @@
 /* Сешат: экзамен. Экраны и логика заданий. Данные в data.js, модели в sims.js, схемы в figures.js. */
 (function () {
   const D = window.SESHAT_EXAM, C = D.courses, tg = Store.tg, app = document.getElementById('app'), bot = document.getElementById('bottom');
+  Lesson.hide(C, new URLSearchParams(location.search).get('demo') === 'step');
   const TICKETS = [[1, 11, 28], [2, 13, 27], [3, 14, 30], [4, 15, 29], [5, 16, 31], [6, 18, 34], [7, 19, 35], [8, 20, 36], [9, 21, 25], [10, 24, 26], [1, 11, 24], [2, 13, 30], [5, 17, 35], [19, 22, 21], [23, 15, 9], [33, 25, 26]];
   const BOT = 'https://t.me/seshat_exam_bot', DM = 'https://t.me/katsiubalex_DM';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -92,7 +93,7 @@
         qs.map(q => { const s = state(c, q); return `<button class="node ${s ? s.k : ''} ${q.n === next && !f ? 'next' : ''}"${s && s.p ? ` style="--p:${s.p}"` : ''} data-a="q" data-v="${q.n}"><span class="dot num">${label(q.n)}</span><span class="tx">${q.l ? '<span class="st sm">Урок с тренажёром' + mark(q.l.ok ? 'alpha' : 'beta') + '</span>' : ''}<span class="tt">${esc(q.t)}</span>${stText(s)}</span></button>`; }).join('') + '</div></section>';
     });
     /* одна кнопка к делу: начатый урок, если его нет, следующий непройденный вопрос */
-    const g = Lesson.last(Store.s.go.l, c.id), go = g && Q(c, g.n) && Lesson.has(c, Q(c, g.n)) ? g.n : next, on = go && g && go === g.n;
+    const g = Lesson.last(Store.s.go.l.filter(e => Lesson.has(c, Q(c, e.n))), c.id), go = g ? g.n : next, on = go && g && go === g.n;
     const card = go && !f ? `<section class="card stack" style="gap:10px"><p class="sm mut">${on ? `${full(go)}, ${Lesson.step(g)}` : full(go)}</p><h3 class="cl">${esc(Q(c, go).t)}</h3><button class="btn" data-a="${on ? 'go' : 'nextq'}" data-v="${go}">${on ? 'Продолжить урок' : Lesson.has(c, Q(c, go)) ? dn ? 'Следующий урок' : 'Открыть урок' : dn ? 'Следующий вопрос' : 'Открыть вопрос'}</button></section>` : '';
     const p = planText(c);
     show(`<header class="top"><img src="./assets/seshat-icon.svg" alt="Сешат"><button class="course" data-a="courses" aria-haspopup="dialog"><b>${esc(c.t)}${cMark(c)}</b>${IC.down}</button>${ts().streak ? `<span class="streak"><b class="num">${ts().streak}</b><span class="sm mut">${plural(ts().streak, 'день', 'дня', 'дней')}</span></span>` : ''}</header>
@@ -106,8 +107,8 @@
     if (typeof at === 'string') app.querySelector(`.node[data-v="${at}"]`)?.scrollIntoView({ block: 'center' }); else scrollTo(0, at || 0);
   }
   /* курс, тождественный модулю платформы, берёт его пиктограмму (c.g из js/modules.js), остальные свою */
-  /* готовность: курс без уроков WIP, с уроками beta; урок до приёмки заказчиком beta, после неё alpha (content/approved.json) */
-  const mark = t => ` <span class="stg ${t}">${t}</span>`, cMark = c => mark(c.q.some(q => q.l) ? 'beta' : 'WIP');
+  /* готовность: метку курса задаёт BETA в tools/build.py; урок до приёмки заказчиком beta, после неё alpha (content/approved.json) */
+  const mark = t => ` <span class="stg ${t}">${t}</span>`, cMark = c => mark(c.st);
   const cIcon = c => Pictos.glyph(c.g || Pictos.G[c.id]);
   function dlgCourses() {
     const d = document.createElement('dialog'); d.className = 'dlg';
@@ -200,11 +201,11 @@
       ${(q.p || []).map(p => photo(p, 1)).join('')}
       ${pics.join('')}
       ${q.l ? `<section class="card stack"><h3>Урок с тренажёром${mark(q.l.ok ? 'alpha' : 'beta')}</h3><p>${esc(q.l.h)}</p><p class="mut">После урока вы сможете:</p><ul class="src">${q.l.c.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
-      ${q.l ? '<h2>Конспект</h2>' : ''}
+      ${q.l || q.gl ? '<h2>Конспект</h2>' : ''}
       <section class="card stack"><h3>План ответа</h3>${thes(q.th)}</section>
       ${q.f.length && !q.fd ? `<section class="card stack"><h3>${['eco', 'osp'].includes(cur().id) ? 'Порядок' : 'Технологическая схема'}</h3>${q.f.map(flow).join('')}</section>` : ''}
       ${q.z.map((z, i) => `<section class="card stack sim" data-sim="${z}"></section>`).join('')}
-      ${q.l ? fold('Глоссарий урока', Teach.list(q.l.s.flatMap(x => x.t || []), nb)) : ''}
+      ${q.l ? fold('Глоссарий урока', Teach.list(q.l.s.flatMap(x => x.t || []), nb)) : q.gl ? fold('Глоссарий', Teach.list(q.gl, nb)) : ''}
       ${q.s.some(isDoc) ? fold('Нормативные документы', `<dl class="gl dc">${docs(q)}</dl>`) : ''}
       ${fold('Источники', `<ul class="src sm">${srcs(q)}</ul>`)}</div>`,
       !les ? '<div class="foot"><div><button class="btn" data-a="tell">Пересказать и сверить с планом</button></div></div>' : `<div class="foot"><div style="grid-template-columns:1fr 1.4fr"><button class="btn sec" data-a="tell">Пересказ</button><button class="btn" data-a="learn">${g ? 'Продолжить урок' : r && r[0] ? 'Повторить урок' : 'Начать урок'}</button></div></div>`);

@@ -4,7 +4,7 @@ import json,re,sys,pathlib
 R=pathlib.Path(__file__).resolve().parent.parent
 C=[('opv','Очистка природных вод','ОПВ',['opv1','opv2'],46),
    ('osv','Очистка сточных вод','ОСВ',['osv1','osv2'],50),
-   ('evv','Эксплуатация систем ВиВ','ЭВВ',['k1','k2'],48),
+   ('evv','Эксплуатация систем водоснабжения','ЭВС',['k1','k2'],48),
    ('rvv','Региональные вопросы водоотведения','РВВ',['rvv1','rvv2'],36),
    ('eco','Экономика отрасли','ЭКО',['eco1','eco2'],47),
    ('osp','Основы организации строительного производства','ООСП',['osp1','osp2','osp3','osp4'],68)]
@@ -18,9 +18,11 @@ def look(cid):
     m=MOD[cid];g=re.search(rf"^    {m}: \['(.+?)', '(.+?)'\],?$",MJ,re.M);k=re.search(rf"id: '{m}'.*?kind: '(\w+)'",MJ)
     if not g or not k: sys.exit(f'{cid}: в js/modules.js нет модуля {m}')
     return dict(m=m,k=k[1],g=[g[1],g[2]])
-# курс, где у каждого вопроса есть урок; в остальных урок появляется вместе с записью в lesson-<курс>.json
-LES={'osp','eco','evv'}
+# метка курса в меню: beta у курсов из списка, у остальных WIP
+BETA={'evv'}
 APPROVED=json.loads((R/'content/approved.json').read_text())
+# beta-уроки, открытые ученику; остальные beta-уроки получают пометку hid, и приложение их не показывает (Lesson.hide)
+OPEN=json.loads((R/'content/open.json').read_text())
 # полные уроки: content/lesson-<курс>.json, номер вопроса -> h вступление, c чему научит, s шаги, a пример ответа
 NEED={'text':['h','p'],'pick':['q','p','o'],'sort':['h','p','b','i'],'find':['h','p','i'],'lab':['h','m','w','q'],'shift':['h','p','m','d','w','from','max','T','why']}
 def lessons(cid,qs):
@@ -52,6 +54,7 @@ def lessons(cid,qs):
         for y,v in zip(q['x'],x): y['v']=v
         q['l']=l
         if q['n'] in APPROVED.get(cid,[]): l['ok']=1  # заказчик принял урок: метка alpha вместо beta
+        elif q['n'] not in OPEN.get(cid,[]): l['hid']=1
 # в объединённом курсе номер вопроса: коллоквиум.номер
 PRE={'k1':'1.','k2':'2.','osp4':'П'}
 FIG=set(re.findall(r'^    (\w+): (?:\{|chain)',''.join((R/f'js/figures{i}.js').read_text() for i in ('','2','3','4','5','6','8','10','11','12','14','18','19','21','22','23','24','25','26','27','28','29','30','31','32','33','34','35','36','37','38')),re.M))
@@ -142,7 +145,7 @@ for cid,title,short,files,need in C:
         if not q['g']: err.append(f'{cid} {q["n"]} нет схемы')
         if not q['s']: err.append(f'{cid} {q["n"]} нет источника')
     if len(qs)!=need or len({q['n'] for q in qs})!=need: err.append(f'{cid}: {len(qs)} вместо {need}')
-    out.append(dict(id=cid,t=title,s=short,**look(cid),**({'les':1} if cid in LES else {}),u=units,q=qs))
+    out.append(dict(id=cid,t=title,s=short,**look(cid),st='beta' if cid in BETA else 'WIP',u=units,q=qs))
 for k in FIG-figs: err.append(f'схема {k} не используется')
 for k,p in PH.items():
     if k not in used: err.append(f'фото {k} не используется')

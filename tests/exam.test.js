@@ -606,6 +606,11 @@ test('схема вопроса нарисована, а не собрана и�
 test('урок показан только там, где он сделан; список помнит место, следующий вопрос открывает свою страницу', () => {
   const { Lesson } = box.window, app = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8');
   assert.equal(D.courses.filter(c => c.q.some(q => Lesson.has(c, q))).map(c => c.id).join(), 'evv,eco,osp');
+  const V = JSON.parse(JSON.stringify(D.courses)); Lesson.hide(V, true); assert.equal(JSON.stringify(V), JSON.stringify(D.courses)); Lesson.hide(V);
+  const seen = V.flatMap(c => c.u.flatMap(u => u.q).filter(n => Lesson.has(c, c.q.find(q => q.n === n))).map(n => c.id + ' ' + n));
+  assert.equal(seen.join(), 'evv 1.1,evv 1.14,evv 1.2,evv 1.4,evv 1.3,evv 1.16,evv 1.17,evv 1.18,evv 1.19,evv 1.29,osp 1,osp 2');
+  for (const c of D.courses) for (const q of c.q) if (q.l && q.l.hid) assert.deepEqual(JSON.stringify(V.find(x => x.id === c.id).q.find(x => x.n === q.n).gl), JSON.stringify(q.l.s.flatMap(s => s.t || [])));
+  assert.equal(D.courses.map(c => c.st).join(), 'WIP,WIP,beta,WIP,WIP,WIP');
   assert.equal(Lesson.has({}, { l: {} }), true);
   assert.match(app, /nextq: v => \{[^}]*act\.q\(v\)/); assert.match(app, /pos\[cur\(\)\.id\] = scrollY/);
 });

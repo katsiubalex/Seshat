@@ -1,4 +1,4 @@
-/* Рисунки уроков «Эксплуатация систем ВиВ»: поверхностные водозаборы */
+/* Рисунки уроков «Эксплуатация систем водоснабжения»: поверхностные водозаборы */
 (function (root) {
   const F = root.Figures, { W, L, T, G, A, dots, tx, c, b, rep, dash, sand, guy, sheet, build, fill, body, at, flats, rsv, gauge, flask, cyl, hall, pmp, tree, bags, crn, cal, clock, book, wrench, barge, vdim, fish, sun } = F.h;
   const CO = ['var(--gold)', 'var(--sup)', 'var(--waste)', 'var(--blue)', 'var(--dis)'];

@@ -9,7 +9,7 @@ const DEMO = { opv: ['hset', 1, 2], osv: ['biof', 1, 0], evv: ['v31', 2, 1], rvv
 const topics = D.courses.map(c => {
   const [g, i, at] = DEMO[c.id], f = Figures.F[g], q = c.q.find(q => q.g.includes(g));
   const o = f.l.filter((_, j) => j !== i).slice(0, 3).map(x => x[0]); o.splice(at, 0, f.l[i][0]);
-  return { id: c.id, k: c.k, t: c.t, n: c.q.length, m: c.q.some(q => q.l) ? 'beta' : 'WIP', i: Pictos.glyph(c.g || Pictos.G[c.id]), u: c.u.map(u => u.t), d: { t: f.t, svg: Figures.svg(g, { only: i }), o, a: at, q: q.t } };
+  return { id: c.id, k: c.k, t: c.t, n: c.q.length, m: c.st, i: Pictos.glyph(c.g || Pictos.G[c.id]), u: c.u.map(u => u.t), d: { t: f.t, svg: Figures.svg(g, { only: i }), o, a: at, q: q.t } };
 });
 const js = '/* Собрано exam/tools/landing.js, руками не править. */\nwindow.BOT_TOPICS = ' + JSON.stringify(topics) + ';\n';
 if (process.argv.includes('--check')) { if (fs.readFileSync(out, 'utf8') !== js) { console.error('bot/topics.js устарел: node exam/tools/landing.js'); process.exit(1); } }

@@ -60,6 +60,8 @@
   const fix = (s, log, joined) => {
     const { pipes, cuts } = scan(s), rep = [];
     for (const b of cuts) {
+      /* волна у края рисунка: завиток должен поместиться */
+      const m = (b.w / 2 + 4.25) * .45 + 1.25, [k, , o] = b.T; if (k > 0) b.x = r2(Math.min(Math.max(b.x, m - o / k), (340 - o) / k - m));
       /* конец трубы у волны: горизонтальный кусок, который начинается или кончается рядом; с какой стороны идёт труба, видно по нему */
       const near = [];
       for (const p of pipes) if (p.g === b.g && !p.line) for (const q of p.p) for (const [e, j] of [[q[0], 0], [q[q.length - 1], 2]]) {

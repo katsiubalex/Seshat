@@ -18,9 +18,9 @@ def look(cid):
     m=MOD[cid];g=re.search(rf"^    {m}: \['(.+?)', '(.+?)'\],?$",MJ,re.M);k=re.search(rf"id: '{m}'.*?kind: '(\w+)'",MJ)
     if not g or not k: sys.exit(f'{cid}: в js/modules.js нет модуля {m}')
     return dict(m=m,k=k[1],g=[g[1],g[2]])
-# метка курса в меню: beta у курсов из списка; beta в пунктире (page) у курсов, где обновлена часть страниц; у остальных WIP
+# метка курса в меню: beta у курсов из списка; «конспект» (page) у курсов, где есть готовые вопросы без урока; у остальных WIP
 BETA={'evv'}
-# вопросы с обновлённой главной страницей: список номеров или «все»; ученику видна метка beta в пунктире
+# вопросы с обновлённой главной страницей: список номеров или «все»; вопрос без открытого урока получает метку «конспект»
 PAGES=json.loads((R/'content/pages.json').read_text())
 APPROVED=json.loads((R/'content/approved.json').read_text())
 # beta-уроки, открытые ученику; остальные beta-уроки получают пометку hid, и приложение их не показывает (Lesson.hide)
@@ -157,7 +157,7 @@ for cid,title,short,files,need in C:
     for q in qs:
         if pg=='все' or q['n'] in pg: q['pg']=1
     if len(qs)!=need or len({q['n'] for q in qs})!=need: err.append(f'{cid}: {len(qs)} вместо {need}')
-    out.append(dict(id=cid,t=title,s=short,**look(cid),st='beta' if cid in BETA else 'page' if PAGES.get(cid) else 'WIP',u=units,q=qs))
+    out.append(dict(id=cid,t=title,s=short,**look(cid),st='beta' if cid in BETA else 'page' if any(q.get('pg') and (not q.get('l') or q['l'].get('hid')) for q in qs) else 'WIP',u=units,q=qs))
 # формула вне $…$. То же правило tests/exam.test.js применяет к подписям схем и симуляциям: запись должна читаться и в JavaScript
 PLAIN=re.compile(r'[√∑Σ]| \* |\$\.\d| · |(?<=[а-яё)]) / (?=[а-яё(])|(?<=[а-яё)]) − (?=[а-яё(])|\)\/[a-zA-Zа-я(\d]|(?<![A-Za-zА-Яа-яё\d₀-₉_/])(?<![$\d] )[A-Za-zА-Яа-яΔ][₀-₉ₐ-ₜ\d]? ?[=≤≥] ?[-−(]?[\d(]|(?<![A-Za-zА-Яа-я₀-₉)])[A-Za-zА-Яа-я][₀-₉ₐ-ₜ]+ ?[=≤≥<>] ?[\d(]|(?<![A-Za-zА-Яа-я])[a-z][₀-₉ₐ-ₜ]|[A-Za-z]·[A-Za-z]|[α-ω]|(?<![A-Za-zА-Яа-яё])(?<![$\d] )(?!(?:Бк|Па|Вт|Гц)(?![а-яё]))(?:[A-Za-z][а-я]{1,4}|[A-Za-z](?:max|min)|[А-Я][а-я]|Δ[A-Za-z])(?![A-Za-zА-Яа-яё]) ?[=≤≥<>/] ?\S|(?<![A-Za-zА-Яа-яё])(?:[A-Za-z][а-я]{1,4}|[Rbl](?:max|min)|Δ[A-Za-zА-Я])(?![A-Za-zА-Яа-яё])|(?<![A-Za-zА-Яа-яё])[A-ZА-Яa-z] = [A-ZА-Яa-z](?![A-Za-zА-Яа-яё])|(?<![A-Za-zА-Яа-яё])[A-Za-z]\/[A-Za-z](?![A-Za-z])|\d ?[·×/+−] ?\d+(?:,\d+)? = ')
 def formulas(w,o):

@@ -57,8 +57,8 @@ def lessons(cid,qs):
         elif q['n'] not in OPEN.get(cid,[]): l['hid']=1
 # в объединённом курсе номер вопроса: коллоквиум.номер
 PRE={'k1':'1.','k2':'2.','osp4':'П'}
-FIG=set(re.findall(r'^    (\w+): (?:\{|chain)',''.join((R/f'js/figures{i}.js').read_text() for i in ('','2','3','4','5','6','8','10','11','12','14','18','19','21','22','23','24','25','26','27','28','29','30','31','32','33','34','35','36','37','38','40')),re.M))
-SC=set(re.findall(r'^    (\w+): \[',''.join((R/f'js/figures{i}.js').read_text() for i in (7,9,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,40)),re.M))
+FIG=set(re.findall(r'(?:^    |[ {])(\w+): (?:\{ t:|chain)',''.join((R/f'js/figures{i}.js').read_text() for i in ('','2','3','4','5','6','8','10','11','12','14','18','19','21','22','23','24','25','26','27','28','29','30','31','32','33','34','35','36','37','38','40','41')),re.M))
+SC=set(re.findall(r'^    (\w+): \[',''.join((R/f'js/figures{i}.js').read_text() for i in (7,9,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,40,41)),re.M))
 PIC=set(re.findall(r'^    (\w+):',(R/'js/pictos.js').read_text(),re.M))
 S=json.loads((R/'content/sources.json').read_text())
 PH=json.loads((R/'content/photos.json').read_text());used=set()
@@ -95,6 +95,11 @@ for cid,title,short,files,need in C:
             elif k=='G': 
                 cur['g'].append(b);figs.add(b)
                 if b not in FIG: err.append(f'{w} нет схемы {b}')
+            elif k=='D':
+                # слово глоссария там, где урока нет; в курсах с уроками слова берутся из урока
+                a=[x.strip() for x in b.split('|')]
+                if len(a)!=2 or not all(a) or a[1][-1]!='.': err.append(f'{w} глоссарий: слово | полное определение с точкой')
+                cur.setdefault('gl',[]).append(a)
             elif k=='Z': cur['z'].append(b);sims.add(b)
             elif k=='I':
                 cur.setdefault('p',[]).append(b);used.add(b)

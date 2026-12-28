@@ -22,19 +22,27 @@
   const file = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u); return data(await r.blob()); };
   const cache = {}, once = u => cache[u] = cache[u] || file(u).catch(e => { delete cache[u]; throw e; });
   async function style() {
-    const href = document.querySelector('link[rel=stylesheet]').href, raw = await (await fetch(href)).text(), fonts = raw.match(/@font-face\{[^}]*\}/g) || [];
-    return (await Promise.all(fonts.map(async f => { const u = f.match(/url\(([^)]+)\)/)[1]; return f.replace(u, await once(new URL(u, href).href)); }))).join('') + Report.css(raw);
+    /* стили приложения и формул; из шрифтов KaTeX только те, которыми набраны формулы экзамена, и только если на экране есть формула */
+    const math = !!document.querySelector('#app .katex,#bottom .katex'), links = [...document.querySelectorAll('link[rel=stylesheet]')].map(l => l.href).filter(h => math || !h.includes('katex'));
+    return (await Promise.all(links.map(async href => {
+      const raw = await (await fetch(href)).text(), fonts = (raw.match(/@font-face\{[^}]*\}/g) || []).filter(f => !f.includes('KaTeX_') || /KaTeX_(Main-Regular|Math-Italic|Size[1-4]-Regular)\./.test(f));
+      return (await Promise.all(fonts.map(async f => { const u = f.match(/url\(([^)]+)\)/)[1]; return f.replace(/src:[^;}]*/, `src:url(${await once(new URL(u, href).href)})`); }))).join('') + Report.css(raw);
+    }))).join('');
   }
   /* копия видимой части экрана снимается сразу, картинка готовится потом; area {x, y, w, h}: только этот участок, без нижней панели */
   Report.shot = area => {
     const H = document.documentElement, w = innerWidth, h = innerHeight, bg = getComputedStyle(document.body).backgroundColor, box = document.createElement('div');
-    box.className = 'shot ' + H.className; box.dataset.theme = H.dataset.theme; box.setAttribute('style', `${H.getAttribute('style') || ''};position:relative;width:${w}px;height:${h}px;overflow:hidden`);
-    const near = [];
+    box.className = 'shot ' + H.className; box.dataset.theme = H.dataset.theme; box.setAttribute('style', `${H.getAttribute('style') || ''};${['--sat', '--sab'].map(k => k + ':' + getComputedStyle(H).getPropertyValue(k)).join(';')};position:relative;width:${w}px;height:${h}px;overflow:hidden`);
+    /* отступы под шапку Telegram внутри картинки обнуляются, поэтому переданы числом. Блоки за краем экрана заменены пустыми той же высоты: перенос строк в них не сдвигает видимую часть */
+    const near = [], hold = (a, b) => [...a.children].forEach((x, i) => {
+      const y = b.children[i], r = x.getBoundingClientRect(), s = getComputedStyle(x); if (!/^(block|flex|grid|list-item)$/.test(s.display) || /absolute|fixed/.test(s.position) || !r.height || x.closest('svg')) return;
+      if (r.bottom < -40 || r.top > h + 40) { y.textContent = ''; y.style.cssText += `;box-sizing:border-box;height:${r.height}px;min-height:0;flex:none`; } else hold(x, y);
+    });
     for (const id of area ? ['app'] : ['app', 'bottom']) {
       const a = document.getElementById(id), b = a.cloneNode(true), q = 'input,textarea', im = [...a.querySelectorAll('img')]; b.removeAttribute('inert');
       const vals = [...a.querySelectorAll(q)]; b.querySelectorAll(q).forEach((e, i) => { e.setAttribute('value', vals[i].value); if (e.tagName === 'TEXTAREA') e.textContent = vals[i].value; });
       b.querySelectorAll('img').forEach((e, i) => { const r = im[i].getBoundingClientRect(); if (r.bottom > 0 && r.top < h) near.push([e, im[i].currentSrc || im[i].src]); e.removeAttribute('src'); e.removeAttribute('loading'); e.style.height = r.height + 'px'; });
-      if (id === 'app') { b.style.position = 'absolute'; b.style.top = -scrollY + 'px'; b.style.left = a.getBoundingClientRect().left + 'px'; b.style.width = a.offsetWidth + 'px'; b.style.margin = 0; }
+      if (id === 'app') { hold(a, b); b.style.position = 'absolute'; b.style.top = -scrollY + 'px'; b.style.left = a.getBoundingClientRect().left + 'px'; b.style.width = a.offsetWidth + 'px'; b.style.margin = 0; }
       box.append(b);
     }
     const make = async () => {

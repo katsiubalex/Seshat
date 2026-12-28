@@ -133,7 +133,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--k);margin:0;touch-ac
 .gauge i{position:absolute;inset:0 auto 0 0;background:var(--k);opacity:.85;transition:width .12s}.gauge u{position:absolute;top:0;bottom:0;border-inline:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 22%,transparent)}
 .kind-related .gauge u{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 18%,transparent)}
 .fm{overflow-wrap:anywhere}
-.tex .katex{font-size:1.08em;white-space:normal}
+.tex .katex{font-size:1.08em;white-space:normal}.tp{font-family:Golos,sans-serif;font-size:.926em}
 .chip{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--sf)}
 .chip[aria-pressed=true]{border-color:var(--ac);background:var(--ac);color:var(--aci)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}

@@ -801,11 +801,20 @@ test('формулы: каждая $…$ разбирается, на схема
   };
   try {
     for (const c of D.courses) for (const q of c.q) go(`${c.id} ${q.n}`, q);
-    for (const [k, S] of Object.entries(Sims)) if (S && S.fm) { assert.match(S.fm, /^\$/, k); go(k, S.fm); }
+    /* одно правило для текстов (build.py), подписей схем и симуляций */
+    const plain = RegExp(fs.readFileSync(path.join(dir, 'tools', 'build.py'), 'utf8').match(/^PLAIN=re\.compile\(r'(.*)'\)$/m)[1]), no = (id, t) => assert.ok(!plain.test(t.replace(/\$[^$]*\$/g, '$')), `${id}: формула без LaTeX: ${t}`);
+    for (const t of ['vн = 5 м/ч', 'Дк=40', 'F = Q/v', '5·6 = 30', '10/2 = 5', '100 − 5 = 95', '(a + b)/c', 't₁', 'v ≥ 6', 'ΔT = 3', 'Σq', '4·√Ц', 'доход · 0,2']) assert.ok(plain.test(t), t);
+    for (const t of ['O₃ = озон', 'Песок = 60 %', '80 мг/л = 80 г/м³', 'H₂SO₄', '2 × 6 м', '10–20 л/(с·м²)', 'до 60 Бк/кг']) assert.ok(!plain.test(t), t);
+    for (const [k, S] of Object.entries(Sims)) if (S && S.fm) { assert.match(S.fm, /^\$/, k); for (const t of [S.t, S.fm, S.goal, S.why, ...S.p.map(x => x[0])]) if (t) { go(k, t); no(k, t); } }
     for (const [k, f] of Object.entries(Figures.F)) {
-      go(k, f.l.map(x => x[0]));
-      for (const t of [...f.l.map(x => x[0].replace(/\$[^$]*\$/g, '')), ...[...f.s.matchAll(/<text[^>]*>([^<]*)/g)].map(x => x[1])]) assert.ok(!/[√∑$]| · |(?<![\wа-яё/])[A-Za-zА-Яа-я][₀-₉ₐ-ₜа-яё]? = /.test(t), `${k}: формула без LaTeX: ${t}`);
+      go(k, f.l.map(x => x[0])); for (const x of f.l) no(k, x[0]);
+      for (const x of f.s.matchAll(/<text[^>]*>([^<]*)/g)) { assert.ok(!x[1].includes('$'), `${k}: на схеме формула ставится через fx`); no(k, x[1]); }
     }
   } finally { console.warn = warn; }
   assert.ok(n > 2000, String(n));
+});
+
+test('снимок экрана: отступы под шапку Telegram переданы в картинку, иначе видимая часть съезжает', () => {
+  const t = fs.readFileSync(path.join(dir, 'js', 'report.js'), 'utf8');
+  assert.match(t, /\['--sat', '--sab'\]\.map\(k => k \+ ':' \+ getComputedStyle/);
 });

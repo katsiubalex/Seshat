@@ -59,6 +59,10 @@ module.exports = () => {
     e.forEach((A, i) => e.slice(i + 1).forEach(B => A.forEach(p => B.forEach(q => { if (Math.abs(p[2] * q[2] + p[3] * q[3]) < .9 && Math.hypot(p[0] - q[0], p[1] - q[1]) <= Math.max(p[4], q[4]) * .75) bad.push(`${k}: угол трубы из двух кусков`); }))));
   }
   for (const [k, s] of strict(box.window.Figures)) bad.push(...stand(k, s));
+  /* трубы: после pipes.js не осталось слитных пересечений без места для разрыва и волны, которая стоит не на конце трубы */
+  vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', 'pipes.js'), 'utf8'), box);
+  const P = box.window.Figures;
+  for (const [k, s] of [...Object.keys(P.F).map(k => [k, P.F[k].s]), ...Object.keys(V).map(k => [k, V[k][1]])]) { const log = []; P.pipes(s, log); for (const x of log) if (!x.startsWith('разрыв')) bad.push(`${k}: ${x}`); }
   return [...new Set(bad)];
 };
 module.exports.stand = stand;

@@ -420,6 +420,14 @@ test('метки готовности: одобрены только сущес�
   for (const c of D.courses) for (const q of c.q) if (q.l && q.l.ok) assert.ok((A[c.id] || []).includes(q.n), `${c.id} ${q.n}: alpha без одобрения`);
   const js = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8');
   assert.equal(js.split("mark(q.l.ok ? 'alpha' : 'beta')").length, 3);
+  /* beta в пунктире: обновлённая страница вопроса; курс получает её, когда обновлена часть страниц */
+  const P = JSON.parse(fs.readFileSync(path.join(dir, 'content', 'pages.json'), 'utf8'));
+  for (const c of D.courses) {
+    assert.deepEqual([...c.q].filter(q => q.pg).map(q => q.n), P[c.id] === 'все' ? [...c.q].map(q => q.n) : P[c.id] || [], c.id);
+    assert.equal(c.st === 'page', !!P[c.id] && P[c.id] !== 'все', c.id);
+  }
+  assert.equal(js.split('${pMark(q)}').length, 3); // список вопросов и страница вопроса
+  assert.match(fs.readFileSync(path.join(dir, 'css', 'app.css'), 'utf8'), /\.stg\.page\{border-style:dashed\}/);
 });
 
 test('полный урок: проверка не повторяет фразы плана, у неверных вариантов есть объяснение', () => {
@@ -622,7 +630,7 @@ test('урок показан только там, где он сделан; с�
   const seen = V.flatMap(c => c.u.flatMap(u => u.q).filter(n => Lesson.has(c, c.q.find(q => q.n === n))).map(n => c.id + ' ' + n));
   assert.equal(seen.join(), 'evv 1.1,evv 1.14,evv 1.2,evv 1.4,evv 1.3,evv 1.16,evv 1.17,evv 1.18,evv 1.19,evv 1.29,osp 1,osp 2');
   for (const c of D.courses) for (const q of c.q) if (q.l && q.l.hid) assert.deepEqual(JSON.stringify(V.find(x => x.id === c.id).q.find(x => x.n === q.n).gl), JSON.stringify(q.l.s.flatMap(s => s.t || [])));
-  assert.equal(D.courses.map(c => c.st).join(), 'WIP,WIP,beta,WIP,WIP,WIP');
+  assert.equal(D.courses.map(c => c.st).join(), 'page,WIP,beta,WIP,WIP,page');
   assert.equal(Lesson.has({}, { l: {} }), true);
   assert.match(app, /nextq: v => \{[^}]*act\.q\(v\)/); assert.match(app, /pos\[cur\(\)\.id\] = scrollY/);
 });

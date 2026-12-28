@@ -18,8 +18,10 @@ def look(cid):
     m=MOD[cid];g=re.search(rf"^    {m}: \['(.+?)', '(.+?)'\],?$",MJ,re.M);k=re.search(rf"id: '{m}'.*?kind: '(\w+)'",MJ)
     if not g or not k: sys.exit(f'{cid}: в js/modules.js нет модуля {m}')
     return dict(m=m,k=k[1],g=[g[1],g[2]])
-# метка курса в меню: beta у курсов из списка, у остальных WIP
+# метка курса в меню: beta у курсов из списка; beta в пунктире (page) у курсов, где обновлена часть страниц; у остальных WIP
 BETA={'evv'}
+# вопросы с обновлённой главной страницей: список номеров или «все»; ученику видна метка beta в пунктире
+PAGES=json.loads((R/'content/pages.json').read_text())
 APPROVED=json.loads((R/'content/approved.json').read_text())
 # beta-уроки, открытые ученику; остальные beta-уроки получают пометку hid, и приложение их не показывает (Lesson.hide)
 OPEN=json.loads((R/'content/open.json').read_text())
@@ -149,8 +151,12 @@ for cid,title,short,files,need in C:
         if len({(x['q'],str(x.get('c')),str(x.get('o'))) for x in q['x']})!=len(q['x']): err.append(f'{cid} {q["n"]} повтор задания')
         if not q['g']: err.append(f'{cid} {q["n"]} нет схемы')
         if not q['s']: err.append(f'{cid} {q["n"]} нет источника')
+    pg=PAGES.get(cid,[]);bad=[] if pg=='все' else set(pg)-{q['n'] for q in qs}
+    if bad: err.append(f'{cid}: в pages.json нет вопросов {sorted(bad)}')
+    for q in qs:
+        if pg=='все' or q['n'] in pg: q['pg']=1
     if len(qs)!=need or len({q['n'] for q in qs})!=need: err.append(f'{cid}: {len(qs)} вместо {need}')
-    out.append(dict(id=cid,t=title,s=short,**look(cid),st='beta' if cid in BETA else 'WIP',u=units,q=qs))
+    out.append(dict(id=cid,t=title,s=short,**look(cid),st='beta' if cid in BETA else 'page' if PAGES.get(cid) else 'WIP',u=units,q=qs))
 for k in FIG-figs: err.append(f'схема {k} не используется')
 for k,p in PH.items():
     if k not in used: err.append(f'фото {k} не используется')

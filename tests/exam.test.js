@@ -418,20 +418,27 @@ test('номера предметов на рисунках: везде жёлт
   assert.match(css, /\.pin circle,\.fno circle\{[^}]*stroke:var\(--gold\)/); assert.match(css, /\.leg \.n\{[^}]*background:var\(--gold\)/);
 });
 
+test('страница бота: её блоки не носят имён, занятых в стилях приложения', () => {
+  /* страница подключает оба файла стилей; .pick из окна даты однажды закрепил список курсов поверх заголовка */
+  const own = f => new Set(fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]+(?=\{)/g).flatMap(s => s.split(',')).map(s => (s.trim().match(/^\.([\w-]+)$/) || [])[1]).filter(Boolean));
+  const app = own(path.join(dir, 'css', 'app.css'));
+  assert.deepEqual([...own(path.join(dir, '..', 'bot', 'landing.css'))].filter(x => app.has(x)), []);
+});
+
 test('метки готовности: одобрены только существующие уроки, в приложении есть WIP, beta и alpha', () => {
   const A = JSON.parse(fs.readFileSync(path.join(dir, 'content', 'approved.json'), 'utf8'));
   for (const [id, list] of Object.entries(A)) for (const n of list) assert.equal((D.courses.find(c => c.id === id).q.find(q => q.n === n).l || {}).ok, 1, `${id} ${n}`);
   for (const c of D.courses) for (const q of c.q) if (q.l && q.l.ok) assert.ok((A[c.id] || []).includes(q.n), `${c.id} ${q.n}: alpha без одобрения`);
   const js = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8');
   assert.equal(js.split("mark(q.l.ok ? 'alpha' : 'beta')").length, 3);
-  /* beta в пунктире: обновлённая страница вопроса; курс получает её, когда обновлена часть страниц */
+  /* «конспект»: вопрос готов, открытого урока нет; у курса та же метка, когда такие вопросы есть */
   const P = JSON.parse(fs.readFileSync(path.join(dir, 'content', 'pages.json'), 'utf8'));
   for (const c of D.courses) {
     assert.deepEqual([...c.q].filter(q => q.pg).map(q => q.n), P[c.id] === 'все' ? [...c.q].map(q => q.n) : P[c.id] || [], c.id);
-    assert.equal(c.st === 'page', !!P[c.id] && P[c.id] !== 'все', c.id);
+    assert.equal(c.st === 'page', c.st !== 'beta' && [...c.q].some(q => q.pg && (!q.l || q.l.hid)), c.id);
   }
   assert.equal(js.split('${pMark(q)}').length, 3); // список вопросов и страница вопроса
-  assert.match(fs.readFileSync(path.join(dir, 'css', 'app.css'), 'utf8'), /\.stg\.page\{border-style:dashed\}/);
+  assert.match(fs.readFileSync(path.join(dir, 'css', 'app.css'), 'utf8'), /\.stg\.page\{border:1px dashed var\(--blue\);color:var\(--blue\)\}/);
 });
 
 test('полный урок: проверка не повторяет фразы плана, у неверных вариантов есть объяснение', () => {
@@ -644,7 +651,7 @@ test('урок показан только там, где он сделан; с�
   const seen = V.flatMap(c => c.u.flatMap(u => u.q).filter(n => Lesson.has(c, c.q.find(q => q.n === n))).map(n => c.id + ' ' + n));
   assert.equal(seen.join(), 'evv 1.1,evv 1.14,evv 1.2,evv 1.4,evv 1.3,evv 1.16,evv 1.17,evv 1.18,evv 1.19,evv 1.29,osp 1,osp 2');
   for (const c of D.courses) for (const q of c.q) if (q.l && q.l.hid) assert.deepEqual(JSON.stringify(V.find(x => x.id === c.id).q.find(x => x.n === q.n).gl), JSON.stringify(q.l.s.flatMap(s => s.t || [])));
-  assert.equal(D.courses.map(c => c.st).join(), 'page,WIP,beta,WIP,WIP,page');
+  assert.equal(D.courses.map(c => c.st).join(), 'page,WIP,beta,WIP,WIP,WIP');
   assert.equal(Lesson.has({}, { l: {} }), true);
   assert.match(app, /nextq: v => \{[^}]*act\.q\(v\)/); assert.match(app, /pos\[cur\(\)\.id\] = scrollY/);
 });

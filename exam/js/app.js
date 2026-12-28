@@ -90,7 +90,7 @@
       const qs = u.q.map(n => Q(c, n)).filter(q => !f || q.t.toLowerCase().includes(f) || label(q.n).toLowerCase() === f || label(q.n).endsWith('.' + f)); if (!qs.length) return;
       const k = u.q.filter(n => (Store.rec(c.id, n) || [0])[0]).length;
       body += `<section><div class="unit"><span class="ic">${icon(u.i)}</span><div class="g"><h2>${esc(u.t)}</h2><span class="sm mut">Пройдено <span class="num">${k}</span> из <span class="num">${u.q.length}</span></span></div></div><div class="nodes">` +
-        qs.map(q => { const s = state(c, q); return `<button class="node ${s ? s.k : ''} ${q.n === next && !f ? 'next' : ''}"${s && s.p ? ` style="--p:${s.p}"` : ''} data-a="q" data-v="${q.n}"><span class="dot num">${label(q.n)}</span><span class="tx">${q.l ? '<span class="st sm">Урок с тренажёром' + mark(q.l.ok ? 'alpha' : 'beta') + '</span>' : ''}${pMark(q) && `<span class="st sm">Страница обновлена${pMark(q)}</span>`}<span class="tt">${esc(q.t)}</span>${stText(s)}</span></button>`; }).join('') + '</div></section>';
+        qs.map(q => { const s = state(c, q); return `<button class="node ${s ? s.k : ''} ${q.n === next && !f ? 'next' : ''}"${s && s.p ? ` style="--p:${s.p}"` : ''} data-a="q" data-v="${q.n}"><span class="dot num">${label(q.n)}</span><span class="tx">${q.l ? '<span class="st sm">Урок с тренажёром' + mark(q.l.ok ? 'alpha' : 'beta') + '</span>' : ''}${pMark(q) && `<span class="st sm">Вопрос готов${pMark(q)}</span>`}<span class="tt">${esc(q.t)}</span>${stText(s)}</span></button>`; }).join('') + '</div></section>';
     });
     /* одна кнопка к делу: начатый урок, если его нет, следующий непройденный вопрос */
     const g = Lesson.last(Store.s.go.l.filter(e => Lesson.has(c, Q(c, e.n))), c.id), go = g ? g.n : next, on = go && g && go === g.n;
@@ -108,7 +108,7 @@
   }
   /* курс, тождественный модулю платформы, берёт его пиктограмму (c.g из js/modules.js), остальные свою */
   /* готовность: метку курса задаёт BETA в tools/build.py; урок до приёмки заказчиком beta, после неё alpha (content/approved.json) */
-  const mark = t => t === 'page' ? ' <span class="stg page" title="Страница вопроса обновлена, урока пока нет">beta</span>' : ` <span class="stg ${t}">${t}</span>`,
+  const mark = t => t === 'page' ? ' <span class="stg page" title="Вопрос готов, урока пока нет">конспект</span>' : ` <span class="stg ${t}">${t}</span>`,
     /* у вопроса с открытым уроком стоит метка урока, вторая рядом не нужна */ pMark = q => q.pg && !q.l ? mark('page') : '', cMark = c => mark(c.st);
   const cIcon = c => Pictos.glyph(c.g || Pictos.G[c.id]);
   function dlgCourses() {

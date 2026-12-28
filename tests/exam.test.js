@@ -509,6 +509,16 @@ test('порядок, который целиком виден на схеме, 
   assert.ok(D.courses.find(c => c.id === 'osp').q.find(q => q.n === '3').fd);
 });
 
+test('формула-определение стоит отдельной строкой вместе с единицей, обозначение и расчёт остаются во фразе', () => {
+  const w = {}; vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', 'tex.js'), 'utf8'), { window: w });
+  const a = (s, z, after, before = 'Объём: ') => w.Tex.apart(s, z, before, after);
+  assert.equal(a('W = \\frac{Q \\cdot t}{60}', ',', ' где $Q$ расход'), '');
+  assert.equal(a('Д_{\\text{к}} = 4 \\cdot \\sqrt{Ц}', ',', ' мг/л, где $Ц$ цветность'), ' мг/л,');
+  assert.equal(a('a = \\frac{H - h}{h} \\cdot 100', '', ' %, где $h$ высота'), ' %,');
+  assert.equal(a('\\mathrm{Cl_2 + H_2O \\rightleftarrows HOCl + HCl}', '.', ' Главный агент'), '');
+  for (const [s, z, after, before] of [['Q', ',', ' м³/ч'], ['h = 2', '', ' м.'], ['26 - 17{,}5 = 8{,}5', '', ' м.'], ['Q_1 = Q_2', ',', ' то'], ['a = b + c', '', ' и растёт'], ['a = b + c', ')', '', 'сумма (']]) assert.equal(a(s, z, after, before), null, s);
+});
+
 test('страница вопроса: фото, схема, урок, конспект, глоссарий, документы, источники', () => {
   const s = fs.readFileSync(path.join(dir, 'js', 'app.js'), 'utf8'), v = s.slice(s.indexOf('function vQ()')), at = ['photo(p, 1)', 'pics.join', 'Урок с тренажёром', '<h2>Конспект', 'План ответа', 'q.z.map', "fold('Глоссарий урока'", "fold('Нормативные документы'", "fold('Источники'"].map(x => v.indexOf(x));
   assert.ok(at.every((x, i) => x > (i ? at[i - 1] : 0)), at.join());

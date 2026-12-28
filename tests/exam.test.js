@@ -7,7 +7,7 @@ const vm = require('node:vm');
 
 const dir = path.join(__dirname, '..', 'exam');
 const box = { window: {} };
-for (const f of ['data', 'sims', 'pictos', 'figures', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6', 'figures7', 'figures8', 'figures9', 'parts', 'figures10', 'figures11', 'figures12', 'figures13', 'figures14', 'figures15', 'figures16', 'figures17', 'figures18', 'figures19', 'figures20', 'figures21', 'figures22', 'figures23', 'figures24', 'figures25', 'figures26', 'figures27', 'figures28', 'figures29', 'figures30', 'figures31', 'figures32', 'figures33', 'figures34', 'figures35', 'figures36', 'figures37', 'figures38', 'figures40', 'figures41', 'figures42', 'figures43', 'figures44', 'figures45', 'ground', 'pipes', 'numbers', 'lesson']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
+for (const f of ['data', 'sims', 'pictos', 'figures', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6', 'figures7', 'figures8', 'figures9', 'parts', 'figures10', 'figures11', 'figures12', 'figures13', 'figures14', 'figures15', 'figures16', 'figures17', 'figures18', 'figures19', 'figures20', 'figures21', 'figures22', 'figures23', 'figures24', 'figures25', 'figures26', 'figures27', 'figures28', 'figures29', 'figures30', 'figures31', 'figures32', 'figures33', 'figures34', 'figures35', 'figures36', 'figures37', 'figures38', 'figures40', 'figures41', 'figures42', 'figures43', 'figures44', 'figures45', 'figures46', 'ground', 'pipes', 'numbers', 'lesson']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
 const { SESHAT_EXAM: D, Sims, Pictos, Figures } = box.window;
 
 test('в курсах 295 вопросов, у каждого есть план ответа, задания и известный источник', () => {
@@ -651,7 +651,7 @@ test('урок показан только там, где он сделан; с�
   const seen = V.flatMap(c => c.u.flatMap(u => u.q).filter(n => Lesson.has(c, c.q.find(q => q.n === n))).map(n => c.id + ' ' + n));
   assert.equal(seen.join(), 'evv 1.1,evv 1.14,evv 1.2,evv 1.4,evv 1.3,evv 1.16,evv 1.17,evv 1.18,evv 1.19,evv 1.29,osp 1,osp 2');
   for (const c of D.courses) for (const q of c.q) if (q.l && q.l.hid) assert.deepEqual(JSON.stringify(V.find(x => x.id === c.id).q.find(x => x.n === q.n).gl), JSON.stringify(q.l.s.flatMap(s => s.t || [])));
-  assert.equal(D.courses.map(c => c.st).join(), 'page,WIP,beta,WIP,WIP,WIP');
+  assert.equal(D.courses.map(c => c.st).join(), 'page,page,beta,WIP,WIP,WIP');
   assert.equal(Lesson.has({}, { l: {} }), true);
   assert.match(app, /nextq: v => \{[^}]*act\.q\(v\)/); assert.match(app, /pos\[cur\(\)\.id\] = scrollY/);
 });

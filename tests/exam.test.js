@@ -7,7 +7,7 @@ const vm = require('node:vm');
 
 const dir = path.join(__dirname, '..', 'exam');
 const box = { window: {} };
-for (const f of ['data', 'sims', 'pictos', 'figures', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6', 'figures7', 'figures8', 'figures9', 'parts', 'figures10', 'figures11', 'figures12', 'figures13', 'figures14', 'figures15', 'figures16', 'figures17', 'figures18', 'figures19', 'figures20', 'figures21', 'figures22', 'figures23', 'figures24', 'figures25', 'figures26', 'figures27', 'figures28', 'figures29', 'figures30', 'figures31', 'figures32', 'figures33', 'figures34', 'figures35', 'figures36', 'figures37', 'figures38', 'figures40', 'figures41', 'ground', 'pipes', 'numbers', 'lesson']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
+for (const f of ['data', 'sims', 'pictos', 'figures', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6', 'figures7', 'figures8', 'figures9', 'parts', 'figures10', 'figures11', 'figures12', 'figures13', 'figures14', 'figures15', 'figures16', 'figures17', 'figures18', 'figures19', 'figures20', 'figures21', 'figures22', 'figures23', 'figures24', 'figures25', 'figures26', 'figures27', 'figures28', 'figures29', 'figures30', 'figures31', 'figures32', 'figures33', 'figures34', 'figures35', 'figures36', 'figures37', 'figures38', 'figures40', 'figures41', 'figures42', 'ground', 'pipes', 'numbers', 'lesson']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
 const { SESHAT_EXAM: D, Sims, Pictos, Figures } = box.window;
 
 test('в курсах 295 вопросов, у каждого есть план ответа, задания и известный источник', () => {
@@ -592,7 +592,7 @@ test('рисунки похожи на чертёж: шрифт, штрихов�
     const s = Figures.pic(id); assert.ok(!s.includes('ffr') && s.includes('viewBox="0 0 340 '), id + ': рамка');
     for (const m of s.matchAll(/<g [^>]*class="fdet">.*?<\/g>/g)) assert.ok(!m[0].includes('stroke-dasharray'), id + ': крупный пунктир на мелкой фигуре');
   }
-  assert.ok(Figures.svg('hset').includes('url(#hw)') && Figures.svg('hset').includes('class="fwh"'), 'вода и стенка заштрихованы');
+  assert.ok(Figures.svg('filt').includes('url(#hw)') && Figures.svg('filt').includes('class="fwh"'), 'вода и стенка заштрихованы');
   assert.ok(Figures.svg('e4').includes('url(#hw)') === false, 'на графике нет штриховки воды');
   assert.ok(Figures.pic('osnovanie').includes('class="fgh"'));
   assert.ok(+css.match(/\.fgh\{[^}]*stroke-dasharray:([\d.]+)/)[1] < 3);

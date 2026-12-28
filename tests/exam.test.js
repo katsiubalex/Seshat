@@ -7,7 +7,7 @@ const vm = require('node:vm');
 
 const dir = path.join(__dirname, '..', 'exam');
 const box = { window: {} };
-for (const f of ['data', 'sims', 'pictos', 'figures', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6', 'figures7', 'figures8', 'figures9', 'parts', 'figures10', 'figures11', 'figures12', 'figures13', 'figures14', 'figures15', 'figures16', 'figures17', 'figures18', 'figures19', 'figures20', 'figures21', 'figures22', 'figures23', 'figures24', 'figures25', 'figures26', 'figures27', 'figures28', 'figures29', 'figures30', 'figures31', 'figures32', 'figures33', 'figures34', 'figures35', 'figures36', 'figures37', 'figures38', 'figures40', 'figures41', 'figures42', 'figures43', 'ground', 'pipes', 'numbers', 'lesson']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
+for (const f of ['data', 'sims', 'pictos', 'figures', 'figures2', 'figures3', 'figures4', 'figures5', 'figures6', 'figures7', 'figures8', 'figures9', 'parts', 'figures10', 'figures11', 'figures12', 'figures13', 'figures14', 'figures15', 'figures16', 'figures17', 'figures18', 'figures19', 'figures20', 'figures21', 'figures22', 'figures23', 'figures24', 'figures25', 'figures26', 'figures27', 'figures28', 'figures29', 'figures30', 'figures31', 'figures32', 'figures33', 'figures34', 'figures35', 'figures36', 'figures37', 'figures38', 'figures40', 'figures41', 'figures42', 'figures43', 'figures44', 'ground', 'pipes', 'numbers', 'lesson']) vm.runInNewContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), box);
 const { SESHAT_EXAM: D, Sims, Pictos, Figures } = box.window;
 
 test('в курсах 295 вопросов, у каждого есть план ответа, задания и известный источник', () => {
@@ -258,7 +258,7 @@ test('у каждой расчётной задачи есть разбор, в�
     }
     assert.ok(Math.abs(last - x.a) > 1e-9, id + ': ответ примера совпал с ответом задачи');
   }
-  assert.equal(n, 185);
+  assert.equal(n, 190);
 });
 
 test('место в уроке: восстановление, возврат ошибок, смена состава, не больше восьми записей', async () => {
@@ -817,4 +817,10 @@ test('формулы: каждая $…$ разбирается, на схема
 test('снимок экрана: отступы под шапку Telegram переданы в картинку, иначе видимая часть съезжает', () => {
   const t = fs.readFileSync(path.join(dir, 'js', 'report.js'), 'utf8');
   assert.match(t, /\['--sat', '--sab'\]\.map\(k => k \+ ':' \+ getComputedStyle/);
+});
+
+test('Экзамен: служебный просмотр подключает те же файлы схем, что и приложение', () => {
+  const read = f => fs.readFileSync(path.join(dir, f), 'utf8');
+  const list = f => read(f).match(/js\/(?:figures\d*|parts|ground|pipes|numbers)\.js/g);
+  assert.deepEqual(list('all.html'), list('index.html'));
 });

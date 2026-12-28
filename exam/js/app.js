@@ -155,8 +155,8 @@
   const sgn = () => `<div class="hero sg">${Sign.svg()}</div>`;
   const hero = (svg, sm) => `<div class="hero" aria-hidden="true"${sm ? ' style="height:112px"' : ''}>${svg}</div>`;
   const uIcon = (c, n) => c.u.find(u => u.q.includes(n)).i;
-  const thes = (a, k = 0) => `<ol class="th">${a.map((x, i) => `<li><span>${i + 1 + k}</span><span>${esc(x)}</span></li>`).join('')}</ol>`;
-  const figure = (id, fold) => `<div class="figbox">${Figures.svg(id)}${fold ? '<details class="wd"><summary>Обозначения</summary>' : ''}<div class="leg">${Figures.F[id].l.map((x, i) => `<button data-a="pin" data-v="${i}"><span class="n">${i + 1}</span><span>${x[0]}</span></button>`).join('')}</div>${fold ? '</details>' : ''}</div>`;
+  const thes = (a, k = 0) => `<ol class="th">${a.map((x, i) => `<li><span>${i + 1 + k}</span><span>${nb(x)}</span></li>`).join('')}</ol>`;
+  const figure = (id, fold) => `<div class="figbox">${Figures.svg(id)}${fold ? '<details class="wd"><summary>Обозначения</summary>' : ''}<div class="leg">${Figures.F[id].l.map((x, i) => `<button data-a="pin" data-v="${i}"><span class="n">${i + 1}</span><span>${nb(x[0])}</span></button>`).join('')}</div>${fold ? '</details>' : ''}</div>`;
   /* у высокого рисунка размер задаёт ширина, иначе он сожмётся до высоты карточки */
   const tall = id => (Figures.V[id] || [])[2] || (Figures.F[id] || {}).h;
   const ill = (id, sm) => `<div class="ill${sm && !tall(id) ? ' sm' : ''}">${Figures.pic(id)}</div>`;
@@ -187,7 +187,7 @@
     t.style.bottom = up ? up + 12 + 'px' : h ? h + 10 + 'px' : '';
     const over = p.getBoundingClientRect().bottom + 12 - t.getBoundingClientRect().top; if (over > 0 && !up) scrollBy({ top: over, behavior: 'smooth' });
   }
-  const illN = id => `<div class="ill">${Figures.svg(id)}<ol class="lgs">${Figures.F[id].l.map((x, i) => `<li><b>${i + 1}</b>${esc(x[0])}</li>`).join('')}</ol></div>`;
+  const illN = id => `<div class="ill">${Figures.svg(id)}<ol class="lgs">${Figures.F[id].l.map((x, i) => `<li><b>${i + 1}</b>${nb(x[0])}</li>`).join('')}</ol></div>`;
   /* рисунок к заданию: свой, если он нарисован; иначе схема вопроса, если её надписи не выдают ответ, иначе фото, иначе пиктограмма раздела */
   const illX = (c, q, x) => { if (x.v) return ill(x.v, 1); const g = Lesson.pic(q, x, Figures); return g ? ill(g, 1) : (q.p || []).length ? photo(q.p[0]) : hero(icon(uIcon(c, q.n)), 1); };
   /* справочный раздел внизу страницы вопроса: заголовок виден, содержимое открывается нажатием */

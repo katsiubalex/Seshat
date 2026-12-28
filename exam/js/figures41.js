@@ -1,6 +1,6 @@
 /* Схемы главных страниц «Очистки природных вод», с вопроса 1. На вопрос столько схем, сколько в нём предметов. */
 (function (root) {
-  const F = root.Figures, { L, T, dots, c, b, rep, body, fill, tube, brk, Z, ink, vlv, pmp, skb, lay, rsol, wire, bt, tree, table26, guy } = F.h;
+  const F = root.Figures, { L, T, dots, fx, c, b, rep, body, fill, tube, brk, Z, ink, vlv, pmp, skb, lay, rsol, wire, bt, tree, table26, guy } = F.h;
   const { at, sf, tn, t, clay, sand, jar, rv, tk, gvl, air, btl, slg, hal, vent } = F.h40;
   const col = (d, k, w = 1.8) => `<path fill="none" stroke="var(--${k})" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" d="${d}"/>`;
   const el = (x, y, rx, ry, a = 0, k = 'sf', o = 1, w = 1.3) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${a} ${x} ${y})" fill="var(--${k})" fill-opacity="${o}" stroke="var(--ink)" stroke-width="${w}"/>`;
@@ -748,6 +748,6 @@
     + b(62, 74, 70, 38, 3) + b(70, 80, 32, 14, 1) + t(86, 91, '150') + c(118, 87, 6) + Z('M114 87h8M70 102h26M70 106h18', 1.4) + rep(4, i => vial(244 + i * 18, 112, 46, 'gold', [.12, .28, .5, .8][i], 11)) + b(234, 109, 76, 3, 0) + ink('M280 46V56M277 52l3 4l3 -4', 0, 1.6)
     + Z('M170 22V140', 1) + ink('M84 150V160M80 156l4 4l4 -4M256 150V160M252 156l4 4l4 -4', 1, 1.8)
     + b(10, 164, 148, 78, 0) + Z('M84 164V242M10 183H158M10 203H158M10 222H158', 1.2) + `<rect x="11" y="203.500" width="146" height="18" fill="var(--r-co)" fill-opacity=".25"/>` + t(47, 178, 'мг/л') + t(121, 178, 'доза, мг/л') + t(47, 197, 'до 100') + t(121, 197, '25–35') + t(47, 216, '100–200') + t(121, 216, '30–40') + t(47, 236, '200–400') + t(121, 236, '35–45')
-    + box(182, 164, 148, 50, 'Дк = 4·√Ц', '4·√100 = 40 мг/л') + L('M84 242V262H112M256 214V262H228') + ink('M107 258l5 4l-5 4M233 258l-5 4l5 4', 1, 1.6) + b(114, 248, 112, 28, 4) + `<rect x="115" y="249" width="110" height="26" rx="3" fill="var(--r-co)" fill-opacity=".25"/>` + t(170, 266, 'Дк = 40 мг/л');
+    + box(182, 164, 148, 50) + fx('Д_{\\text{к}} = 4 \\cdot \\sqrt{Ц}', 256, 184, 14, 'middle') + fx('4 \\cdot \\sqrt{100} = 40\\ \\text{мг/л}', 256, 205, 14, 'middle') + L('M84 242V262H112M256 214V262H228') + ink('M107 258l5 4l-5 4M233 258l-5 4l5 4', 1, 1.6) + b(114, 248, 112, 28, 4) + `<rect x="115" y="249" width="110" height="26" rx="3" fill="var(--r-co)" fill-opacity=".25"/>` + fx('Д_{\\text{к}} = 40\\ \\text{мг/л}', 170, 266, 13, 'middle');
   F.F.p119c.l = [['Мутная проба: мутность 150 мг/л', 40, 18], ['Мутномер', 97, 56], ['Цветная проба: цветность 100 градусов', 212, 18], ['Шкала цветности', 316, 44], ['По таблице: доза для мутности 100–200 мг/л', 172, 212], ['Из двух доз берут большую', 242, 246]];
 })(typeof window !== 'undefined' ? window : globalThis);

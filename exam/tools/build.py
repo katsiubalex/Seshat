@@ -157,6 +157,19 @@ for cid,title,short,files,need in C:
         if pg=='все' or q['n'] in pg: q['pg']=1
     if len(qs)!=need or len({q['n'] for q in qs})!=need: err.append(f'{cid}: {len(qs)} вместо {need}')
     out.append(dict(id=cid,t=title,s=short,**look(cid),st='beta' if cid in BETA else 'page' if PAGES.get(cid) else 'WIP',u=units,q=qs))
+# формула вне $…$: знаки √ ∑, умножение точкой, вычитание и деление между словами или скобками, «x = число» с индексом
+PLAIN=re.compile(r'[√∑]| \* |\$\.\d| · |(?<=[а-яё)]) / (?=[а-яё(])|(?<=[а-яё)]) − (?=[а-яё(])|(?<![\w/])(?<![$\d] )[A-Za-zА-Яа-яΔ][₀-₉ₐ-ₜ]? = [-−(]?[\d(]|(?<![A-Za-zА-Яа-я₀-₉)])[A-Za-zА-Яа-я][₀-₉ₐ-ₜ]+ [=≤≥<>]')
+def formulas(w,o):
+    if isinstance(o,str):
+        if o.count('$')%2: err.append(f'{w} непарный знак $: {o[:80]}')
+        m=PLAIN.search(re.sub(r'\$[^$]*\$','$',o))
+        if m: err.append(f'{w} формула без LaTeX, нужно $…$: {o[:80]}')
+    elif isinstance(o,dict):
+        for v in o.values(): formulas(w,v)
+    elif isinstance(o,(list,tuple)):
+        for v in o: formulas(w,v)
+for c in out:
+    for q in c['q']: formulas(f"{c['id']} {q['n']}",q)
 for k in FIG-figs: err.append(f'схема {k} не используется')
 for k,p in PH.items():
     if k not in used: err.append(f'фото {k} не используется')

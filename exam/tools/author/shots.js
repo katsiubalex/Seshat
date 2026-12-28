@@ -2,10 +2,11 @@
    node exam/tools/author/shots.js geo                       надписи, которые задевают друг друга или край рисунка
    node exam/tools/author/shots.js sheet zx1a,zx1b out.png   выбранные рисунки одним листом; вместо списка можно начало имени: zx1
    node exam/tools/author/shots.js over evv 2.13 out.png     вопрос и все экраны урока
+   node exam/tools/author/shots.js key out.png               словарь сточных вод: вода, осадки, зоны, биогаз, мини-схема
    Ключ --light: светлая тема. */
 const fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), root = path.join(__dirname, '..', '..', '..');
 const light = process.argv.includes('--light'), [cmd, ...a] = process.argv.slice(2).filter(x => x !== '--light');
-if (!{ geo: 1, sheet: a[1], over: a[2] }[cmd]) { console.error(fs.readFileSync(__filename, 'utf8').split('*/')[0].slice(3)); process.exit(1); }
+if (!{ geo: 1, key: a[0], sheet: a[1], over: a[2] }[cmd]) { console.error(fs.readFileSync(__filename, 'utf8').split('*/')[0].slice(3)); process.exit(1); }
 let pw; for (const p of ['playwright-core', path.join(os.homedir(), 'node_modules', 'playwright-core')]) try { pw = pw || require(p); } catch { /* ищем дальше */ }
 if (!pw) { console.error('Не найден playwright-core'); process.exit(1); }
 const chrome = () => {
@@ -36,17 +37,22 @@ const sheet = pat => {
   document.body.innerHTML = '<div id="z" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px;background:var(--bg)">' + l.map(i => `<div style="background:var(--sf);padding:6px"><b style="font-size:11px">${i}</b>${Figures.V[i] ? Figures.pic(i) : Figures.svg(i)}</div>`).join('') + '</div>';
   return [l.length, document.querySelector('#z').scrollHeight];
 };
+const keys = () => {
+  document.body.innerHTML = '<div id="z" style="display:grid;grid-template-columns:repeat(2,380px);gap:10px;padding:10px;width:max-content;background:var(--bg)">' + Object.values(Figures.h45.key).map(([n, h, s]) => `<div style="background:var(--sf);padding:10px 20px"><b style="font-size:14px">${n}</b><svg viewBox="0 0 340 ${h}" width="340" height="${h}" style="display:block;margin-top:8px">${s}</svg></div>`).join('') + '</div>';
+  return document.querySelector('#z').scrollHeight;
+};
 (async () => {
   await new Promise(r => srv.listen(0, '127.0.0.1', r)); const url = `http://127.0.0.1:${srv.address().port}/exam/`;
   const b = await pw.chromium.launch({ executablePath: chrome() });
   try {
-    const p = await b.newPage({ viewport: cmd === 'over' ? { width: 2300, height: 1700 } : { width: 1500, height: 900 }, colorScheme: light ? 'light' : 'dark' });
+    const p = await b.newPage({ deviceScaleFactor: cmd === 'key' ? 2 : 1, viewport: cmd === 'over' ? { width: 2300, height: 1700 } : { width: 1500, height: 900 }, colorScheme: light ? 'light' : 'dark' });
     p.on('pageerror', e => { process.exitCode = 1; console.log('ошибка страницы:', e.message); });
     if (cmd === 'over') {
       await p.goto(`${url}all.html?c=${a[0]}&q=${encodeURIComponent(a[1])}`); await p.waitForTimeout(3000); await p.screenshot({ path: a[2] });
     } else {
-      await p.goto(url + '?c=osp'); await p.waitForFunction(() => window.Figures && Figures.V);
+      await p.goto(url + (cmd === 'key' ? '?c=osv' : '?c=osp')); await p.waitForFunction(() => window.Figures && Figures.V);
       if (cmd === 'geo') { const r = await p.evaluate(geo); console.log('Наложений: ' + r.length); r.forEach(x => console.log(x)); if (r.length) process.exitCode = 1; }
+      else if (cmd === 'key') { const h = await p.evaluate(keys); await p.setViewportSize({ width: 790, height: h }); await p.screenshot({ path: a[0] }); }
       else { const [n, h] = await p.evaluate(sheet, a[0]); if (!n) throw Error('Нет таких рисунков: ' + a[0]); await p.setViewportSize({ width: 1500, height: Math.min(h, 16000) }); await p.screenshot({ path: a[1] }); console.log('Рисунков: ' + n); }
     }
   } finally { await b.close(); srv.close(); }

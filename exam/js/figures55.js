@@ -51,7 +51,7 @@
   const cake = (x, y, w = 30, h = 20) => `<path fill="var(--o-kek)" stroke="var(--ink)" stroke-width="1.500" stroke-linejoin="round" d="M${x - w / 2} ${y}L${x - w * .16} ${y - h * .85}L${x} ${y - h}L${x + w * .2} ${y - h * .7}L${x + w / 2} ${y}Z"/>`;
   /* самосвал: колёса стоят на y */
   const trk = (x, y, k = 'o-kek') => `<path fill="var(--${k})" stroke="var(--ink)" stroke-width="1.500" d="M${x + 4} ${y - 26}q20 -13 38 0z"/>` + sf(`M${x} ${y - 26}h46l-3 18h-40z`) + L(`M${x} ${y - 26}h46l-3 18h-40z`, 2) + sf(`M${x + 47} ${y - 8}v-20h11l8 10v10z`) + L(`M${x + 47} ${y - 8}v-20h11l8 10v10z`, 2) + line(`M${x + 2} ${y - 7}H${x + 66}`, 'ink', 3) + c(x + 12, y - 5, 5.5) + c(x + 34, y - 5, 5.5) + c(x + 56, y - 5, 5.5);
-  F.h55 = { at, org, head, cel, cross, vals, wal, rec, bub, el, jet, hs, rnds, grv, rod, salt, flo, met, poly, prim, thk, dig, cen, cake, trk };
+  F.h55 = { at, org, head, cel, cross, vals, wal, rec, bub, el, jet, hs, rnds, sand, grv, rod, salt, flo, met, poly, prim, thk, dig, cen, cake, trk };
 
   /* ===== 36. Первичные осадки ===== */
   const bin = (x, y, w, h, k) => osd(k, x, y + 8, w, h - 8) + L(`M${x} ${y}v${h}h${w}v${-h}`, 2.4);

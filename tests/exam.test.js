@@ -818,3 +818,9 @@ test('снимок экрана: отступы под шапку Telegram пе�
   const t = fs.readFileSync(path.join(dir, 'js', 'report.js'), 'utf8');
   assert.match(t, /\['--sat', '--sab'\]\.map\(k => k \+ ':' \+ getComputedStyle/);
 });
+
+test('Экзамен: служебный просмотр подключает те же файлы схем, что и приложение', () => {
+  const read = f => fs.readFileSync(path.join(dir, f), 'utf8');
+  const list = f => read(f).match(/js\/(?:figures\d*|parts|ground|pipes|numbers)\.js/g);
+  assert.deepEqual(list('all.html'), list('index.html'));
+});

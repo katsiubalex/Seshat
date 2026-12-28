@@ -242,14 +242,17 @@ test('прогресс двух коллоквиумов переходит в �
 });
 
 test('у каждой расчётной задачи есть разбор, вычисления в примере верны, ответ задачи не подсказан', () => {
-  const val = s => Function('return ' + s.replace(/\s/g, '').replace(/·/g, '*').replace(/−/g, '-').replace(/,/g, '.'))();
+  const val = s => {
+    for (let p; p !== s;) { p = s; s = s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '(($1)/($2))').replace(/\\sqrt\{([^{}]*)\}/g, 'Math.sqrt($1)').replace(/\{([,}]*)\}/g, '$1').replace(/\^\{?(\d+)\}?/g, '**$1'); }
+    return Function('return ' + s.replace(/\\left|\\right|\\,|\s/g, '').replace(/\\cdot/g, '*').replace(/·/g, '*').replace(/−/g, '-').replace(/,/g, '.'))();
+  };
   let n = 0;
   for (const c of D.courses) for (const q of c.q) for (const x of q.x) if (x.k === 'N') {
     const id = c.id + ' ' + q.n; n++;
     assert.ok(x.r && x.r[1].length && x.r[2], id);
     let last;
     for (const step of x.r[3]) {
-      const [left, right] = step.split(' = ');
+      const [left, right] = step.replaceAll('{,}', ',').replaceAll('\\,', '').replaceAll('$', '').split(' = ');
       last = val(right.match(/^[\d ]+(,\d+)?/)[0]);
       assert.ok(Math.abs(val(left) - last) < 1e-9, id + ': ' + step);
     }
@@ -313,11 +316,12 @@ test('условие задания понятно без урока: назва
 
 test('строительное производство: верный вариант не выдаёт себя длиной', () => {
   const x = D.courses.find(c => c.id === 'osp').q.flatMap(q => q.x).filter(x => x.k === 'Q');
-  const long = x.filter(x => x.o.slice(1).every(o => o.length < x.o[0].length)).length;
+  const len = o => o.replace(/\\[a-zA-Z]+|[$\\{}]/g, '').length;
+  const long = x.filter(x => x.o.slice(1).every(o => len(o) < len(x.o[0]))).length;
   assert.ok(long / x.length < .4, `верный самый длинный в ${long} из ${x.length}`);   // при случайной длине было бы около четверти
   const L = JSON.parse(fs.readFileSync(path.join(dir, 'content', 'lesson-osp.json'), 'utf8'));
   for (const q of D.courses.find(c => c.id === 'osp').q.filter(q => L[q.n])) {
-    const y = q.x.filter(x => x.k === 'Q'), k = y.filter(x => x.o.slice(1).every(o => o.length < x.o[0].length)).length;
+    const y = q.x.filter(x => x.k === 'Q'), k = y.filter(x => x.o.slice(1).every(o => len(o) < len(x.o[0]))).length;
     assert.ok(k <= y.length / 2, `вопрос ${q.n}: верный самый длинный в ${k} из ${y.length}`);
   }
 });
@@ -786,4 +790,31 @@ test('у каждого номера схемы есть название для
     const pins = [...Figures.svg(id).matchAll(/data-pin="(\d+)"/g)].map(m => +m[1]);
     for (const v of pins) assert.ok(Figures.F[id].l[v] && Figures.F[id].l[v][0], `${id}: номер ${v + 1}`);
   }
+});
+
+test('формулы: каждая $…$ разбирается, на схемах и в подписях обычных формул нет', () => {
+  const katex = require('../assets/katex/katex.min.js'), warn = console.warn; let n = 0; console.warn = () => {};
+  const go = (id, o) => {
+    if (typeof o !== 'string') { if (o && typeof o === 'object') for (const v of Object.values(o)) go(id, v); return; }
+    const a = o.split('$'); assert.ok(a.length % 2, `${id}: непарный $: ${o}`);
+    a.forEach((s, i) => { if (i % 2) { n++; assert.doesNotThrow(() => katex.renderToString(s, { strict: 'ignore' }), `${id}: ${s}`); } });
+  };
+  try {
+    for (const c of D.courses) for (const q of c.q) go(`${c.id} ${q.n}`, q);
+    /* одно правило для текстов (build.py), подписей схем и симуляций */
+    const plain = RegExp(fs.readFileSync(path.join(dir, 'tools', 'build.py'), 'utf8').match(/^PLAIN=re\.compile\(r'(.*)'\)$/m)[1]), no = (id, t) => assert.ok(!plain.test(t.replace(/\$[^$]*\$/g, '$')), `${id}: формула без LaTeX: ${t}`);
+    for (const t of ['vн = 5 м/ч', 'Дк=40', 'F = Q/v', '5·6 = 30', '10/2 = 5', '100 − 5 = 95', '(a + b)/c', 't₁', 'v ≥ 6', 'ΔT = 3', 'Σq', '4·√Ц', 'доход · 0,2']) assert.ok(plain.test(t), t);
+    for (const t of ['O₃ = озон', 'Песок = 60 %', '80 мг/л = 80 г/м³', 'H₂SO₄', '2 × 6 м', '10–20 л/(с·м²)', 'до 60 Бк/кг']) assert.ok(!plain.test(t), t);
+    for (const [k, S] of Object.entries(Sims)) if (S && S.fm) { assert.match(S.fm, /^\$/, k); for (const t of [S.t, S.fm, S.goal, S.why, ...S.p.map(x => x[0])]) if (t) { go(k, t); no(k, t); } }
+    for (const [k, f] of Object.entries(Figures.F)) {
+      go(k, f.l.map(x => x[0])); for (const x of f.l) no(k, x[0]);
+      for (const x of f.s.matchAll(/<text[^>]*>([^<]*)/g)) { assert.ok(!x[1].includes('$'), `${k}: на схеме формула ставится через fx`); no(k, x[1]); }
+    }
+  } finally { console.warn = warn; }
+  assert.ok(n > 2000, String(n));
+});
+
+test('снимок экрана: отступы под шапку Telegram переданы в картинку, иначе видимая часть съезжает', () => {
+  const t = fs.readFileSync(path.join(dir, 'js', 'report.js'), 'utf8');
+  assert.match(t, /\['--sat', '--sab'\]\.map\(k => k \+ ':' \+ getComputedStyle/);
 });

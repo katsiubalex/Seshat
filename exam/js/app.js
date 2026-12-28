@@ -50,7 +50,7 @@
   const REP = `<button class="rep" data-a="report" aria-haspopup="dialog">${I('<path d="M6 21V4M6 5h12l-3 4 3 4H6"/>')}<span>Есть замечание?</span></button>`;
   function where() {
     const c = cur(), q = L ? L.q || L.cur && L.cur.q : view && view.t === 'q' ? Q(c, view.n) : view && view.t === 'E' && E.ns.length === 1 ? Q(c, E.ns[0]) : null;
-    const h = [...app.querySelectorAll('h1,h2,h3')].map(e => e.textContent.trim()).find(Boolean) || '', part = L ? { lesson: 'урок', review: 'повторение', test: 'тест' }[L.mode] + (L.i < L.steps.length ? `, шаг ${L.i + 1}` : ', итог') : view ? { q: 'страница вопроса', E: E && E.t, src: 'источники' }[view.t] : { path: 'список вопросов', rev: 'повторение', exam: 'экзамен', me: 'настройки' }[tab];
+    const h = [...app.querySelectorAll('h1,h2,h3')].map(e => Tex.read(e).trim()).find(Boolean) || '', part = L ? { lesson: 'урок', review: 'повторение', test: 'тест' }[L.mode] + (L.i < L.steps.length ? `, шаг ${L.i + 1}` : ', итог') : view ? { q: 'страница вопроса', E: E && E.t, src: 'источники' }[view.t] : { path: 'список вопросов', rev: 'повторение', exam: 'экзамен', me: 'настройки' }[tab];
     return { c: c.id, n: q ? q.n : '', name: [c.t, q && full(q.n), part].filter(Boolean).join(', ') + (h ? `: «${h.slice(0, 90)}»` : '') };
   }
   function show(html, foot, keep) {
@@ -178,7 +178,7 @@
   }
   function tipOn(p) {
     const f = p.closest(BOX), v = p.dataset.pin, was = p.classList.contains('sel') && bot.querySelector('.tip'); tipOff(); if (was) return;
-    const n = f.querySelector(`.leg [data-v="${v}"] span:last-child`), li = f.querySelectorAll('.lgs li')[v], x = n ? n.textContent : li.lastChild.textContent;
+    const n = f.querySelector(`.leg [data-v="${v}"] span:last-child`), li = f.querySelectorAll('.lgs li')[v], x = Tex.src(n || li.lastChild);
     mark1(f, v); hap('sel');
     const foot = bot.firstElementChild, h = foot ? foot.offsetHeight : 0, t = document.createElement('div'); t.className = 'tip'; t.setAttribute('role', 'status');
     t.innerHTML = `<div><span class="n">${+v + 1}</span><span>${esc(x)}</span></div>`; bot.append(t); document.body.classList.add('tipon');
@@ -238,12 +238,12 @@
   }
 
   /* урок */
-  const figTask = g => { const l = Figures.F[g].l, i = Math.random() * l.length | 0; return { k: 'Q', g, i, q: 'Что отмечено на схеме?', o: [l[i][0], ...shuf(l.filter((_, j) => j !== i)).slice(0, 3).map(x => x[0])], e: `${Figures.F[g].t}: ${l[i][0].toLowerCase()}.` }; };
+  const figTask = g => { const l = Figures.F[g].l, i = Math.random() * l.length | 0; return { k: 'Q', g, i, q: 'Что отмечено на схеме?', o: [l[i][0], ...shuf(l.filter((_, j) => j !== i)).slice(0, 3).map(x => x[0])], e: `${Figures.F[g].t}: ${l[i][0].replace(/\$[^$]*\$|[^$]+/g, m => m[0] === '$' ? m : m.toLowerCase())}.` }; };
   const pack = (c, q, x, bit) => ({ c, q, x, bit });
   const tasks = (c, q) => q.l ? q.x.map((x, i) => pack(c, q, x, 1 << i)) : [...q.x.map((x, i) => pack(c, q, x, 1 << i)), ...q.g.map((g, i) => pack(c, q, figTask(g), 1 << (12 + i))), ...q.z.map((z, i) => pack(c, q, drill(z), 1 << (16 + i)))];
   /* разбор расчётной задачи: формула, обозначения, пример с другими числами */
   const nb = t => esc(t).replace(/ %/g, '\u00a0%').replace(/(\d) (?=(?:к?Вт|[мкс]?м[²³]?|МПа|кПа|л|мг|г|кг|т|ч|мин|с|сут|А|В|°C)(?![а-яёА-ЯЁ]))/g, '$1\u00a0').replace(/(м³|мг|кг|г|л|м|км)\/(?=(?:ч|сут|с|л|м³|мин)(?![а-яёА-ЯЁ]))/g, '$1\u2060/\u2060');
-  const how = r => `${r[0].split(', затем ').map(t => `<p class="fm">${nb(t)}</p>`).join('')}<ul class="src">${r[1].map(t => `<li>${esc(t)}</li>`).join('')}</ul><h3>Пример</h3><p>${nb(r[2])}.</p>${r[3].map(t => `<p class="num">${esc(t)}</p>`).join('')}`;
+  const how = r => `${r[0].split(', затем ').map(t => `<p class="fm">${nb(t)}</p>`).join('')}<ul class="src">${r[1].map(t => `<li>${esc(t)}</li>`).join('')}</ul><h3>Пример</h3><p>${nb(r[2].replace(/\.$/, ''))}.</p>${r[3].map(t => `<p class="num">${esc(t)}</p>`).join('')}`;
   /* незаконченный урок живёт в памяти вместе с экранами шагов: после выхода он открывается ровно таким, каким его оставили */
   const paused = {};
   function stash() {

@@ -160,10 +160,8 @@
   "Чем заполняют ствол ненужной скважины: песок в пределах водоносного слоя, выше глина, глинистый или цементный раствор."
  ],
  "mdk": [
-  "МДК 3-02.2001",
-  "https://base.garant.ru/12127805/948c9c0734b6e944a4727660f2d5a027/",
-  "МДК 3-02.2001 «Правила технической эксплуатации систем и сооружений коммунального водоснабжения и канализации»",
-  "Подробные правила работы на каждом виде сооружений и сетей. Утверждены приказом Госстроя в 1999 году."
+  "ВСТ, 2016: диагностика канализационных тоннелей",
+  "https://www.vstnews.ru/ru/archives-all/2016/2016-11/6674-mobilnyj-diagnosticheskij"
  ],
  "pp644": [
   "ПП РФ № 644",
@@ -1142,5 +1140,43 @@
   "",
   "СП 272.1325800.2016 «Системы водоотведения городские и поселковые. Правила обследования»",
   "Как осматривают трубы и колодцы, какая нужна камера."
+ ],
+ "dnev26": [
+  "Петербургский дневник: подготовка к ливню",
+  "https://spbdnevnik.ru/news/2026-06-28/vodokanal-predupredil-peterburzhtsev-o-silnykh-dozhdyakh-vecherom-28-iyunya"
+ ],
+ "rez30": [
+  "План: резервуары в Красном Селе",
+  "https://base.garant.ru/22907811/c3b2ada8965e3c847b02170fc363e51a/"
+ ],
+ "snow26": [
+  "Комитет по энергетике: приём снега, 2026",
+  "https://www.gov.spb.ru/gov/otrasl/ingen/news/323650/"
+ ],
+ "m639": [
+  "Приказ Минстроя № 639/пр",
+  "https://docs.cntd.ru/document/420231393",
+  "Приказ Минстроя России от 17.10.2014 № 639/пр «Об утверждении Методических указаний по расчету объема принятых (отведенных) поверхностных сточных вод»",
+  "Как посчитать дождевой, талый и поливомоечный сток абонента."
+ ],
+ "osad26": [
+  "Комитет по энергетике: АИС «Осадки», 2026",
+  "https://www.gov.spb.ru/gov/otrasl/ingen/news/318703/"
+ ],
+ "osr": [
+  "Вода Magazine: ОСПС Осиновая Роща",
+  "https://watermagazine.ru/novosti/proekty/18128-v-sankt-peterburge-zapushcheny-pervye-ochistnye-sooruzheniya-poverkhnostnogo-stoka-v-podzemnom-ispolnenii.html"
+ ],
+ "rggmu": [
+  "РГГМУ: водоотведение Петербурга",
+  "http://elib.rshu.ru/files_books/pdf/rid_8768694574bf4e6a8df3c0f5608394ba.pdf"
+ ],
+ "pes26": [
+  "Сейчас, 25.12.2026: Песочная набережная",
+  "https://now78.ru/news/20261225/vodokanal-zavershil-stroitelstvo-kanalizacionnoy-seti-na-pesochnoy-naberezhnoy"
+ ],
+ "zapah": [
+  "Рублевская, 2013: запахи на объектах Водоканала",
+  "https://www.topclimat.ru/company/vozduhootchistka/info/394.html"
  ]
 }

@@ -3,6 +3,7 @@
    node exam/tools/author/shots.js sheet zx1a,zx1b out.png   выбранные рисунки одним листом; вместо списка можно начало имени: zx1
    node exam/tools/author/shots.js over evv 2.13 out.png     вопрос и все экраны урока
    node exam/tools/author/shots.js key out.png               словарь сточных вод: вода, осадки, зоны, биогаз, мини-схема
+   node exam/tools/author/shots.js key out.png h59           карта города для «Региональных вопросов»
    Ключ --light: светлая тема. */
 const fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), root = path.join(__dirname, '..', '..', '..');
 const light = process.argv.includes('--light'), [cmd, ...a] = process.argv.slice(2).filter(x => x !== '--light');
@@ -37,8 +38,8 @@ const sheet = pat => {
   document.body.innerHTML = '<div id="z" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px;background:var(--bg)">' + l.map(i => `<div style="background:var(--sf);padding:6px"><b style="font-size:11px">${i}</b>${Figures.V[i] ? Figures.pic(i) : Figures.svg(i)}</div>`).join('') + '</div>';
   return [l.length, document.querySelector('#z').scrollHeight];
 };
-const keys = () => {
-  document.body.innerHTML = '<div id="z" style="display:grid;grid-template-columns:repeat(2,380px);gap:10px;padding:10px;width:max-content;background:var(--bg)">' + Object.values(Figures.h45.key).map(([n, h, s]) => `<div style="background:var(--sf);padding:10px 20px"><b style="font-size:14px">${n}</b><svg viewBox="0 0 340 ${h}" width="340" height="${h}" style="display:block;margin-top:8px">${s}</svg></div>`).join('') + '</div>';
+const keys = v => {
+  document.body.innerHTML = '<div id="z" style="display:grid;grid-template-columns:repeat(2,380px);gap:10px;padding:10px;width:max-content;background:var(--bg)">' + Object.values(Figures[v].key).map(([n, h, s]) => `<div style="background:var(--sf);padding:10px 20px"><b style="font-size:14px">${n}</b><svg viewBox="0 0 340 ${h}" width="340" height="${h}" style="display:block;margin-top:8px">${s}</svg></div>`).join('') + '</div>';
   return document.querySelector('#z').scrollHeight;
 };
 (async () => {
@@ -50,9 +51,9 @@ const keys = () => {
     if (cmd === 'over') {
       await p.goto(`${url}all.html?c=${a[0]}&q=${encodeURIComponent(a[1])}`); await p.waitForTimeout(3000); await p.screenshot({ path: a[2] });
     } else {
-      await p.goto(url + (cmd === 'key' ? '?c=osv' : '?c=osp')); await p.waitForFunction(() => window.Figures && Figures.V);
+      await p.goto(url + (cmd === 'key' ? (a[1] ? '?c=rvv' : '?c=osv') : '?c=osp')); await p.waitForFunction(() => window.Figures && Figures.V);
       if (cmd === 'geo') { const r = await p.evaluate(geo); console.log('Наложений: ' + r.length); r.forEach(x => console.log(x)); if (r.length) process.exitCode = 1; }
-      else if (cmd === 'key') { const h = await p.evaluate(keys); await p.setViewportSize({ width: 790, height: h }); await p.screenshot({ path: a[0] }); }
+      else if (cmd === 'key') { const h = await p.evaluate(keys, a[1] || 'h45'); await p.setViewportSize({ width: 790, height: h }); await p.screenshot({ path: a[0] }); }
       else { const [n, h] = await p.evaluate(sheet, a[0]); if (!n) throw Error('Нет таких рисунков: ' + a[0]); await p.setViewportSize({ width: 1500, height: Math.min(h, 16000) }); await p.screenshot({ path: a[1] }); console.log('Рисунков: ' + n); }
     }
   } finally { await b.close(); srv.close(); }

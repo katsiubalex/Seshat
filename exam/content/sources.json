@@ -160,10 +160,8 @@
   "Чем заполняют ствол ненужной скважины: песок в пределах водоносного слоя, выше глина, глинистый или цементный раствор."
  ],
  "mdk": [
-  "МДК 3-02.2001",
-  "https://base.garant.ru/12127805/948c9c0734b6e944a4727660f2d5a027/",
-  "МДК 3-02.2001 «Правила технической эксплуатации систем и сооружений коммунального водоснабжения и канализации»",
-  "Подробные правила работы на каждом виде сооружений и сетей. Утверждены приказом Госстроя в 1999 году."
+  "ВСТ, 2016: диагностика канализационных тоннелей",
+  "https://www.vstnews.ru/ru/archives-all/2016/2016-11/6674-mobilnyj-diagnosticheskij"
  ],
  "pp644": [
   "ПП РФ № 644",
@@ -386,8 +384,10 @@
   "http://www.meteo.nw.ru/articles/index.php?id=1808"
  ],
  "eipc": [
-  "ЮЗОС: пример НДТ",
-  "https://eipc.center/wp-content/themes/fgau/publics/eipc_green_case_31.pdf"
+  "Опыт Петербурга, ЦЭПП",
+  "https://eipc.center/cases/sankt-peterburg.pdf",
+  "Санкт-Петербург 1998, Санкт-Петербург 2020: Центр экологической промышленной политики",
+  "Доля очищаемых стоков по годам: 27, 53, 75, 85 %."
  ],
  "burn": [
   "Статья о сжигании осадков, 2026",
@@ -988,5 +988,367 @@
   "https://discover-journal.ru/jour/index.php/sjlsa/article/view/1548",
   "Шелест С. Н., Троценко И. А., Корчевская Ю. В. Анализ эффективности коагулянтов при очистке воды. Siberian Journal of Life Sciences and Agriculture, 2025, т. 17, № 6-2",
   "Режим опыта: 3 мин быстрого перемешивания, 10 мин медленного, 30 мин отстаивания."
+ ],
+ "yuh": [
+  "Юхнёва, доходные дома",
+  "https://statehistory.ru/books/YUkhnyeva-E-D-_Peterburgskie-dokhodnye-doma--Ocherki-iz-istorii-byta--/11",
+  "Юхнёва Е. Д. Петербургские доходные дома. Очерки из истории быта, 2012",
+  "Трубы из досок, щели, вывоз нечистот."
+ ],
+ "prol": [
+  "Проекты канализации до 1917 года",
+  "https://www.architect4u.ru/kanalizaciya-peterburga/proektirovanie-kanalizacii-do-1917.html",
+  "Состояние проектирования и канализования города до 1917 года",
+  "Почему проекты не построили; другая оценка длины сети: 537 км."
+ ],
+ "enc92": [
+  "Энциклопедический справочник, 1992",
+  "https://dic.academic.ru/dic.nsf/enc_sp/1008/%D0%9A%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D1%8F",
+  "Санкт-Петербург, Петроград, Ленинград: энциклопедический справочник, 1992, статья «Канализация»",
+  "Четыре бассейна 1925 года, длина сети по годам."
+ ],
+ "ochs": [
+  "Энциклопедия Петербурга: очистка сточных вод",
+  "https://www.encspb.ru/object/2806426881?lc=ru"
+ ],
+ "csae": [
+  "Энциклопедия Петербурга: Центральная станция",
+  "https://www.encspb.ru/object/2855700291?lc=ru"
+ ],
+ "ssae": [
+  "Энциклопедия Петербурга: Северная станция",
+  "https://www.encspb.ru/object/2855694782?lc=ru"
+ ],
+ "gub21": [
+  "Правительство Петербурга, 2024",
+  "https://www.gov.spb.ru/press/governor/283245/"
+ ],
+ "tar26": [
+  "Комитет по тарифам, 18.12.2026",
+  "https://tarifspb.ru/media/filebrowser/%D0%BE%D1%82_18.12.2026_%E2%84%96_260.pdf",
+  "Протокол комитета по тарифам Санкт-Петербурга от 18.12.2026 № 260",
+  "Доля стоков без очистки: бытовые и дождевые."
+ ],
+ "gaz10": [
+  "Царское Село, путеводитель 1910 года",
+  "https://www.alexanderpalace.org/2006tsarskoe/sewage.html",
+  "Путеводитель по Царскому Селу, 1910: канализация (перевод на английский)",
+  "Сеть, станция, выпуск, годы строительства."
+ ],
+ "mirv": [
+  "«Мир воды Санкт-Петербурга»: Пушкин и Павловск",
+  "http://www.kolbasers.ru/ct/prom/8006/index.shtml",
+  "Водоотведение (канализация) Павловска и Пушкина, статья из журнала «Мир воды Санкт-Петербурга»",
+  "Сеть с 1880 года, станции 1905 и 1961 годов, насосные Павловска."
+ ],
+ "mokol": [
+  "Муниципальное образование Колпино",
+  "https://mokolpino.spb.ru/o-municipalnom-obrazovanii"
+ ],
+ "rpnv": [
+  "Росприроднадзор: перечень объектов",
+  "https://rpn.gov.ru/upload/iblock/cc3/2ktcjtewc7eqznhsor0iftg8i896e8hk/Profvizity-_Sankt_Peterburg_-Lenoblast_.xlsx",
+  "Перечень объектов для профилактических визитов, Санкт-Петербург и Ленинградская область",
+  "Даты ввода очистных Кронштадта."
+ ],
+ "zelk": [
+  "Сенаторова: проект для Зеленогорска",
+  "https://studfile.net/preview/21465550/",
+  "Сенаторова А. Ю. Проектные решения по модернизации станций очистки сточных вод с использованием НДТ, сборник «Техноконгресс», 2021",
+  "Год пуска, мощность и проект реконструкции очистных Зеленогорска."
+ ],
+ "megs": [
+  "МегаМейд: состав работ",
+  "https://megamade.ru/lisiy_nos",
+  "МегаМейд. Лисий Нос: сети водоснабжения и водоотведения",
+  "Длина сетей, в том числе вакуумных."
+ ],
+ "telr": [
+  "Телрос: новости",
+  "https://telros.ru/news.html",
+  "Телрос. Новости о строительстве в Лисьем Носу",
+  "Даты монтажа вакуумной сети и станции."
+ ],
+ "gkhp": [
+  "«ЖКХ профи»: вакуумная канализация",
+  "https://gkhprofi.ru/vakuumnaya-kanalizatsiya-dlya-malyh-naselennyh-punktov/",
+  "Жиздрин А. Вакуумная канализация для малых населённых пунктов, журнал «ЖКХ профи»",
+  "Принцип работы и причины выбора для Лисьего Носа."
+ ],
+ "gp246": [
+  "Программа Петербурга, ред. 2025",
+  "https://base.garant.ru/411912298/493aff9450b0b89b29b367693300b74a/"
+ ],
+ "kolpi": [
+  "Инфолайн: очистные Колпино",
+  "https://www.infoline.spb.ru/upload/iblock/fcb/fcb4ae54a03664d14541f276c5b4ef06.pdf"
+ ],
+ "lnos": [
+  "Газета МО Лисий Нос, № 8, 2019",
+  "https://moposlisnos.ru/upload/iblock/2ab/zwse8bfnb5fzgqqe3m5v1cggulzlqi62/246.pdf"
+ ],
+ "mr7": [
+  "Мой район: сети Лисьего Носа",
+  "https://mr-7.ru/articles/2022/12/08/v-poselke-lisii-nos-sdelali-sovremennyi-vodoprovod-i-kanalizatsiiu-news"
+ ],
+ "gov24": [
+  "Правительство: прямые выпуски, 2024",
+  "https://www.gov.spb.ru/press/governor/283245/"
+ ],
+ "kut": [
+  "Постановление № 962, выпуски",
+  "https://base.garant.ru/403249848/53f89421bbdaf741eb2d1ecc4ddb4c33/"
+ ],
+ "pes": [
+  "Правительство: Песочная набережная",
+  "https://www.gov.spb.ru/gov/otrasl/ingen/news/314287/"
+ ],
+ "eco22": [
+  "Экология Петербурга: опыт Водоканала",
+  "http://ecopeterburg.ru/2022/09/26/%D0%BE%D0%BF%D1%8B%D1%82-%D0%B3%D1%83%D0%BF-%D0%B2%D0%BE%D0%B4%D0%BE%D0%BA%D0%B0%D0%BD%D0%B0%D0%BB-%D1%81%D0%B0%D0%BD%D0%BA%D1%82-%D0%BF%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3%D0%B0/"
+ ],
+ "geol": [
+  "Дашко и др.: грунты Петербурга",
+  "http://www.urban-development.ru/2011/2.pdf",
+  "Дашко Р. Э. и др. Особенности инженерно-геологических условий Санкт-Петербурга, «Развитие городов и геотехническое строительство», 2011, № 1",
+  "Слабые верхние грунты, плотные глины под ними и древние долины, где глина размыта."
+ ],
+ "pmi": [
+  "Записки Горного института: микротоннели",
+  "https://pmi.spmi.ru/pmi/article/download/7326/5251",
+  "Артемьев В. В. и др. Записки Горного института, т. 176, 2008, с. 249–251",
+  "Крепление шахт, микротоннели и разрушение бетона серной кислотой."
+ ],
+ "spb300": [
+  "300 лет строительства Петербурга",
+  "http://spb300.osis.ru/vek20/F20/1971-1980/1978.shtml",
+  "«300 лет строительства Санкт-Петербурга», раздел о канализации",
+  "Тоннели с 1947 года, перепадные скважины, газовая коррозия бетона."
+ ],
+ "hark": [
+  "Фонтанка: провал на улице Харченко",
+  "https://www.fontanka.ru/2025/10/21/76084537/"
+ ],
+ "sp249": [
+  "СП 249.1325800.2016",
+  "",
+  "СП 249.1325800.2016 «Коммуникации подземные. Проектирование и строительство закрытым и открытым способами»",
+  "Щитовая проходка, микротоннели, стартовые и приёмные котлованы."
+ ],
+ "sp272": [
+  "СП 272.1325800.2016, изм. 1",
+  "",
+  "СП 272.1325800.2016 «Системы водоотведения городские и поселковые. Правила обследования»",
+  "Как осматривают трубы и колодцы, какая нужна камера."
+ ],
+ "dnev26": [
+  "Петербургский дневник: подготовка к ливню",
+  "https://spbdnevnik.ru/news/2026-06-28/vodokanal-predupredil-peterburzhtsev-o-silnykh-dozhdyakh-vecherom-28-iyunya"
+ ],
+ "rez30": [
+  "План: резервуары в Красном Селе",
+  "https://base.garant.ru/22907811/c3b2ada8965e3c847b02170fc363e51a/"
+ ],
+ "snow26": [
+  "Комитет по энергетике: приём снега, 2026",
+  "https://www.gov.spb.ru/gov/otrasl/ingen/news/323650/"
+ ],
+ "m639": [
+  "Приказ Минстроя № 639/пр",
+  "https://docs.cntd.ru/document/420231393",
+  "Приказ Минстроя России от 17.10.2014 № 639/пр «Об утверждении Методических указаний по расчету объема принятых (отведенных) поверхностных сточных вод»",
+  "Как посчитать дождевой, талый и поливомоечный сток абонента."
+ ],
+ "osad26": [
+  "Комитет по энергетике: АИС «Осадки», 2026",
+  "https://www.gov.spb.ru/gov/otrasl/ingen/news/318703/"
+ ],
+ "osr": [
+  "Вода Magazine: ОСПС Осиновая Роща",
+  "https://watermagazine.ru/novosti/proekty/18128-v-sankt-peterburge-zapushcheny-pervye-ochistnye-sooruzheniya-poverkhnostnogo-stoka-v-podzemnom-ispolnenii.html"
+ ],
+ "rggmu": [
+  "РГГМУ: водоотведение Петербурга",
+  "http://elib.rshu.ru/files_books/pdf/rid_8768694574bf4e6a8df3c0f5608394ba.pdf"
+ ],
+ "pes26": [
+  "Сейчас, 25.12.2026: Песочная набережная",
+  "https://now78.ru/news/20261225/vodokanal-zavershil-stroitelstvo-kanalizacionnoy-seti-na-pesochnoy-naberezhnoy"
+ ],
+ "zapah": [
+  "Рублевская, 2013: запахи на объектах Водоканала",
+  "https://www.topclimat.ru/company/vozduhootchistka/info/394.html"
+ ],
+ "m1118": [
+  "Приказ Минприроды № 1118",
+  "https://docs.cntd.ru/document/573275596",
+  "Приказ Минприроды России от 29.12.2020 № 1118 «Об утверждении Методики разработки нормативов допустимых сбросов загрязняющих веществ в водные объекты для водопользователей»",
+  "Как рассчитать допустимый сброс и где поставить контрольный створ."
+ ],
+ "helc": [
+  "Водоканал, 2016: азот и фосфор",
+  "https://www.gov.spb.ru/gov/otrasl/ingen/news/111640/"
+ ],
+ "helr": [
+  "Хельсинкская комиссия: пауза с 2022 года",
+  "https://helcom.fi/about-us/organisation/"
+ ],
+ "os42": [
+  "Окружающая среда СПб, № 4 (42), 2026",
+  "http://ecopeterburg.ru/wp-content/uploads/2026/12/OS-42_%D0%BF%D0%BE%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%87%D0%BD%D0%BE.pdf"
+ ],
+ "met26": [
+  "Северо-Западное УГМС, сентябрь 2026",
+  "http://www.meteo.nw.ru/articles/index.php?id=1889"
+ ],
+ "lad": [
+  "Ладожское озеро: состояние экосистемы",
+  "https://vsevst.ru/upload/files/ladoga/sovremennoe_sostoyanie_i_problemy_antropogennoy_transformacii.pdf"
+ ],
+ "bloom": [
+  "Комитет по природопользованию: цветение воды",
+  "https://www.gov.spb.ru/gov/otrasl/ecology/news/243706/"
+ ],
+ "fon26": [
+  "Фонтанка, август 2026: стоки в реках",
+  "https://www.fontanka.ru/2026/08/08/76575605/"
+ ],
+ "pp728": [
+  "ПП РФ № 728",
+  "http://ips.pravo.gov.ru/api/ips/legislation/document?baseid=None&hash=2be199fa14705192c93b474c10139fd5e14f65440351aaedd1e9da205371b294",
+  "Постановление Правительства РФ от 22.05.2020 № 728 «Об утверждении Правил осуществления контроля состава и свойств сточных вод…»",
+  "Кто, где и как берёт пробу стока у абонента, как её делят и хранят."
+ ],
+ "pr296": [
+  "Приказ Росрыболовства № 296",
+  "",
+  "Приказ Росрыболовства от 26.05.2025 № 296: нормативы качества воды водных объектов рыбохозяйственного значения",
+  "Рыбохозяйственные ПДК и требование, чтобы вода не была токсичной."
+ ],
+ "biom": [
+  "Водоканал, 2017: раки, рыбы и улитки",
+  "https://ecopeterburg.ru/2017/02/28/%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D0%B5-%D0%BC%D0%B5%D1%82%D0%BE%D0%B4%D0%BE%D0%B2-%D0%B1%D0%B8%D0%BE%D0%BC%D0%BE%D0%BD%D0%B8%D1%82%D0%BE%D1%80%D0%B8%D0%BD%D0%B3%D0%B0-%D0%BD/"
+ ],
+ "mi2406": [
+  "МИ 2406-97",
+  "https://files.stroyinf.ru/Data2/1/4294811/4294811963.htm",
+  "Методика выполнения измерений МИ 2406-97 «Расход жидкости в безнапорных каналах систем водоснабжения и канализации»",
+  "Требования к водосливам и лоткам: прямой участок, свободное истечение, формула расхода."
+ ],
+ "krohne": [
+  "KROHNE: монтаж электромагнитного расходомера",
+  "https://cdn.krohne.com/archive/MA_AQUAFLUX_ru_72.pdf"
+ ],
+ "vst15": [
+  "ВСТ, 2015: обследование сетей",
+  "https://www.vstnews.ru/ru/archives-all/2015/2015-03/5701-opyt-ekspluatacii46"
+ ],
+ "tip": [
+  "Steinhardt: промывка дождевых резервуаров",
+  "https://mevapol.pl/wp-content/uploads/2023/05/koryta-wywrotne-HydroSelf-steinhardt.pdf"
+ ],
+ "pp636": [
+  "ПП РФ № 636",
+  "http://publication.pravo.gov.ru/file/pdf?eoNumber=0001202605290064",
+  "Постановление Правительства РФ от 29.05.2026 № 636 «Об утверждении критериев отнесения объектов, оказывающих негативное воздействие на окружающую среду, к объектам I, II, III и IV категорий»",
+  "К какой категории относится станция: от 20 тыс. м³/сут первая."
+ ],
+ "pp149": [
+  "ПП РФ № 149",
+  "https://base.garant.ru/72176670/",
+  "Постановление Правительства РФ от 13.02.2019 № 149 «О разработке, установлении и пересмотре нормативов качества окружающей среды…»",
+  "Как выбирают норматив для водоёма: из санитарного и рыбохозяйственного берут меньший."
+ ],
+ "ovos": [
+  "Оценка воздействия: новые печи Центральной станции",
+  "https://eco-profi.info/down-OVOS/0041.pdf"
+ ],
+ "tseh": [
+  "Вода Magazine: две новые линии сжигания",
+  "https://watermagazine.ru/novosti/proekty/25222-rekonstruktsiyu-kompleksa-obrabotki-osadkov-tsentralnoj-stantsii-aeratsii-peterburga-provedjot-kompaniya-tekhno-servis-za-7-4-mlrd-rub.html"
+ ],
+ "dp26": [
+  "Деловой Петербург, 27.08.2026: подрядчик реконструкции",
+  "https://www.dp.ru/a/2026/08/27/vibran-podrjadchik-rekonstrukcii"
+ ],
+ "star": [
+  "Закупки Водоканала: контракты и сроки",
+  "https://star-pro.ru/proverka-kontragenta/organization/1027809256254/zakupki"
+ ],
+ "ssa26": [
+  "Вода Magazine: второй этап реконструкции Северной станции",
+  "https://watermagazine.ru/novosti/kompanii-novosti/31363-vodokanal-peterburga-zavershil-vtoroj-etap-rekonstruktsii-severnoj-stantsii-aeratsii.html"
+ ],
+ "ssa17": [
+  "Экология Петербурга, 2017: первый этап реконструкции",
+  "https://ecopeterburg.ru/2017/12/04/%D0%B2%D0%BE%D0%B4%D0%BE%D0%BA%D0%B0%D0%BD%D0%B0%D0%BB-%D0%B7%D0%B0%D0%B2%D0%B5%D1%80%D1%88%D0%B8%D0%BB-%D0%BF%D0%B5%D1%80%D0%B2%D1%8B%D0%B9-%D1%8D%D1%82%D0%B0%D0%BF-%D1%80%D0%B5%D0%BA%D0%BE%D0%BD/"
+ ],
+ "yuz20": [
+  "20 лет Юго-Западным очистным",
+  "https://echemistry.ru/novosti/novosti-ekologii/yugo-zapadnye-ochistnye-sooruzheniya-otmechayut-20-letie.html"
+ ],
+ "ingp": [
+  "Комитет по энергетике: программы экологической эффективности",
+  "https://www.gov.spb.ru/gov/otrasl/ingen/programmy-povysheniya-ekologicheskoj-effektivnosti/"
+ ],
+ "os41": [
+  "Окружающая среда СПб, № 41, 2026",
+  "https://ecopeterburg.ru/wp-content/uploads/2026/10/OS-41-%D0%BF%D0%BE%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%87%D0%BD%D0%BE.pdf"
+ ],
+ "fon10": [
+  "Фонтанка, 10.04.2026: чем заменить сжигание",
+  "https://www.fontanka.ru/2026/04/10/76361035/"
+ ],
+ "lo25": [
+  "Доклад об экологии Ленинградской области, 2025",
+  "https://kpr.lenobl.ru/media/uploads/userfiles/2026/12/24/%D0%A1%D0%B1%D0%BE%D1%80%D0%BD%D0%B8%D0%BA_2025.pdf"
+ ],
+ "mod8": [
+  "Ленинградская область, 30.12.2026: модульные станции",
+  "https://lenobl.ru/ru/dlya-smi/news/101556/"
+ ],
+ "yukki": [
+  "Комитет по ЖКХ области: станция в Юкках",
+  "https://gkh.lenobl.ru/ru/o-komitete/news/96864/"
+ ],
+ "pl152": [
+  "Проект планировки: расширение Колпинской станции",
+  "http://publication.pravo.gov.ru/file/pdf?eoNumber=7800202603250005",
+  "Постановление Правительства Санкт-Петербурга от 18.03.2026 № 152 об утверждении проекта планировки",
+  "Расширение до 140 тыс. м³/сут."
+ ],
+ "kolgub": [
+  "Губернатор, 16.03.2026: расширение Колпинской станции",
+  "https://www.gov.spb.ru/press/governor/312818/"
+ ],
+ "pushwm": [
+  "Вода Magazine: сроки реконструкции станции в Пушкине",
+  "https://watermagazine.ru/novosti/kompanii-novosti/29953-vodokanal-sankt-peterburga-opredelil-sroki-rekonstruktsii-ochistnykh-sooruzhenij-kanalizatsii-g-pushkina.html"
+ ],
+ "valeko": [
+  "Экоград: Валаам, чистые стоки, часть пятая",
+  "https://ekogradmoscow.ru/eko/eko-disput/patriarkh-valaam-vodokanal-alyans-elektro-chistye-stoki-chast-pyataya-polnaya-versiya"
+ ],
+ "nawell": [
+  "Навелл: очистные сооружения Валаама, 2015",
+  "https://nawell.org/news/65"
+ ],
+ "valpark": [
+  "Положение о природном парке «Валаамский архипелаг»",
+  "http://kodeks.karelia.ru/api/show/919301466"
+ ],
+ "molwm": [
+  "Вода Magazine: первая городская станция с мембранами",
+  "https://watermagazine.ru/novosti/proekty/22929-v-peterburge-vpervye-postroili-ochistnye-sooruzheniya-kanalizatsii-na-osnove-membrannykh-bioreaktorov.html"
+ ],
+ "moyka": [
+  "Типовая технологическая карта: пункт мойки колёс",
+  "https://docs.cntd.ru/document/450704098"
+ ],
+ "tish": [
+  "Правительство Санкт-Петербурга: тишина в ночное время",
+  "https://www.gov.spb.ru/gov/otrasl/c_zakonnost/narushenie-tishiny-i-pokoya-grazhdan-v-nochnoe-vremya/",
+  "Закон Санкт-Петербурга от 12.05.2010 № 273-70 «Об административных правонарушениях в Санкт-Петербурге», статья 8",
+  "Когда строительные работы запрещены."
  ]
 }

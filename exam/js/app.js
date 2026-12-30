@@ -30,7 +30,7 @@
   const Q = (c, n) => c.q.find(q => q.n === String(n));
   /* нормативные документы стоят своим разделом как материал темы: полное название и о чём документ, без ссылок; адреса и пункты стоят в «Источниках» */
   /* книги, статьи и паспорта машин нормами не являются: их полное название и описание стоят в «Источниках» */
-  const BOOK = new Set('sam81 me14 hen iwa20 rudn cher bgau bgau5 saf15 vol08 nrc40 iwa250 wrc186 susu kpm gstu09 knzd ppv18 amel09 bstu klyach suez yuh prol enc92 eipc tar26 gaz10 kombi rospipe drag mpei salm omsk'.split(' '));
+  const BOOK = new Set('sam81 me14 hen iwa20 rudn cher bgau bgau5 saf15 vol08 nrc40 iwa250 wrc186 susu kpm gstu09 knzd ppv18 amel09 bstu klyach suez yuh prol enc92 eipc tar26 gaz10 mirv rpnv zelk megs telr gkhp geol pmi spb300 kombi rospipe drag mpei salm omsk'.split(' '));
   const isDoc = ([k]) => D.src[k][2] && !BOOK.has(k);
   const docs = q => q.s.filter(isDoc).map(([k]) => { const [, , t, a] = D.src[k]; return `<div><dt>${nb(t)}</dt><dd>${nb(a)}</dd></div>`; }).join('');
   const srcs = q => q.s.map(([k, d]) => { const s = D.src[k]; return `<li>${s[1] ? `<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>` : esc(s[0])}${d ? ', ' + esc(d) : ''}${BOOK.has(k) && s[2] ? `<small class="bk">${nb(s[2])}. ${nb(s[3])}</small>` : ''}</li>`; }).join('');

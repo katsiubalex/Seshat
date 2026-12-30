@@ -4,7 +4,7 @@
   const { tn, t, air, hal } = F.h40, { rep2 } = F.h41;
   const rnd = i => { const v = Math.sin(i * 91.7 + 47.3) * 43758.5453; return v - Math.floor(v); };
   /* равномерная россыпь: ячейки со сдвигом, поэтому частицы не сбиваются в кучи; m поле у края */
-  const sc = (n, x, y, w, h, m = 3, sd = 0) => { const W = w - 2 * m, H = h - 2 * m, q = Math.max(1, Math.round(Math.sqrt(n * W / H))), v = Math.max(1, Math.round(n / q)), o = []; for (let j = 0; j < v; j++) for (let i = 0; i < q; i++) { const a = rnd(j * 31 + i * 7 + sd + 1), e = rnd(j * 17 + i * 13 + sd + 5); o.push([x + m + W * Math.min(1, (i + .12 + .62 * a + (j % 2) * .22) / q), y + m + H * (j + .15 + .7 * e) / v]); } return o; };
+  const sc = (n, x, y, w, h, m = 3, sd = 0) => { const W = Math.max(1, w - 2 * m), H = Math.max(1, h - 2 * m), q = Math.max(1, Math.round(Math.sqrt(n * W / H))), v = Math.max(1, Math.round(n / q)), o = []; for (let j = 0; j < v; j++) for (let i = 0; i < q; i++) { const a = rnd(j * 31 + i * 7 + sd + 1), e = rnd(j * 17 + i * 13 + sd + 5); o.push([x + m + W * Math.min(1, (i + .12 + .62 * a + (j % 2) * .22) / q), y + m + H * (j + .15 + .7 * e) / v]); } return o; };
   const P = (x, y) => `${x.toFixed(1)} ${y.toFixed(1)}`, st = (d, k, w, o = 1) => `<path fill="none" stroke="var(--${k})" stroke-width="${w}" stroke-opacity="${o}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`;
 
   /* вода: цвет ступени и содержимое, по которому ступень узнают без цвета. r сырая до решёток, s сырая после решёток, l осветлённая, m иловая смесь, t очищенная, d обеззараженная */
